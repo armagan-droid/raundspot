@@ -5,12 +5,16 @@
 > Bu repo bireysel iOS uygulamasının **bağımsız** projesidir. Hareket şablonu formatı ve kural motorunun davranışı, GymSpot salon ürününden (B2B PWA, `github.com/armagan-droid/gymspot`) **çatallanmıştır** (fork, commit `c2fe3fd`, 15 Kasım 2026). O andaki salon spec'lerinin salt okunur kopyası `docs/reference/b2b/` altındadır ve `ref NN` diye anılır (01 "Atıf kuralı"). Bundan sonra iki proje bağımsız gelişir; salon ürünündeki değişiklikler buraya kendiliğinden gelmez, gerekirse spec değişikliğiyle elle alınır.
 
 ## Problem
-Muay Thai'de savunma, özellikle baş hareketi (eskiv: slip, duck, lean back, bob & weave), en geç oturan ve en az tek başına çalışılabilen beceridir. Salonda hoca ya da partner olmadan:
+Ürün iki işi birlikte görür: **dövüş sanatının kendisi** (önce eskiv ve refleks) ve **dövüşü destekleyen antrenman** (dayanıklılık, kondisyon, mobilite). Çekirdek ve MVP'nin kanıtlayacağı şey birincisidir. İkincisi v1.0'da ana çizgiye girer (2026-12-04 kararı, 06 "Dövüş destek setleri").
+
+**Dövüş sanatı.** Muay Thai'de savunma, özellikle baş hareketi (eskiv: slip, duck, lean back, bob & weave), en geç oturan ve en az tek başına çalışılabilen beceridir. Salonda hoca ya da partner olmadan:
 - Öğrenci hareketi doğru yapıp yapmadığını (gövdeyle mi kaçıyor, gard düşüyor mu) göremez.
 - Refleks çalışılamaz: gölge boksunda saldırıyı kimse "atmaz", öğrenci hep kendi bildiği sırayla hareket eder.
 - Tepkinin hızlanıp hızlanmadığı ölçülemez.
 
 Fikir bir Muay Thai hocasından geldi: öğrencilerin eskivi evde, tek başına ve geri bildirimle çalışabileceği bir araç.
+
+**Dövüşü destekleyen antrenman.** Bir raunt boyunca gardı tutmak, tempoyu korumak ve tekmeye, dize yetecek hareket açıklığına sahip olmak salondaki teknik saatlerinin dışında çalışılır. Öğrenci bunu evde genelde dövüşle ilgisi olmayan genel fitness uygulamalarıyla yapar. Tekrarları sayılmaz, formu denetlenmez, raunt düzeninde de çalışmaz.
 
 ## Çözüm
 Telefonun kamerasıyla çalışan **sanal rakip**:
@@ -19,10 +23,14 @@ Telefonun kamerasıyla çalışan **sanal rakip**:
 3. Kamera hem **hareketin doğruluğunu** (doğru eskiv mi, formu doğru mu) hem **tepki süresini** ölçer.
 4. Seviye arttıkça işaretler hızlanır, kombinasyonlar uzar, aldatmalar girer.
 
-Bunun etrafında:
+Bunun etrafında (dövüş sanatı):
 - **Teknik modu:** yavaş, kontrollü tekrar; kamera pozisyonu ve form hatalarını denetler (GymSpot salon ürünündeki eskiv drillerinin kural motorundan türetildi).
 - **Raunt modu** (v1.0): gerçek hız, raunt zamanlayıcısı ve dinlenme araları; ritim, aktivite ve gardın düşmesi izlenir.
-- **Kuvvet ve kondisyon:** Muay Thai'nin yoğun kullandığı kas gruplarına yönelik, kameranın izleyebildiği hareketler (06).
+
+Dövüşü destekleyen antrenman (ayrıntı 06 "Dövüş destek setleri", 04 "Dövüş destek şablonları"):
+- **Kuvvet ve kondisyon:** Muay Thai'nin yoğun kullandığı kas gruplarına yönelik, kameranın izleyebildiği hareketler (06). MVP'de dört hareket (`squat`, `pushup`, `reverse_lunge`, `jumping_jack`) ve "Kondisyon" antrenmanı vardır.
+- **Dövüş destek setleri** (v1.0): raunt düzeninde kondisyon, çekirdek ve gard dayanıklılığı, bacak ve itme dayanıklılığı, mobilite ve ısınma. Aynı seans motoru ve JSON şablonlarıyla yapılır; yeni motor gerekmez. Yalnız tek kameradan, tek açıdan güvenilir ölçülebilen hareketler girer. Ölçülemeyenler kapsam dışıdır ya da kamerasız, sesli zamanlayıcıyla rehberli verilir.
+- Bu setler ölçer ve gösterir (tekrar sayısı, tutuş süresi, form uyarısı). Sağlık ya da performans sonucu vaat etmez (kural 6).
 - **Haftalık program** (v1.0): seviye ve hedefe göre teknik, kondisyon ve mobilite günlerini karıştıran plan (06).
 - **Postür değerlendirmesi** (v1.0): önden ve yandan duruş gözlemi; programı şekillendirir, teşhis koymaz (07).
 - **Kalori tahmini ve HealthKit:** antrenmanlar Sağlık uygulamasına yazılır (08).
@@ -47,12 +55,16 @@ Hedef yaş: 18+ (bkz. 10 "Yaş"). Rakip partner, ped, torba yok; tek kişi, tek 
 - **İlk spor:** Muay Thai.
 - **Sonra (spor paketi):** kickboks, boks. Aynı motor, farklı şablon ve işaret setleri (11 "Spor paketleri").
 - **Kapsam dışı:** güreş temelli sanatlar (BJJ, judo, güreş): yer çalışması ve temas tek kameradan anlamlı izlenemez.
+- **Dövüş destek antrenmanı** spora bağlı değildir. Setler sporun programına göre seçilir (06); yeni spor paketi aynı setleri kullanabilir.
 
 ## Kapsam dışı (bu ürün için)
 - GymSpot salon ürünü (PWA) ve onunla entegrasyon (sonra konuşulacak).
+- **Ağırlık antrenmanı** (halter, dambıl, kettlebell, makine): yük ve güvenli form tek kameradan ölçülemez; yanlış "doğru" sakatlık riskidir (04 "Kapsam dışı hareketler").
+- **Yer çalışması:** yerde güreş, grappling ve partnerle yerde yapılan her çalışma. Yerde yapılan tek kişilik egzersizler (şınav, plank) bu tanıma girmez. Onlar 04'teki görünüm ve ölçülebilirlik kuralına göre tek tek değerlendirilir.
 - Tekme ve yumruk **hızı veya kuvveti** ölçümü. Raunt modundaki "aktivite" göstergesi birimsizdir ve kuvvet ya da hız olarak sunulmaz (05).
 - Android ve web.
 - Partnerle çalışma, sparring, ped/torba çalışması.
+- Koşu, gerçek iple atlama, sıçrama yüksekliği ve tekrar hızı gibi **hız ya da mesafe ölçümleri**. Dövüş destek setlerinde yalnız tekrar sayısı ve tutuş süresi gösterilir (06).
 - Tıbbi, fizyoterapi ya da rehabilitasyon amaçlı kullanım.
 - Beslenme takibi.
 
@@ -92,3 +104,8 @@ Bu projenin değişmez kurallarıdır; `CLAUDE.md` bunlara atıf yapar. `docs/re
 2. **Ürün adı:** v1.0 öncesi seçilmeli; App Store'da benzer adlı uygulama ve marka taraması yapılmalı.
 3. **Hedef yaş:** 16–17 yaş öğrenciler salonda çok; bunları kapsamak ebeveyn rızası ve App Store yaş derecelendirmesi gerektirir. MVP'de 18+.
 4. **Başarı ölçütü eşikleri** (dönüşüm %3, 3 hafta tutunma) sezgiseldir; pilot verisiyle güncellenmeli.
+5. **Ad ve konumlandırma ile genişleyen kapsam (2026-12-04):** ürün v1.0'da "dövüş sanatı + dövüşü destekleyen antrenman" olur.
+   - "GymSpot Solo" adı ve mağaza konumlandırması (eskiv ve refleks aracı mı, dövüşçü antrenman uygulaması mı) bu kapsamla uyumlu mu?
+   - "Gym" sözcüğü genel fitness beklentisi doğurup ağırlık antrenmanı ya da koşu gibi kapsam dışı istekler getirebilir mi?
+   - Mağaza metni dövüş destek setlerini nasıl anlatacak? Kural 6 ve 07 yasaklı ifade listesi geçerli; "dayanıklılığı artırır", "yağ yakar" gibi sonuç vaatleri kullanılmaz.
+   - Karar ürün adıyla birlikte (açık soru 2, 14 T8.9) verilmeli.

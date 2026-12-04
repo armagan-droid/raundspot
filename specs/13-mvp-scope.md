@@ -10,7 +10,7 @@
 - **Teknik modu** (05): set, tekrar, form uyarısı, güvenlik duraklatması, hedef dairesi.
 - **Refleks modu** (05): taslak işaret kataloğu (jab, cross, sol/sağ kroşe, `stop` aldatması; `high_kick` koşullu), seviye 1–6, kombinasyonlar, tepki süresi, set özeti.
 - **Orthodox / southpaw** (05 eşleme aynalaması). Şablonlarda `lead_`/`rear_` yok (v1.0).
-- **Kondisyon hareketleri** (04, 06): `squat`, `pushup` (yandan, 2B'ye uyarlanmış), `reverse_lunge`, `jumping_jack`.
+- **Kondisyon hareketleri** (04, 06): `squat`, `pushup` (yandan, 2B'ye uyarlanmış), `reverse_lunge`, `jumping_jack`. Bu liste dövüş destek kararıyla (2026-12-04) değişmez.
 - **Seans motoru ve 4 hazır antrenman** (06): ısınma, soğuma, rehberli mobilite adımları.
 - **Kurulum ve güvenlik** (12 S1–S3): mesafe, tüm vücut, alan onayı, ısınma.
 - **HealthKit ve kalori tahmini** (08): iPhone'da antrenman oturumu, blok bazında etkinlik, MET tahmini, varsa nabız.
@@ -22,6 +22,26 @@
 
 ## MVP — hariç (v1.0'a)
 Raunt modu · haftalık program motoru · postür değerlendirmesi · StoreKit ve kilitler · `check` ve `low_kick` · teep sıralama hatası (`sequence:`) · `lead_`/`rear_` · `hold` tipi (plank, tek ayak denge, gard tutma) · `knee_strike` · `burpee`, `jump_rope` · App Store yayını.
+
+## v1.0 — dövüş destek antrenman setleri (2026-12-04)
+Ürün v1.0'da dövüşü destekleyen dayanıklılık, kondisyon ve mobilite antrenmanını ana çizgiye alır (00 "Problem"). **MVP pilotu değişmez:** pilot yalnız eskiv ve refleksin doğru ölçüldüğünü kanıtlar. MVP'ye yeni hareket ya da set eklenmez.
+
+v1.0'a girenler:
+- **Setler** (06 Bölüm 4):
+  - "Raunt kondisyonu" (`round_conditioning`);
+  - "Çekirdek ve gard dayanıklılığı" (`core_guard`);
+  - "Bacak ve itme dayanıklılığı" (`legs_push`);
+  - "Mobilite ve ısınma" (`mobility`).
+- **Yeni hareketler** (04 "Dövüş destek şablonları"):
+  - `knee_drive`;
+  - `hold` tipiyle `plank`, `single_leg_balance`, `guard_hold`;
+  - koşullu olarak `burpee` ve `jump_rope`: kayıt modunda ölçülebilirlik gösterilmeden sete girmezler (AC-4.11).
+- **Format:** devrede `roundTimer` ve aynı görünüm kuralı (06).
+- **Dinlenme ekranı:** reklam ve teklif yok; sonraki raundun özeti ve önceki raunda göre sayısal değişim gösterilir (06).
+- **Haftalık programda:** K günleri bu setlerden, M günü mobilite seti (06).
+- **Kilitler:** "Mobilite ve ısınma" ücretsiz, diğer üç set premium (11).
+
+Kapsam dışı kalanlar (04 "Kapsam dışı hareketler", 00): ağırlık antrenmanı, yer çalışması, gerçek koşu ve ip hızı, kuvvet ve hız ölçümü.
 
 ## v1.0 sonrası (14)
 Apple Watch uygulaması (canlı nabız, bilekte titreşimli işaret) · kickboks ve boks paketleri · iCloud eşitlemesi · hocanın sesiyle işaret paketi · görsel işaret modu · uzaktan şablon güncellemesi (karar gerektirir, 10).

@@ -63,12 +63,20 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 | Refleks seviye 3–6, aldatma | — | ✓ |
 | Raunt modu | — | ✓ |
 | Hazır antrenmanlar: "Eskiv temeli", "Kondisyon" | ✓ | ✓ |
+| Dövüş destek seti: "Mobilite ve ısınma" (`mobility`, 06 Bölüm 4) | ✓ | ✓ |
+| Dövüş destek setleri: "Raunt kondisyonu", "Çekirdek ve gard dayanıklılığı", "Bacak ve itme dayanıklılığı" (06 Bölüm 4) | — | ✓ |
+| Tek hareket listesinde MVP kondisyon hareketleri (`squat`, `pushup`, `reverse_lunge`, `jumping_jack`) | ✓ | ✓ |
+| Tek hareket listesinde v1.0 dövüş destek hareketleri (`knee_drive`, `burpee`, `jump_rope`, `plank`, `single_leg_balance`, `guard_hold`) | — | ✓ |
 | Tüm hazır antrenmanlar, haftalık program | — | ✓ |
 | Postür ölçümü ve sonucu | ✓ | ✓ |
 | Postürün programa etkisi | — | ✓ |
 | HealthKit, kalori tahmini, geçmiş, dışa aktarma | ✓ | ✓ |
 | Yeni spor paketleri (kickboks, boks) | — | ✓ |
 - `bob_weave_*` ücretsizdir: ücretsiz refleks seviye 2'deki kroşelerin tercih edilen tepkisidir ve ücretsiz "Eskiv temeli" antrenmanında yer alır; ücretsiz kullanıcı refleksin istediği tepkiyi teknik modunda çalışabilmelidir.
+- **Dövüş destek setleri (2026-12-04):** ücretsiz kullanıcının iki dövüş destek antrenmanı vardır.
+  - MVP'den gelen "Kondisyon": dört hareketli devre.
+  - "Mobilite ve ısınma": kamerasız. Isınma ile aynı güvenlik amacını taşır; ücretsiz tutulur (06 açık soru 8).
+  - Raunt düzenli ve dayanıklılık setleri premiumdur. Bu setlerin içindeki ısınma, soğuma, kurulum, alan onayı ve güvenlik duraklatması her yetki durumunda çalışır. Kilit setin tamamına uygulanır, içindeki güvenlik adımlarına uygulanmaz.
 - İlke: ücretsiz sürüm **kendi başına işe yarar** (temel eskiv + refleksin başı + temel kondisyon); premium derinlik ve çeşitlilik satar. Güvenlik özellikleri (kurulum, ısınma, güvenlik duraklatması) asla premiuma bağlanmaz.
 - Kilit uygulama: kilitli içerik listede görünür, kilit ikonuyla; dokununca satın alma ekranı. Bir antrenmanın ortasında kilit çıkmaz (antrenman başlamadan kontrol edilir).
 
@@ -104,10 +112,21 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 - AC-11.4: (v1.0) Kilitli içerik antrenman başlamadan kontrol edilir; antrenman sırasında yetki düşse bile antrenman biter.
 - AC-11.5: Güvenlik ve sağlık özellikleri hiçbir yetki durumunda kapanmaz (test).
 - AC-11.6: Beta (TestFlight) derlemesinde tüm içerik açıktır.
+- AC-11.7: (v1.0) Dövüş destek setlerinin ve hareketlerinin kilitleri Bölüm 2 tablosuyla aynıdır. Ücretsiz kullanıcı "Kondisyon" ve "Mobilite ve ısınma"yı başlatabilir; premium setler listede kilit ikonuyla görünür ve antrenman başlamadan kontrol edilir. Kilitli bir setin ısınması, kurulumu, alan onayı ve güvenlik duraklatması premium gerektirmez (StoreKit sahte yapılandırmasıyla uygulama testi).
 
 ## Açık sorular
 1. Fiyatlar ve Türkiye fiyatlandırması; ilk kullanıcılar salondan geldiğinde onlara indirim kodu (App Store teklif kodu) verilsin mi?
-2. Ömür boyu satın alma gelecekteki spor paketlerini kapsasın mı?
+2. Ömür boyu satın alma gelecekteki spor paketlerini kapsasın mı? **Öneri (2026-12-04): kapsamasın.**
+   - Ömür boyu satın alma, satın alındığı andaki spor ve onun bütün içeriğini (gelecekteki dövüş destek setleri dahil) kapsar.
+   - Yeni spor paketleri (kickboks, boks) ayrı, tek seferlik ürün olur. Yıllık abonelik ise paketleri kapsamaya devam eder.
+   - Gerekçe: gelir riski (Bölüm 3 "Spor paketleri").
+   - Satın alma ekranında ömür boyunun neyi kapsamadığı açıkça yazılmalı (App Store 3.1.2).
+   - Bu öneri Bölüm 3'teki "dahil" önerisiyle çelişir; karar verilince ikisinden biri silinir.
 3. Aile Paylaşımı açık olsun mu?
 4. Hocanın gelir payı (00 açık soru 1) varsa, App Store gelir raporundan elle mi hesaplanacak?
 5. App Store Küçük İşletme Programı'na başvuru (komisyon %15).
+6. **Salon ve hoca toplu lisansı (v1.0 sonrası fikir, 2026-12-04):** bir salonun ya da hocanın öğrencileri için toplu premium satın alması.
+   - Sunucu ve hesap olmadığı için (00 kural 2) seçenekler Apple'ın kendi mekanizmalarıdır: App Store teklif kodları (salona kod dağıtımı) ya da Apple Business Manager ile özel dağıtım.
+   - Kendi lisans sunucusu yazılmaz.
+   - Fiyat, kod sayısı, süre ve hocanın gelir payıyla ilişkisi (açık soru 4) karar bekler.
+   - GymSpot salon ürünüyle entegrasyon kapsam dışıdır (00).
