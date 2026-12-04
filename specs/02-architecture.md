@@ -119,6 +119,17 @@ ref 08 A5 tanı panelinin karşılığı: FPS (2B/3B ayrı), atılan kare, kare�
 - `GymSpotSoloBeta`: Beta ile arşivlenir (TestFlight); `SoloRecording`'e bağlıdır ve `RECORDING_MODE` bayrağını tanımlar. Geliştirme için Debug ile de çalıştırılabilir; Release ile derlenmeye çalışılırsa derleme hatası verir (`#error`).
 - Kayıt moduna dokunan uygulama kodu `#if RECORDING_MODE` içindedir. İki hedefin bundle kimliği aynıdır (aynı App Store kaydı).
 
+## Dağıtım (TestFlight, 2026-12-04)
+- **Arşiv:** `scripts/release/archive-beta.sh`, `GymSpotSoloBeta` hedefini Beta yapılandırmasıyla arşivler ve App Store Connect'e uygun bir `.ipa` dışa aktarır. `--upload` verilirse aynı adımda yükler; yükleme Xcode'daki Apple hesabıyla yapılır, betik parola ya da anahtar saklamaz. App Store arşivi (v1.0) `GymSpotSolo` hedefinden, Release ile alınır.
+- **Derleme numarası:** `CURRENT_PROJECT_VERSION` arşivde zaman damgasından üretilir (`YYYYMMDDHHmm`, UTC). Böylece her yükleme bir öncekinden büyüktür ve projede elle artırma gerekmez. Sürüm (`MARKETING_VERSION`) elle değişir.
+- **Uygulama simgesi:** `App/Assets.xcassets/AppIcon.appiconset` içinde tek boyutlu 1024×1024 PNG, saydamlıksız (App Store kuralı). Şimdiki simge **geçicidir**: yazı ve marka içermez, ürün adı kesinleşince (00 açık soru 2) değişir. Simgeyi `scripts/release/make-placeholder-icon.swift` üretir.
+- **Şifreleme beyanı:** `ITSAppUsesNonExemptEncryption = NO`. Uygulama kendi şifrelemesini kullanmaz ve ağa çıkmaz (10). Kayıt modu dosyaları iOS'un dosya koruma sınıfıyla korunur; bu, işletim sisteminin şifrelemesidir ve beyan dışındadır.
+- **Bundle kimliği:** `com.gymspot.solo` yer tutucudur (00 açık soru 2). App Store Connect kaydı açılmadan önce kesinleşmelidir, çünkü kayıt açıldıktan sonra değiştirilemez.
+- **Kullanıcının yapacakları:**
+  - App Store Connect'te uygulama kaydını açmak;
+  - dahili test grubunu kurmak;
+  - harici test (salon pilotu) için beta incelemesine gerekli gizlilik politikası adresi, test açıklaması ve geri bildirim e-postasını girmek (10 açık soru 1, 13 açık soru 3).
+
 ## CI
 - Linux (GitHub Actions): `swift test --package-path Packages/SoloEngine` (kaynak uyumluluğu ve anlık görüntüler dahil) + `swift run --package-path Packages/SoloCalibrate solo-calibrate validate exercises/` (tüm şablon ve katalogların doğrulanması) + `exercises/source/SHA256SUMS` sağlama toplamı kontrolü (AC-4.2).
 - macOS runner: `xcodebuild test` (uygulama ve diğer paketler), PR'larda. Maliyet yüksekse yalnız `main` ve etiketlerde. Aynı işte AC-2.3 (`GymSpotSolo` Release ikilisinde `SoloRecording` sembolü yok; karşı kontrol olarak `GymSpotSoloBeta` ikilisinde var) ve AC-2.5 (`Info.plist`'te mikrofon anahtarı yok) kontrol edilir.
@@ -151,6 +162,7 @@ ref 08 A5 tanı panelinin karşılığı: FPS (2B/3B ayrı), atılan kare, kare�
 - AC-2.4: Performans bütçesi spike cihazlarında ölçülür ve tabloya yazılır; alt sınırın altındaki cihaz desteklenmez.
 - AC-2.5: Uygulama mikrofon izni istemez; `Info.plist`'te `NSMicrophoneUsageDescription` yoktur.
 - AC-2.6: Termal `serious` durumunda kademeli çalışmaya geçilir ve antrenman kesilmez (sahte termal durumla test).
+- AC-2.7: Uygulama paketinde simge vardır (`CFBundleIcons`, 1024×1024 kaynak, saydamlıksız) ve `ITSAppUsesNonExemptEncryption` `false`'tur (uygulama testi; simgenin saydamlıksız olduğu `make-placeholder-icon.swift` çıktısında `sips` ile denetlenir). Arşiv betiği zaman damgalı derleme numarası verir (betik denetimi).
 
 ## Açık sorular
 1. Minimum cihaz: spike'tan önce A15 varsayıldı; Türkiye'deki öğrencilerde eski iPhone oranı yüksekse (iPhone 11/12) 2B-yalnız modla destek genişletilebilir.
