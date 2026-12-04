@@ -137,6 +137,58 @@ Teknik günlerinin hepsinde refleks bloğu vardır; kondisyon günleri 5–10 dk
 6. **Postür etkisi:** 07 bayrakları mobilite ve kondisyon bloklarında hareket seçimini değiştirir (ör. "baş önde" → göğüs omurgası mobilitesi + `superman`), içerik tablosu 07'dedir. Postür bayrağı programdan bir hareket çıkarmaz, yalnız ekler veya öne alır.
 7. **Tekrarlanabilirlik:** aynı girdi + aynı tohum → aynı plan (test). Tohum hafta başında üretilir ve planla saklanır.
 8. Program kalıpları veridir: `exercises/programs/muay_thai.json` (gün kalıpları, blok havuzları, ilerleme parametreleri).
+9. **Dövüş destek setleri (2026-12-04):** K ve M günlerinin içeriği Bölüm 4'teki setlerden gelir; kurallar orada.
+
+## Bölüm 4 — Dövüş destek setleri (v1.0, 2026-12-04)
+Dövüşü destekleyen dayanıklılık, kondisyon ve mobilite antrenmanları (00 "Problem"). Hepsi bu dosyadaki seans motoru ve hazır antrenman formatıyla (`exercises/workouts/*.json`) yazılır. Hareketler 04 "Dövüş destek şablonları"ndandır. Yeni motor yoktur; formata tek ekleme aşağıdaki `roundTimer` alanıdır.
+
+**MVP değişmez:** MVP'de yalnız "Kondisyon" antrenmanı ve dört hareket (`squat`, `pushup`, `reverse_lunge`, `jumping_jack`) vardır. Aşağıdaki setlerin hiçbiri MVP'ye girmez (13).
+
+### Ortak kurallar
+- Her set ısınma bloğuyla başlar, soğuma bloğuyla biter. Isınma atlanabilir ama atlanınca uyarı verilir (E3, kural 7). Kurulum (S1, kameralı setlerde), alan onayı (S2) ve güvenlik duraklatması her sette aynen geçerlidir.
+- **Raunt düzeni** bir `circuit`'tir. İç bloklar `durationSec` taşır; bir tur bir raunttur, turlar arası `restSec` raunt arası dinlenmedir.
+- **`roundTimer`** (yeni, isteğe bağlı, `circuit` üzerinde, öntanımlı `false`): `true` ise raunt modunun (05) zamanlayıcı sesleri devrede de çalar.
+  - Tur başında ve sonunda zil, tur bitmeden 10 sn önce "Son on saniye".
+  - Bunlar planlanmış seslerdir. Konuşma onlarla üst üste binmez (05 ses önceliği kuralı).
+  - Tur süresi iç blokların `durationSec` toplamıdır.
+- **Görünüm kuralı:** bir devre turundaki iç blokların şablonları aynı görünümü taşır (hepsi `front` ya da hepsi `side`). Raunt ortasında kullanıcı telefona dönmek zorunda kalmaz. `solo-calibrate validate` bu kuralı denetler (AC-6.8). Görünüm değişikliği yalnız bloklar arasında, `READY`'deki görünüm ipucuyla olur (Bölüm 1).
+- **Süreli hareket:** `durationSec` taşıyan `conditioning` bloğunda süre dolunca set biter. Sayaç bu sürede yapılan tekrarı gösterir. Hız (dakikada tekrar) gösterilmez (04).
+- Rehberli (kamerasız) adımlarda sayım ve form denetimi yoktur; ekran bunu bir kez söyler (04 "Ölçülebilirlik kuralı").
+
+### Setler (taslak, hoca onayına bağlı)
+Süreler ve hareket listesi taslaktır.
+
+| Set (`id`) | Süre | Blok yapısı | Görünüm | Bağımlılık |
+|---|---|---|---|---|
+| **Raunt kondisyonu** (`round_conditioning`) | ~20 dk | Isınma (4 dk) → devre ×3, `roundTimer: true`: `jumping_jack` 60 sn, `knee_drive` 60 sn, `jump_rope` 60 sn (raunt 3 dk); raunt arası 60 sn → soğuma (3 dk) | front | `knee_drive`, `jump_rope` (04; `jump_rope` onaylanmazsa yerine ikinci `jumping_jack` turu) |
+| **Çekirdek ve gard dayanıklılığı** (`core_guard`) | ~18 dk | Isınma (3 dk) → `guard_hold` 3 × 60 sn (30 sn dinlenme) → `single_leg_balance` 2 × 30 sn her ayak (30 sn) → `plank` 3 × 30 sn (45 sn) → soğuma (3 dk) | front, sonra side (bloklar arası görünüm ipucu) | `hold` tipi (04, T8.4) |
+| **Bacak ve itme dayanıklılığı** (`legs_push`) | ~20 dk | Isınma (3 dk) → devre ×3: `squat` 45 sn, `reverse_lunge` 45 sn, `pushup` 30 sn, `burpee` 30 sn; tur arası 60 sn → soğuma (3 dk) | side | `burpee` (04, koşullu; onaylanmazsa çıkarılır ve tur 2 dk olur) |
+| **Mobilite ve ısınma** (`mobility`) | ~12 dk | Yalnız `guided`: kalça (4 dk), omuz ve göğüs omurgası (4 dk), boyun izometrik (2 dk, "ağrı varsa yapma" uyarısı), nefes ve gevşeme (2 dk) | kamerasız | Adım metinleri ve gösterimleri (04 "Adım gösterimleri"); hoca onayı |
+
+- **Mobilite ve ısınma** kamerasızdır: S1 atlanır, S2 atlanmaz (Bölüm 1 `SETUP`). Isınma sayılmaz; kendisi bir seanstır ve kısa bir ısınma adımıyla başlar.
+- `reverse_lunge` süreli blokta iki bacağı sırayla çalışır; sayım ikisini birlikte sayar (04).
+- `burpee` ve `jump_rope` 04'te "koşullu"dur. Kayıt modunda ölçülebilirliği gösterilmeden (AC-4.11) yerlerine yukarıda yazılan yedekler girer.
+
+### Haftalık programdaki yeri (Bölüm 3'e ek)
+- **K (kondisyon) günü:** gövde `round_conditioning`, `legs_push` ve `core_guard`'dan sırayla seçilir. Aynı set iki K gününde art arda gelmez. Seçim tohumludur (kural 7).
+- Hedefe göre ağırlık:
+  - `defense`: `core_guard` öne alınır (gard dayanıklılığı);
+  - `conditioning`: `round_conditioning` öne alınır;
+  - `balanced`: sırayla.
+- **M (mobilite) günü:** `mobility` seti.
+- Postür bayrakları (kural 6) bu setlere yalnız ekler ya da öne alır.
+- **Süreye sığdırma** (kural 3) raunt düzeninde önce raunt sayısını azaltır (en az 1), sonra blok çıkarır. Isınma ve soğuma çıkarılmaz.
+- Kondisyon günündeki 5–10 dk teknik bloğu (kural 1) bu setlerin önüne gelir.
+
+### Dinlenme ekranı (karar)
+- **Reklam yoktur** (00 kural 2: reklam SDK'sı yok). Dinlenme aralarında satın alma teklifi de gösterilmez (11 "Satın alma ekranı kuralları").
+- Dinlenmede yalnız sakin, bilgi veren içerik gösterilir. İzin verilenler:
+  - **Sonraki raundun kısa özeti:** hareketler ve süreleri ("Sıradaki raunt: jumping jack 60 sn, diz çekme 60 sn …");
+  - **Önceki raunda göre değişim**, yalnız sayı olarak:
+    - kondisyon rauntlarında aynı hareketin tekrar sayısı ("Diz çekme: 42 → 38");
+    - refleks ve raunt modunda medyan tepki süresi ("Medyan tepki: 410 → 395 ms").
+- Değişim yorumlanmaz. "Yoruldun", "daha güçlüsün" gibi değerlendirme ve övgü yoktur (00 "Sakin ve ciddi ton"). Metinler 07'deki yasaklı ifade testinden geçer.
+- Sesli kanalda yalnız sonraki raundun başlama zamanı söylenir. Özet ekranda kalır, okunmaz; kullanıcı ekrana bakmıyor olabilir.
 
 ## Kabul kriterleri
 - AC-6.1: Seans motorunun her geçişi birim testle kapsanır (ref AC-3.1 kapsamında kalan kurallar + E1–E4).
@@ -146,9 +198,19 @@ Teknik günlerinin hepsinde refleks bloğu vardır; kondisyon günleri 5–10 dk
 - AC-6.5: Hazır antrenman JSON'ları şemaya uyar ve kullandıkları her şablon 04 şablon setinde vardır (CI).
 - AC-6.6: (v1.0) Program üretici: dağılım tablosu, ardışık kondisyon yasağı, süreye sığdırma, %10 artış sınırı ve 4. hafta hafiflemesi testlerle doğrulanır; aynı tohum aynı planı verir.
 - AC-6.7: (v1.0) Postür bayrağı yalnız ekleme/öne alma yapar, hiçbir hareketi çıkarmaz (test).
+- AC-6.8: (v1.0) Dövüş destek setlerinin JSON'ları şemaya uyar ve kullandıkları her şablon vardır. Bir devre turundaki iç blokların görünümü aynıdır; karışık görünümlü tur reddedilir (`solo-calibrate validate`, CI).
+- AC-6.9: (v1.0) `roundTimer: true` olan devrede zil tur başında ve sonunda, "Son on saniye" turun bitmesine 10 sn kala verilir. Hiçbir konuşma bu seslerle üst üste binmez. `roundTimer` olmayan devrede bu sesler yoktur (sahte saat ve sahte ses çıkışıyla SoloEngine testi).
+- AC-6.10: (v1.0) Dinlenme ekranının içeriği yalnız izin verilen öğelerden oluşur: sonraki raundun özeti ve önceki raunda göre tekrar sayısı ya da medyan RT değişimi. Değerler sahte kayıtlardan doğru hesaplanır (SoloEngine testi). Ekranda reklam, satın alma teklifi ya da yorum metni yoktur, metin yasaklı ifade testinden geçer (`ScreenTextTests` ve `ForbiddenPhraseTests`).
+- AC-6.11: (v1.0) Haftalık program K günlerinde Bölüm 4 setlerinden seçer, aynı set iki K gününde art arda gelmez, M günü `mobility`'dir. Süreye sığdırma önce raunt sayısını azaltır, ısınmayı ve soğumayı çıkarmaz. Aynı tohum aynı seçimi verir (program testi).
+- AC-6.12: (v1.0) Süreli kondisyon bloğunda set süre dolunca biter ve sayaç tekrar sayısını gösterir; ekranda hız birimi (dakikada tekrar) görünmez (SoloEngine testi + `ScreenTextTests`).
 
 ## Açık sorular
 1. Hazır antrenmanların set/tekrar sayıları ve ısınma/soğuma içeriği hoca onayından geçmeli.
 2. Gövde dönmesi için izlenebilir bir hareket: önden omuz açıklığı değişimiyle "ayakta dönüş" sayılabilir mi, yeni metrik (`shoulderSpanRatio`) gerekir; değer görülmezse rehberli kalsın mı?
 3. Seviye tanımı (yıl bazlı) yeterli mi, yoksa ilk açılışta kısa bir refleks testiyle (10 işaret) seviye mi önerilmeli?
 4. Antrenman hatırlatma bildirimi (yerel bildirim) v1.0'da olmalı mı?
+5. ~~Yasaklı ifade listesi ve sonuç vaatleri~~ — **karar (2026-12-04): liste genişletilmez.** Performans ve vücut sonucu ifadeleri ("dayanıklılığı artırır", "yağ yakar" gibi) yasak listesine eklenmez. 07'deki teşhis ve tedavi listesi ile `ForbiddenPhraseTests` olduğu gibi kalır. Kural 6 (sağlık iddiası yok, "tıbbi tavsiye değildir") değişmez.
+6. ~~Raunt modu ile raunt formatlı devre~~ — **karar (2026-12-04):** iki ayrı ad kullanılır. "Raunt modu" refleksin raunt düzenidir (05). "Raunt kondisyonu" `round_conditioning` setidir; `roundTimer`'lı devre bu adla geçer. Ayrım sözlüğe (01) yazıldı.
+7. ~~Dinlenmede önceki raunda göre değişim~~ — **karar (2026-12-04):** her zaman gösterilir, ayar eklenmez. Yalnız sayıdır, yorumsuzdur (yukarıda "Dinlenme ekranı"). Pilot ve v1.0 geri bildirimi olumsuz bulursa ayar olarak yeniden değerlendirilir.
+8. ~~`mobility` setinin ücretsizliği~~ — **karar (2026-12-04):** ücretsizdir. Isınmayla aynı güvenlik amacını taşır ve "güvenlik premiuma bağlanmaz" ilkesi (11) kapsamında sayılır.
+

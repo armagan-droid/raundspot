@@ -86,6 +86,7 @@ Hatalar `during_hold:` konumuyla yazılır (koşulun alt bozulmaları, ör. kal�
 | `teep` | kaynaktan türetilmiş + yeni hata (`sequence`) | side | teknik | v1.0 | aşağıda |
 | `knee_strike` | kaynaktan türetilmiş | side | teknik, kondisyon | v1.0 | |
 | `plank`, `single_leg_balance` | **yeni** (`hold`) | side / front | kondisyon, mobilite | v1.0 | |
+| `knee_drive` | **yeni** | front | kondisyon | v1.0 | tanım bekliyor; aşağıda "Dövüş destek şablonları" |
 | `jump_rope` | **yeni** (`riseFromBaseline`) | front | kondisyon | v1.0 | açık soru |
 | `guard_hold` | **yeni** (`hold`) | front | kondisyon | v1.0 | tanım bekliyor; tutuş koşulu gard tanımıyla aynı (`guard_l > -0.3 and guard_r > -0.3`, 05) |
 | `glute_bridge` | **yeni** | side | kondisyon | v1.0 | tanım bekliyor |
@@ -189,6 +190,47 @@ Isınma ve kondisyon. Kollar yukarı + bacaklar açık, sonra başlangıç.
 - Hata: MVP'de yok; yalnız kollar sayılır. Bacakların açılıp açılmadığını ölçmek için yatay mesafe fonksiyonu (`diffX`) gerekir, kapalı listede yok (açık soru 3).
 - `readyPose`: `arms < -0.9 for 800ms` (kollar yanda).
 
+## Dövüş destek şablonları (v1.0, 2026-12-04)
+Dövüşü destekleyen antrenman setleri (06 "Dövüş destek setleri") için şablon adayları. Yeni motor ya da yeni şablon türü gerekmez: `reps` ve v1.0'da tanımlanan `hold` tipi yeter. Tek istisna `jump_rope`'un durumlu metriğidir (açık soru 4). MVP'ye hiçbir şablon eklenmez.
+
+**Ölçülebilirlik kuralı:**
+- Her hareket için hangi görünümden (`front`/`side`) ve hangi metrikle ölçüldüğü bu tabloya yazılır.
+- Tek kameradan, tek açıdan güvenilir ölçülemeyen hareket şablon olmaz. Ya aşağıdaki "Kapsam dışı hareketler" tablosuna girer ya da kamerasız, sesli zamanlayıcıyla rehberli verilir (06 `guided`). Rehberli adımda sayım ve form denetimi yoktur, ekranda da öyle söylenir.
+- Kuvvet ve hız ölçülmez (00 "Kapsam dışı"). Tekrar sayısı ve tutuş süresi gösterilir; dakikada tekrar gibi bir hız birimi gösterilmez.
+
+Metrikler **taslaktır**. Tanım (bölgeler, hatalar, `howTo`, `cue`) bu dosyaya yazılıp hoca onayından geçmeden şablon dosyası oluşturulmaz (14 T8.10, T8.11). "Risk", Vision 2B ile ölçümün bozulma olasılığıdır; yüksek riskli şablon önce kayıt modunda (09) ölçülebilirliği gösterilmeden sete girmez.
+
+| Grup | Hareket | Şablon | Görünüm | Metrik (taslak) | Ölçülebilirlik riski | Durum |
+|---|---|---|---|---|---|---|
+| Raunt formatlı kondisyon | Burpee | `burpee` | side | Tekrar: `stand = diffY(nose, near_ankle)` (azalan: yere inince düşer, kalkınca döner). Tek tekrar = ayakta → yerde → ayakta | **Yüksek:** yatay gövdede Vision güveni düşer; plank anında uzak taraf örtülür | v1.0, koşullu (önce kayıt modu ile doğrulama) |
+| | Jumping jack | `jumping_jack` | front | Mevcut: `arms = min(diffY(left_wrist, nose), diffY(right_wrist, nose))` | Düşük | **MVP** (değişmez); setlerde `durationSec` ile |
+| | Diz çekme (yerinde, sıralı) | `knee_drive` | front | Tekrar: `knee_lift = max(diffY(left_knee, left_hip), diffY(right_knee, right_hip))` (artan; `check` ile aynı metrik). Her diz bir tekrar | Orta: önden dizin öne çıkışı derinlikte görünmez, yalnız yükselişi ölçülür; hızlı tempoda yumuşatma tepeyi kırpabilir | v1.0 |
+| | İp atlama taklidi (ipsiz, yerinde sıçrama) | `jump_rope` | front | Tekrar: `riseFromBaseline(nose)` (durumlu metrik, açık soru 4) | **Yüksek:** küçük sıçramada genlik gürültüye yakın; durumlu metrik ayrı onay ister | v1.0, koşullu (açık soru 4) |
+| Çekirdek ve duruş dayanıklılığı | Plank | `plank` | side | `hold` koşulu: `hip_line = angle2d(near_shoulder, near_hip, near_ankle) > 160`. Hata (`during_hold`): kalça sarkması/yükselmesi, işaretli bir metrikle (tanım T8.4) | Orta: yer seviyesinde çekim; telefon alçak konmazsa vücut kadrajın altında kalır | v1.0 (T8.4) |
+| | Tek ayak denge | `single_leg_balance` | front | `hold` koşulu: `foot_up = max(diffY(left_ankle, right_ankle), diffY(right_ankle, left_ankle)) > 0.15` (kalkan ayak bileği diğerinin üstünde) | Düşük | v1.0 (T8.4) |
+| | Gard tutma süresi | `guard_hold` | front | `hold` koşulu: `guard_l > -0.3 and guard_r > -0.3` (05 gard tanımı) | Düşük | v1.0 (T8.4) |
+| Mobilite | Kalça, omuz, boyun | — (şablon yok) | — | Ölçülmez: rehberli adımlar (06 `guided`, 04 "Adım gösterimleri") | Ölçülmez: hareket açıklığı tek açıdan güvenilir değil. Boyun yalnız izometrik ve uyarılı (06 Bölüm 2) | v1.0 içerik (rehberli); MVP'deki ısınma ve soğuma adımları sürer |
+| Bacak ve itme dayanıklılığı | Squat | `squat` | side | Mevcut: `knee_angle_near` (`angle2d`) | Düşük | **MVP** (değişmez); setlerde `durationSec` ile |
+| | Ters lunge | `reverse_lunge` | side | Mevcut: `knee = min(angle2d(…))` | Düşük–orta (uzak bacak örtülür, 04 T2.8 bulgusu) | **MVP** (değişmez) |
+| | Şınav | `pushup` | side | Mevcut: dirsek `angle2d` | Orta: yer seviyesinde çekim | **MVP** (değişmez) |
+
+- `knee_drive` ile `knee_strike` (v1.0, yandan, teknik) ayrıdır: `knee_drive` kondisyon için önden, sıralı ve tempolu diz kaldırmadır. Kalçanın öne itilmesi ve gövdenin geriye yatması değerlendirilmez.
+- Bir set içinde aynı devre turundaki hareketler aynı görünümü taşır (06 "Dövüş destek setleri", AC-6.8). Bu yüzden raunt formatlı kondisyon önden, bacak ve itme dayanıklılığı yandan hareketlerle kurulur.
+
+### Kapsam dışı hareketler
+Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerine (00) aykırı oldukları için şablon olmazlar ve sete girmezler.
+
+| Hareket | Neden ölçülemez / neden dışarıda |
+|---|---|
+| Ağırlık antrenmanı (halter, dambıl, kettlebell, makine) | Yük ölçülemez. Ağırlık altında form hatası sakatlık riskidir; tek açıdan güvenli denetlenemez (00 "Kapsam dışı") |
+| Yer çalışması (grappling, yerde güreş) | Temas ve çok kişili pozisyon; tek kişilik takip varsayımı bozulur (00) |
+| Gerçek koşu, mekik koşusu, sprint | Kişi 2–3 m'lik kadrajdan çıkar; mesafe ve hız ölçümü kapsam dışı |
+| Gerçek iple atlama hızı, çift geçiş | İp görünmez; hız ölçümü kapsam dışı. Yalnız ipsiz taklit (`jump_rope`) koşullu adaydır |
+| Sıçrama yüksekliği, tekme ve yumruk hızı ya da kuvveti | Kuvvet ve hız ölçümü yok (00) |
+| Sırtüstü mekik ve crunch | Sırtüstü yatan vücutta yüz ve gövde noktaları belirsiz. Öncelik plank'tedir; ölçülebilirlik kanıtlanırsa yeniden değerlendirilir |
+| Barfiks, dips, halka | Ekipman gerekir; kadraj ve bar örtmesi |
+| Ped, torba, partnerle drill | Partner ve ekipman (00 "Kapsam dışı") |
+
 ## Kabul kriterleri
 - AC-4.1: `exercises/` ve `exercises/source/` altındaki tüm şablonlar Swift doğrulayıcısından geçer (bilinmeyen alan, tanımsız metrik, döngüsel metrik = hata; `solo-calibrate validate`, CI).
 - AC-4.2: `exercises/source/` altındaki dosyalar kaynak commit'teki dosyalarla bayt bayt aynıdır (sağlama toplamı listesi, CI); uygulama paketine girmez.
@@ -200,6 +242,8 @@ Isınma ve kondisyon. Kollar yukarı + bacaklar açık, sonra başlangıç.
 - AC-4.8: `exercises/` altındaki her şablonda `howTo` vardır; eksikse test hatası.
 - AC-4.9: `overlay.targetLine`: kurallara uymayan şablon reddedilir. `squat`, `pushup`, `reverse_lunge` ve `jumping_jack` sentetik dizilerinde hareketli nokta, karelerin en az %90'ında, rep metriği eşiğin ötesindeyken ve yalnız o zaman çizginin ötesindedir (test).
 - AC-4.10: Her gösterim, `vision19` 2B karelerine çevrilip kendi şablonuyla motordan geçirildiğinde (görünürlük 1, iki döngü) döngü başına beklenen sayıda `valid` tekrar verir ve hata vermez. Yani gösterim doğru bir tekrardır. Dosyalar üreticinin çıktısıyla aynıdır (test).
+- AC-4.11: (v1.0) "Dövüş destek şablonları" tablosundaki her yeni şablon (`knee_drive`, `burpee`, `jump_rope`, `plank`, `single_leg_balance`, `guard_hold`) tablodaki görünüm ve metrikle `vision19` 2B'de yüklenir. Sentetik dizide (iki tohum, gürültülü) beklenen sayıda `valid` tekrar verir; `hold` şablonlarında beklenen tutuş süresini ±1 kare içinde verir (SoloEngine testi). Bir şablon kayıt modu (09) etiketli kayıtlarında pilot ölçütlerini (sayım ≥ %95, yanlış uyarı ≤ %10) sağlamadan `calibrated` olmaz (`solo-calibrate report`). "Yüksek" riskli şablon (`burpee`, `jump_rope`) bu sağlanmadan hiçbir sete girmez.
+- AC-4.12: (v1.0) `exercises/` altındaki her v1.0 kondisyon şablonunun `camera.views` alanı bu dosyadaki tablodaki görünümle aynıdır. Tabloda olmayan bir kondisyon şablonu ve "Kapsam dışı hareketler" tablosundaki bir hareketin şablonu bulunmaz (şablon listesini tabloya karşı denetleyen birim testi, `ProjectTemplateTests`).
 
 ## Açık sorular
 1. **Hoca onayı:** lean back, bob & weave ve check'in hata listesi ve cue metinleri; özellikle lean back'te çenenin içeride olması, ağırlığın arka bacakta olması kameradan ölçülebilir mi?
@@ -214,3 +258,7 @@ Isınma ve kondisyon. Kollar yukarı + bacaklar açık, sonra başlangıç.
    - `slip_left.oscillation` (eşikte salınım): ilk tekrar 2B'de `valid`, kaynakta `incomplete`.
 
    Eşik sınırındaki fark 2B/3B ölçüm farkıdır ve kalibrasyonla çözülür. Duck'ın gerçek gürültüsü kalibrasyonda ölçülür. Kapsam dışı durumlar testte gerekçeleriyle listelenir.
+8. ~~Burpee'nin yer evresi~~ — **karar (2026-12-04):** burpee önce kayıt modunda (09) ölçülür. Pilot ölçütlerini sağlamazsa (AC-4.11) "Kapsam dışı hareketler" tablosuna geçer, `legs_push` yedeğiyle (06) çalışır. "Yarım burpee" gibi farklı bir hareketi aynı adla saymak yanıltıcı olur; yapılmaz ("Önce doğruluk", 00).
+9. ~~Raunt formatlı kondisyonda tempo~~ — **karar (2026-12-04):** format değişmez. Şablonların zaten kendi `smoothing` alanı vardır. `knee_drive` ve `jump_rope`'un yumuşatması ve `attemptMinExcursion`'ı kayıt modundaki hızlı tempo kayıtlarıyla belirlenir (`solo-calibrate suggest` ve `report --sweep`, 03). Başlangıç değeri eskivlerin 2.0 / 0.7'sidir.
+10. ~~Gard tutma ile raunt modunun gard yüzdesi~~ — **karar (2026-12-04):** iki gösterge aynı gard tanımını kullanır (05), ama ayrı adlarla gösterilir. `guard_hold`'da "Gard tutma süresi" (saniye), raunt modunda "Gard yüzdesi" (%). Biri süredir, öbürü orandır; aynı ad karışıklık yaratır.
+

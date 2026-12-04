@@ -63,12 +63,20 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 | Refleks seviye 3–6, aldatma | — | ✓ |
 | Raunt modu | — | ✓ |
 | Hazır antrenmanlar: "Eskiv temeli", "Kondisyon" | ✓ | ✓ |
+| Dövüş destek seti: "Mobilite ve ısınma" (`mobility`, 06 Bölüm 4) | ✓ | ✓ |
+| Dövüş destek setleri: "Raunt kondisyonu", "Çekirdek ve gard dayanıklılığı", "Bacak ve itme dayanıklılığı" (06 Bölüm 4) | — | ✓ |
+| Tek hareket listesinde MVP kondisyon hareketleri (`squat`, `pushup`, `reverse_lunge`, `jumping_jack`) | ✓ | ✓ |
+| Tek hareket listesinde v1.0 dövüş destek hareketleri (`knee_drive`, `burpee`, `jump_rope`, `plank`, `single_leg_balance`, `guard_hold`) | — | ✓ |
 | Tüm hazır antrenmanlar, haftalık program | — | ✓ |
 | Postür ölçümü ve sonucu | ✓ | ✓ |
 | Postürün programa etkisi | — | ✓ |
 | HealthKit, kalori tahmini, geçmiş, dışa aktarma | ✓ | ✓ |
 | Yeni spor paketleri (kickboks, boks) | — | ✓ |
 - `bob_weave_*` ücretsizdir: ücretsiz refleks seviye 2'deki kroşelerin tercih edilen tepkisidir ve ücretsiz "Eskiv temeli" antrenmanında yer alır; ücretsiz kullanıcı refleksin istediği tepkiyi teknik modunda çalışabilmelidir.
+- **Dövüş destek setleri (2026-12-04):** ücretsiz kullanıcının iki dövüş destek antrenmanı vardır.
+  - MVP'den gelen "Kondisyon": dört hareketli devre.
+  - "Mobilite ve ısınma": kamerasız. Isınma ile aynı güvenlik amacını taşır; ücretsiz tutulur (06 açık soru 8).
+  - Raunt düzenli ve dayanıklılık setleri premiumdur. Bu setlerin içindeki ısınma, soğuma, kurulum, alan onayı ve güvenlik duraklatması her yetki durumunda çalışır. Kilit setin tamamına uygulanır, içindeki güvenlik adımlarına uygulanmaz.
 - İlke: ücretsiz sürüm **kendi başına işe yarar** (temel eskiv + refleksin başı + temel kondisyon); premium derinlik ve çeşitlilik satar. Güvenlik özellikleri (kurulum, ısınma, güvenlik duraklatması) asla premiuma bağlanmaz.
 - Kilit uygulama: kilitli içerik listede görünür, kilit ikonuyla; dokununca satın alma ekranı. Bir antrenmanın ortasında kilit çıkmaz (antrenman başlamadan kontrol edilir).
 
@@ -83,7 +91,7 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 - **Geri yükleme:** Ayarlar'da "Satın alımları geri yükle" (`AppStore.sync()`).
 - **İade ve iptal:** `revocationDate` dolu işlem yetki vermez.
 - **Aile Paylaşımı:** ömür boyu ve abonelik için açık (öneri; açık soru).
-- **Spor paketleri:** premium ve ömür boyu sahipleri için dahil (öneri; açık soru: ömür boyu satın alan kişinin gelecekteki tüm paketleri alması gelir açısından riskli olabilir).
+- **Spor paketleri (karar, 2026-12-04):** yıllık abonelik yeni spor paketlerini kapsar. Ömür boyu satın alma kapsamaz: satın alındığı sporu ve onun bütün içeriğini (gelecekteki dövüş destek setleri dahil) kapsar. Yeni spor paketleri ömür boyu sahiplerine ayrı, tek seferlik ürün olarak satılır. Satın alma ekranı ömür boyunun neyi kapsamadığını açıkça yazar (App Store 3.1.2).
 
 ## Satın alma ekranı kuralları
 - Fiyat, süre, yenileme koşulu ve deneme bitiş tarihi açıkça yazılır (App Store 3.1.2); "Kullanım koşulları" ve "Gizlilik politikası" bağlantıları ekranda.
@@ -104,10 +112,11 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 - AC-11.4: (v1.0) Kilitli içerik antrenman başlamadan kontrol edilir; antrenman sırasında yetki düşse bile antrenman biter.
 - AC-11.5: Güvenlik ve sağlık özellikleri hiçbir yetki durumunda kapanmaz (test).
 - AC-11.6: Beta (TestFlight) derlemesinde tüm içerik açıktır.
+- AC-11.7: (v1.0) Dövüş destek setlerinin ve hareketlerinin kilitleri Bölüm 2 tablosuyla aynıdır. Ücretsiz kullanıcı "Kondisyon" ve "Mobilite ve ısınma"yı başlatabilir; premium setler listede kilit ikonuyla görünür ve antrenman başlamadan kontrol edilir. Kilitli bir setin ısınması, kurulumu, alan onayı ve güvenlik duraklatması premium gerektirmez (StoreKit sahte yapılandırmasıyla uygulama testi).
 
 ## Açık sorular
 1. Fiyatlar ve Türkiye fiyatlandırması; ilk kullanıcılar salondan geldiğinde onlara indirim kodu (App Store teklif kodu) verilsin mi?
-2. Ömür boyu satın alma gelecekteki spor paketlerini kapsasın mı?
+2. ~~Ömür boyu satın alma gelecekteki spor paketlerini kapsasın mı?~~ — **karar (2026-12-04): kapsamaz** (Bölüm 3 "Spor paketleri"). Paket ürünlerinin kimlikleri ve fiyatı paketlerle birlikte belirlenir.
 3. Aile Paylaşımı açık olsun mu?
 4. Hocanın gelir payı (00 açık soru 1) varsa, App Store gelir raporundan elle mi hesaplanacak?
 5. App Store Küçük İşletme Programı'na başvuru (komisyon %15).

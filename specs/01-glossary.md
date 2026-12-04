@@ -7,7 +7,9 @@
 |---|---|
 | Teknik modu | Tek bir eskiv ya da hareketin yavaş, kontrollü tekrarlandığı set. Form hataları uyarılır. Salon ürünündeki set akışının bireysel karşılığı (06 "Seans motoru"). |
 | Refleks modu | Uygulamanın rastgele **işaret** verdiği, kullanıcının uygun **tepki** ile cevap verdiği set. Tepki türü, doğruluğu ve süresi ölçülür (05). |
-| Raunt modu | (v1.0) Refleks modunun gerçek hızda, raunt zamanlayıcısı ve dinlenme aralarıyla oynanan biçimi; ritim, aktivite ve gard izlenir (05). |
+| Raunt modu | (v1.0) Refleks modunun gerçek hızda, raunt zamanlayıcısı ve dinlenme aralarıyla oynanan biçimi; ritim, aktivite ve gard izlenir (05). "Raunt kondisyonu" ile karıştırılmaz. |
+| Raunt kondisyonu | (v1.0) Raunt düzeninde (`roundTimer`'lı devre) kondisyon hareketlerinden oluşan dövüş destek seti (`round_conditioning`, 06 Bölüm 4). İşaret ve tepki ölçümü yoktur. |
+| Dövüş destek seti | (v1.0) Dövüşü destekleyen dayanıklılık, kondisyon ya da mobilite antrenmanı; hazır antrenman formatında (06 Bölüm 4). |
 | Kondisyon hareketi | Kuvvet ve kondisyon programındaki kamerayla izlenen hareket (squat, şınav, lunge vb.); kaynak formattaki `reps` hareketiyle aynı motor (06). |
 | Seans | Bir antrenman: ısınma + bloklar + soğuma. Cihazda saklanır (11). |
 | Blok | Seans içindeki tek bir çalışma birimi: teknik bloğu, refleks bloğu, kondisyon bloğu, mobilite bloğu. |
