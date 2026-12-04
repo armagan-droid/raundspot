@@ -41,6 +41,8 @@ public enum SessionRecord: Sendable, Equatable {
 
 public enum SessionCommand: Sendable, Equatable {
     case speak(String)
+    /// A sound from the app bundle, not speech: `round.bell` (specs/06 Bölüm 4).
+    case sound(String)
     case show(String)
     case persist(SessionRecord)
 }
@@ -90,6 +92,13 @@ public struct SessionSnapshot: Sendable, Equatable, Codable {
     // skip / undo (ref 03 rule 9)
     public var pendingSkip: PendingSkip?
     public var setStartedInBlock = false
+    // timed rounds (specs/06 Bölüm 4); optional so older snapshots still load
+    public var roundLastTenSaid: Bool?
+    /// Form cues are not spoken until then (600 ms after the bell or "last ten seconds").
+    public var cueQuietUntil: Double?
+    /// Speech that came with the bell, spoken from `deferredUntil`.
+    public var deferredSpeech: [String]?
+    public var deferredUntil: Double?
 
     public struct PendingSkip: Sendable, Equatable, Codable {
         public var blockIndex: Int
@@ -136,6 +145,11 @@ public struct SessionMachine {
 
     public mutating func handle(_ input: SessionInput) -> [SessionCommand] {
         var out: [SessionCommand] = []
+        if case .tick(let now) = input, let speech = s.deferredSpeech, let at = s.deferredUntil, max(s.now, now) >= at {
+            out += speech.map { .speak($0) }
+            s.deferredSpeech = nil
+            s.deferredUntil = nil
+        }
         if s.state.isTerminal { return out }
         switch input {
         case .tick(let now):
@@ -155,7 +169,31 @@ public struct SessionMachine {
         case .restored(let now):
             restored(now, &out)
         }
+        // speech never comes with the bell: it waits 600 ms (specs/06 Bölüm 4)
+        if out.contains(where: { if case .sound = $0 { true } else { false } }) {
+            let speech = out.compactMap { if case .speak(let k) = $0 { k } else { nil } }
+            if !speech.isEmpty {
+                out.removeAll { if case .speak = $0 { true } else { false } }
+                s.deferredSpeech = (s.deferredSpeech ?? []) + speech
+                s.deferredUntil = s.now + Self.soundQuietMs
+            }
+        }
         return out
+    }
+
+    static let soundQuietMs = 600.0
+
+    /// The timed round holding a block (specs/06 Bölüm 4).
+    private func timedRound(_ i: Int) -> ClosedRange<Int>? { workout.timedRounds.first { $0.contains(i) } }
+
+    private func blockDurationMs(_ i: Int) -> Double {
+        guard workout.blocks.indices.contains(i), case .conditioning(_, _, _, let d?, _, _) = workout.blocks[i] else { return 0 }
+        return Double(d) * 1000
+    }
+
+    private mutating func ringBell(_ out: inout [SessionCommand]) {
+        out.append(.sound("round.bell"))
+        s.cueQuietUntil = s.now + Self.soundQuietMs
     }
 
     // MARK: rules
@@ -252,7 +290,7 @@ public struct SessionMachine {
             if let target, s.counted >= target { endSet(belowTarget: false, &out) }
         case .faultDetected(let faultId):
             // rule 3: spoken only while the set is active; E2: silent while another app has the audio
-            if s.state == .active, !s.audioMuted, let id = block.exerciseId {
+            if s.state == .active, !s.audioMuted, s.now >= (s.cueQuietUntil ?? 0), let id = block.exerciseId {
                 out.append(.speak("cue.\(id).\(faultId)"))
                 out.append(.show("cue.\(id).\(faultId)"))
             }
@@ -313,7 +351,13 @@ public struct SessionMachine {
         case .countdown:
             let elapsed = now - s.phaseStartedAt
             if elapsed >= SessionTiming.countdownMs {
-                out.append(.speak("set.go"))
+                // a timed round starts with the bell instead of "go"
+                if !s.countdownResumes, timedRound(s.blockIndex)?.lowerBound == s.blockIndex {
+                    ringBell(&out)
+                    s.roundLastTenSaid = false
+                } else {
+                    out.append(.speak("set.go"))
+                }
                 beginSet(&out)
             } else if elapsed >= 2000, s.countdownSpoken < 2 {
                 s.countdownSpoken = 2
@@ -325,7 +369,18 @@ public struct SessionMachine {
         case .active, .confirm:
             guard let block else { return }
             if case .conditioning(_, _, _, let dur?, _, _) = block {
-                if now - s.setStartedAt >= Double(dur) * 1000 { endSet(belowTarget: false, &out) }
+                if now - s.setStartedAt >= Double(dur) * 1000 { endSet(belowTarget: false, &out); return }
+                // "last ten seconds" once, when the round's time left first reaches 10 s
+                if let round = timedRound(s.blockIndex), s.roundLastTenSaid == false {
+                    let total = round.reduce(0) { $0 + blockDurationMs($1) }
+                    let left = Double(dur) * 1000 - (now - s.setStartedAt)
+                        + ((s.blockIndex + 1)...max(s.blockIndex + 1, round.upperBound)).filter(round.contains).reduce(0) { $0 + blockDurationMs($1) }
+                    if total > 10_000, left <= 10_000 {
+                        s.roundLastTenSaid = true
+                        s.cueQuietUntil = now + Self.soundQuietMs
+                        out.append(.speak("round.last_ten"))
+                    }
+                }
                 return
             }
             if case .reflex = block { return }  // rule 5 is not used in reflex sets
@@ -463,7 +518,8 @@ public struct SessionMachine {
 
     private mutating func endSet(belowTarget: Bool, _ out: inout [SessionCommand]) {
         writeSet(belowTarget: belowTarget, &out)
-        out.append(.speak("prompt.set_done"))
+        // a timed round ends with the bell instead of "set done"
+        if timedRound(s.blockIndex)?.upperBound == s.blockIndex { ringBell(&out) } else { out.append(.speak("prompt.set_done")) }
         s.setIndex += 1
         if s.setIndex >= (block?.sets ?? 1) {
             let rest = workout.restAfterBlock[s.blockIndex] ?? 0

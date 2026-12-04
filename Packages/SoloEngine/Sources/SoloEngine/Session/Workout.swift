@@ -75,6 +75,8 @@ public struct Workout: Sendable, Equatable {
     public var restAfterBlock: [Int: Int]
     /// Technique blocks the user picks at the start (specs/06 "Seçim"), in order; not in `blocks` until resolved.
     public var choices: [Choice]
+    /// The block ranges of the rounds of `roundTimer` circuits (specs/06 Bölüm 4): bell, last ten seconds.
+    public var timedRounds: [ClosedRange<Int>]
 
     /// `count` eskivs from `from`, inserted as technique blocks at `position` of `blocks`.
     public struct Choice: Sendable, Equatable {
@@ -98,7 +100,7 @@ public struct Workout: Sendable, Equatable {
     }
 
     public init(id: String, name: LocalizedText, sport: String = "muay_thai", estimatedMinutes: Int, blocks: [Block],
-                restAfterBlock: [Int: Int] = [:], choices: [Choice] = []) {
+                restAfterBlock: [Int: Int] = [:], choices: [Choice] = [], timedRounds: [ClosedRange<Int>] = []) {
         self.id = id
         self.name = name
         self.sport = sport
@@ -106,6 +108,7 @@ public struct Workout: Sendable, Equatable {
         self.blocks = blocks
         self.restAfterBlock = restAfterBlock
         self.choices = choices
+        self.timedRounds = timedRounds
     }
 
     /// The workout with the user's picks in place, one list per choice in order (specs/06 "Seçim").
@@ -122,6 +125,7 @@ public struct Workout: Sendable, Equatable {
             out.blocks.insert(contentsOf: p.map { .technique(exerciseId: $0, sets: c.sets, reps: c.reps, restSec: c.restSec, mode: c.mode) },
                               at: c.position)
             out.restAfterBlock = Dictionary(uniqueKeysWithValues: out.restAfterBlock.map { ($0.key >= c.position ? $0.key + p.count : $0.key, $0.value) })
+            out.timedRounds = out.timedRounds.map { $0.lowerBound >= c.position ? ($0.lowerBound + p.count)...($0.upperBound + p.count) : $0 }
         }
         return out
     }
@@ -190,6 +194,7 @@ public struct Workout: Sendable, Equatable {
         guard let list = o["blocks"]?.arrayValue, !list.isEmpty else { throw fail("blocks", "needs at least one block") }
         var blocks: [Block] = []
         var restAfter: [Int: Int] = [:]
+        var timed: [ClosedRange<Int>] = []
         var choices: [Choice] = []
         for (i, e) in list.enumerated() {
             let p = "blocks[\(i)]"
@@ -220,8 +225,13 @@ public struct Workout: Sendable, Equatable {
                 blocks.append(try conditioning(e, p, inCircuit: false))
             case "circuit":
                 // specs/06 "Devre": opened into one-set blocks; the rest comes after the last move of every round but the last
-                let b = try object(e, p, ["type", "rounds", "restSec", "blocks"])
+                let b = try object(e, p, ["type", "rounds", "restSec", "blocks", "roundTimer"])
                 let rounds = try int(b["rounds"], p + ".rounds", min: 1)
+                var timer = false
+                if let t = b["roundTimer"] {
+                    guard let v = t.boolValue else { throw fail(p + ".roundTimer", "must be true or false") }
+                    timer = v
+                }
                 let rest = try int(b["restSec"], p + ".restSec", min: 0)
                 guard let items = b["blocks"]?.arrayValue, !items.isEmpty else { throw fail(p + ".blocks", "needs at least one block") }
                 var moves: [Block] = []
@@ -229,8 +239,10 @@ public struct Workout: Sendable, Equatable {
                     let q = "\(p).blocks[\(j)]"
                     guard item["type"]?.stringValue == "conditioning" else { throw fail(q + ".type", "must be conditioning") }
                     moves.append(try conditioning(item, q, inCircuit: true))
+                    if timer, item["durationSec"] == nil { throw fail(q, "a roundTimer circuit's moves need durationSec") }
                 }
                 for r in 0..<rounds {
+                    if timer { timed.append(blocks.count...(blocks.count + moves.count - 1)) }
                     for (j, m) in moves.enumerated() {
                         guard case .conditioning(let id, _, let reps, let dur, _, let md) = m else { continue }
                         if j == moves.count - 1, r < rounds - 1, rest > 0 { restAfter[blocks.count] = rest }
@@ -253,6 +265,7 @@ public struct Workout: Sendable, Equatable {
                 throw fail(p + ".type", "unknown block type '\(type)'")
             }
         }
-        return Workout(id: id, name: name, sport: sport, estimatedMinutes: minutes, blocks: blocks, restAfterBlock: restAfter, choices: choices)
+        return Workout(id: id, name: name, sport: sport, estimatedMinutes: minutes, blocks: blocks, restAfterBlock: restAfter, choices: choices,
+                       timedRounds: timed)
     }
 }

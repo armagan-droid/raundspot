@@ -351,6 +351,7 @@ import UIKit
         for c in commands {
             switch c {
             case .speak(let key): speech.say(text(key))
+            case .sound(let key): if key == "round.bell" { tones.play(.bell) }
             case .show(let key):
                 let warning = key.hasPrefix("cue.") || key.hasPrefix("safety.") || key == "tracking.lost"
                 showBand(text(key), warning: warning, sticky: key == "tracking.lost" || key == "prompt.set_confirm")

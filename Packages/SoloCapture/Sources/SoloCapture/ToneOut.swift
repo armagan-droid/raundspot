@@ -4,7 +4,8 @@ import AVFoundation
 /// Result tones of the reflex mode (specs/05 "Sonuç sesi"): short, no speech.
 /// Synthesized sine tones; the audio session is SpeechOut's (specs/02 "Ses oturumu").
 @MainActor public final class ToneOut {
-    public enum Tone: Sendable { case correct, wrong, doubleWrong }
+    /// `bell`: a timed round's start and end (specs/06 Bölüm 4); it plays even when result tones are off.
+    public enum Tone: Sendable { case correct, wrong, doubleWrong, bell }
 
     private let engine = AVAudioEngine()
     private let player = AVAudioPlayerNode()
@@ -17,13 +18,14 @@ import AVFoundation
     }
 
     public func play(_ tone: Tone) {
-        guard enabled else { return }
+        guard enabled || tone == .bell else { return }
         if !engine.isRunning { try? engine.start() }
         guard engine.isRunning else { return }
         switch tone {
         case .correct: schedule([(1320, 0.06)])
         case .wrong: schedule([(330, 0.12)])
         case .doubleWrong: schedule([(330, 0.1), (0, 0.06), (330, 0.1)])
+        case .bell: schedule([(880, 0.14), (0, 0.08), (880, 0.14), (0, 0.08), (880, 0.14)])
         }
         player.play()
     }

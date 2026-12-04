@@ -564,6 +564,72 @@ private func sessionStatuses(_ d: Driver) -> [SessionStatus] {
         #expect(w.restAfterBlock == [1: 60])
     }
 
+    /// specs/06 Bölüm 4 `roundTimer` (T8.12): the rounds of a timed circuit are kept; every move needs `durationSec`.
+    @Test func aTimedCircuitKeepsItsRounds() throws {
+        let timed: JSONValue = ["type": "circuit", "rounds": 2, "restSec": 30, "roundTimer": true, "blocks": [
+            ["type": "conditioning", "exerciseId": "jumping_jack", "durationSec": 20],
+            ["type": "conditioning", "exerciseId": "jumping_jack", "durationSec": 20],
+        ]]
+        let w = try circuitWorkout(timed)
+        #expect(w.timedRounds == [0...1, 2...3])
+        #expect(w.restAfterBlock == [1: 30])
+        #expect(try circuitWorkout(["type": "circuit", "rounds": 1, "restSec": 0, "blocks": [
+            ["type": "conditioning", "exerciseId": "squat", "reps": 10]]]).timedRounds.isEmpty)
+        var reps = timed; reps["blocks"] = [["type": "conditioning", "exerciseId": "jumping_jack", "reps": 20]]
+        var notBool = timed; notBool["roundTimer"] = "yes"
+        for bad in [reps, notBool] { #expect(throws: Workout.ParseError.self) { try circuitWorkout(bad) } }
+    }
+
+    /// AC-6.9: the bell replaces "go" at a round's start and "set done" at its end; "last ten seconds" once, 10 s
+    /// before the round ends; no form cue within 600 ms of them; nothing of this without `roundTimer`.
+    @Test func aTimedRoundRingsAndWarnsBeforeItsEnd() throws {
+        func run(timer: Bool) throws -> (log: [(Double, SessionCommand)], spoken: [String]) {
+            var circuit: JSONValue = ["type": "circuit", "rounds": 2, "restSec": 5, "blocks": [
+                ["type": "conditioning", "exerciseId": "jumping_jack", "durationSec": 20],
+                ["type": "conditioning", "exerciseId": "jumping_jack", "durationSec": 20],
+            ]]
+            if timer { circuit["roundTimer"] = true }
+            var d = Driver(try circuitWorkout(circuit))
+            var log: [(Double, SessionCommand)] = []
+            d.begin()
+            for move in 0..<4 {
+                d.user(.start)
+                for _ in 0..<(3000 / 100) { log += d.wait(100).map { (d.now, $0) } }
+                if move == 0 {
+                    // a form cue right after the bell is not spoken, a later one is
+                    log += d.engine(.faultDetected(faultId: "x")).map { (d.now, $0) }
+                    for _ in 0..<7 { log += d.wait(100).map { (d.now, $0) } }
+                    log += d.engine(.faultDetected(faultId: "x")).map { (d.now, $0) }
+                }
+                while d.state == .active || d.state == .confirm { log += d.wait(100).map { (d.now, $0) } }
+                while d.state == .rest { log += d.wait(100).map { (d.now, $0) } }
+            }
+            for _ in 0..<10 { log += d.wait(100).map { (d.now, $0) } }
+            return (log, d.spoken)
+        }
+        let (log, spoken) = try run(timer: true)
+        let bells = log.filter { $0.1 == .sound("round.bell") }.map(\.0)
+        #expect(bells.count == 4)  // start and end of two rounds
+        #expect(spoken.filter { $0 == "set.go" }.count == 2)  // the second move of each round still hears "go"
+        #expect(spoken.filter { $0 == "prompt.set_done" }.count == 2)  // the first move of each round
+        let lastTen = log.filter { $0.1 == .speak("round.last_ten") }.map(\.0)
+        #expect(lastTen.count == 2)
+        // 10 s before each round's end bell (± one tick)
+        #expect(zip(lastTen, [bells[1], bells[3]]).allSatisfy { abs(($1 - $0) - 10_000) <= 100 })
+        #expect(spoken.filter { $0.hasPrefix("cue.") }.count == 1)
+        // the session's end comes with the last bell: "done" waits 600 ms instead of being lost
+        let done = try #require(log.first { $0.1 == .speak("session.done") }?.0)
+        #expect(done - bells[3] >= 600 && done - bells[3] <= 700, "\(done) \(bells)")
+        // no output mixes the bell with speech
+        for t in Set(bells) { #expect(!log.contains { $0.0 == t && { if case .speak = $0.1 { true } else { false } }($0) }) }
+
+        let plain = try run(timer: false)
+        #expect(!plain.log.contains { $0.1 == .sound("round.bell") })
+        #expect(!plain.spoken.contains("round.last_ten"))
+        #expect(plain.spoken.filter { $0 == "set.go" }.count == 4)
+        #expect(plain.spoken.filter { $0.hasPrefix("cue.") }.count == 2)
+    }
+
     @Test func malformedCircuitsAreRejected() throws {
         let item: JSONValue = ["type": "conditioning", "exerciseId": "squat", "reps": 12]
         for bad: JSONValue in [

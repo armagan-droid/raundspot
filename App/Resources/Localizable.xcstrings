@@ -3460,6 +3460,24 @@
         }
       }
     },
+    "round.last_ten": {
+      "comment": "Spoken 10 s before a timed round ends (specs/06 Bölüm 4).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last ten seconds"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son on saniye"
+          }
+        }
+      }
+    },
     "safety.resumed": {
       "extractionState": "manual",
       "localizations": {

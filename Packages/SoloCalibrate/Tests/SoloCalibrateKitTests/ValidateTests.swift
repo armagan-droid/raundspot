@@ -103,6 +103,23 @@ import Testing
         #expect(errors == ["workouts/w.json: blocks[0].catalogId: no catalog 'boxing' in exercises/reflex/ (specs/06)"])
     }
 
+    /// AC-6.8 (T8.12): in a `roundTimer` circuit a round's moves share a view; a circuit without it may mix (MVP "Kondisyon").
+    @Test func aTimedRoundsMovesShareAView() throws {
+        func workout(_ timer: Bool, _ moves: [String]) -> String {
+            let blocks = moves.map { #"{"type": "conditioning", "exerciseId": "\#($0)", "durationSec": 30}"# }.joined(separator: ", ")
+            return #"{"formatVersion": 1, "id": "w", "name": {"tr": "a", "en": "b"}, "sport": "muay_thai", "estimatedMinutes": 5, "blocks": [{"type": "circuit", "rounds": 2, "restSec": 30, "roundTimer": \#(timer), "blocks": [\#(blocks)]}]}"#
+        }
+        func templates(_ ids: [String]) throws -> [String: String] {
+            Dictionary(uniqueKeysWithValues: try ids.map { ($0 + ".json", try String(contentsOf: Self.repoExercises.appendingPathComponent("\($0).json"), encoding: .utf8)) })
+        }
+        let mixed = try Validator.validate(directory: makeDirectory(try templates(["jumping_jack", "squat"]).merging(["workouts/w.json": workout(true, ["jumping_jack", "squat"])]) { a, _ in a })).errors
+        #expect(mixed.contains { $0.contains("roundTimer") && $0.contains("view") }, "\(mixed)")
+        let same = try Validator.validate(directory: makeDirectory(try templates(["squat", "pushup"]).merging(["workouts/w.json": workout(true, ["squat", "pushup"])]) { a, _ in a })).errors
+        #expect(same.isEmpty, "\(same)")
+        let untimed = try Validator.validate(directory: makeDirectory(try templates(["jumping_jack", "squat"]).merging(["workouts/w.json": workout(false, ["jumping_jack", "squat"])]) { a, _ in a })).errors
+        #expect(untimed.isEmpty, "\(untimed)")
+    }
+
     @Test func workoutsAreChecked() throws {
         let w = #"{"formatVersion": 1, "id": "w", "name": {"tr": "a", "en": "b"}, "sport": "muay_thai", "estimatedMinutes": 5, "blocks": [{"type": "technique", "exerciseId": "nope", "sets": 1, "reps": 5, "restSec": 0}]}"#
         let dir = try makeDirectory(["workouts/w.json": w, "workouts/bad.json": "{\"formatVersion\": 1}"])

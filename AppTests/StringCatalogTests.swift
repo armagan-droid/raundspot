@@ -27,6 +27,16 @@ import Testing
         }
     }
 
+    /// AC-6.12 (specs/04, 06 Bölüm 4): reps and hold time are shown, never a rate such as reps per minute.
+    @Test func noTextShowsARate() throws {
+        let rate = #"(/\s*(dk|dak|min)\b)|dakikada|per minute|\brpm\b|reps/"#
+        for language in Self.requiredLanguages {
+            let hits = try Self.compiledStrings(table: "Localizable", language: language)
+                .filter { $0.value.range(of: rate, options: [.regularExpression, .caseInsensitive]) != nil }.keys.sorted()
+            #expect(hits.isEmpty, "[\(language)] rate units: \(hits)")
+        }
+    }
+
     @Test func appNameKeyExists() {
         #expect(!String(localized: "app.name").isEmpty)
         #expect(String(localized: "app.name") != "app.name")
