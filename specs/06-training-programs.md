@@ -150,8 +150,16 @@ Dövüşü destekleyen dayanıklılık, kondisyon ve mobilite antrenmanları (00
 - **`roundTimer`** (yeni, isteğe bağlı, `circuit` üzerinde, öntanımlı `false`): `true` ise raunt modunun (05) zamanlayıcı sesleri devrede de çalar.
   - Tur başında ve sonunda zil, tur bitmeden 10 sn önce "Son on saniye".
   - Bunlar planlanmış seslerdir. Konuşma onlarla üst üste binmez (05 ses önceliği kuralı).
-  - Tur süresi iç blokların `durationSec` toplamıdır.
-- **Görünüm kuralı:** bir devre turundaki iç blokların şablonları aynı görünümü taşır (hepsi `front` ya da hepsi `side`). Raunt ortasında kullanıcı telefona dönmek zorunda kalmaz. `solo-calibrate validate` bu kuralı denetler (AC-6.8). Görünüm değişikliği yalnız bloklar arasında, `READY`'deki görünüm ipucuyla olur (Bölüm 1).
+  - Tur süresi iç blokların `durationSec` toplamıdır. `roundTimer: true` olan devrede her iç blok `durationSec` taşır; `reps` taşıyan iç blok yükleyicide reddedilir.
+  - **Seslerin yeri (T8.12, 2026-12-04):**
+    - Turun ilk hareketinde zil, geri sayımın sonundaki "Başla" (`set.go`) yerine çalar.
+    - Turun son hareketinin süresi dolunca zil, "Set bitti" (`prompt.set_done`) yerine çalar.
+    - "Son on saniye" (`round.last_ten`), turun kalan süresi (o anki hareketin kalanı + turda ondan sonraki hareketlerin süreleri) ilk kez 10 sn'ye inince bir kez söylenir. Turun toplam süresi 10 sn'den kısaysa söylenmez.
+    - Zilden ya da "Son on saniye"den sonraki 600 ms içinde gelen form uyarısı söylenmez (05 ses önceliği kuralının karşılığı). Uyarının bekleme süresi işlemez, sonraki tekrarda yeniden söylenebilir.
+    - Zille aynı anda söylenecek başka bir konuşma silinmez, zilden 600 ms sonraya ertelenir. Örnek: son turun bitişindeki "Antrenman bitti" ya da soğumanın ilk adımı.
+    - Zil bir ses komutudur: `SOUND { key: "round.bell" }`. Konuşma değildir. Uygulama onu sonuç seslerinin üreticisiyle (05 "Sonuç sesi") sentezler: üç kısa vuruş. Sonuç sesleri ayardan kapatılsa da zil çalar, çünkü zamanlayıcının parçasıdır.
+- **Görünüm kuralı:** `roundTimer: true` olan devrede bir turdaki iç blokların şablonları ortak bir görünümü paylaşır (hepsi `front` ya da hepsi `side`). Raunt ortasında kullanıcı telefona dönmek zorunda kalmaz. `solo-calibrate validate` bu kuralı denetler (AC-6.8). Görünüm değişikliği yalnız bloklar arasında, `READY`'deki görünüm ipucuyla olur (Bölüm 1).
+  - **Kapsam (T8.12, 2026-12-04):** kural `roundTimer`'sız devrelere uygulanmaz. MVP'nin "Kondisyon" ve "Hızlı karma" devreleri önden `jumping_jack` ile yandan hareketleri karıştırır ve değişmez (13). Orada her hareket ayrı bir settir ve görünüm ipucuyla başlar (Bölüm 1).
 - **Süreli hareket:** `durationSec` taşıyan `conditioning` bloğunda süre dolunca set biter. Sayaç bu sürede yapılan tekrarı gösterir. Hız (dakikada tekrar) gösterilmez (04).
 - Rehberli (kamerasız) adımlarda sayım ve form denetimi yoktur; ekran bunu bir kez söyler (04 "Ölçülebilirlik kuralı").
 
@@ -198,8 +206,8 @@ Süreler ve hareket listesi taslaktır.
 - AC-6.5: Hazır antrenman JSON'ları şemaya uyar ve kullandıkları her şablon 04 şablon setinde vardır (CI).
 - AC-6.6: (v1.0) Program üretici: dağılım tablosu, ardışık kondisyon yasağı, süreye sığdırma, %10 artış sınırı ve 4. hafta hafiflemesi testlerle doğrulanır; aynı tohum aynı planı verir.
 - AC-6.7: (v1.0) Postür bayrağı yalnız ekleme/öne alma yapar, hiçbir hareketi çıkarmaz (test).
-- AC-6.8: (v1.0) Dövüş destek setlerinin JSON'ları şemaya uyar ve kullandıkları her şablon vardır. Bir devre turundaki iç blokların görünümü aynıdır; karışık görünümlü tur reddedilir (`solo-calibrate validate`, CI).
-- AC-6.9: (v1.0) `roundTimer: true` olan devrede zil tur başında ve sonunda, "Son on saniye" turun bitmesine 10 sn kala verilir. Hiçbir konuşma bu seslerle üst üste binmez. `roundTimer` olmayan devrede bu sesler yoktur (sahte saat ve sahte ses çıkışıyla SoloEngine testi).
+- AC-6.8: (v1.0) Dövüş destek setlerinin JSON'ları şemaya uyar ve kullandıkları her şablon vardır. `roundTimer: true` olan devrede bir turdaki iç blokların ortak görünümü yoksa ya da bir iç blok `durationSec` taşımıyorsa dosya reddedilir. `roundTimer`'sız devre (MVP "Kondisyon") kabul edilir (`solo-calibrate validate`, CI; yükleyici testi).
+- AC-6.9: (v1.0) `roundTimer: true` olan devrede zil tur başında (`set.go` yerine) ve sonunda (`prompt.set_done` yerine), "Son on saniye" turun bitmesine 10 sn kala bir kez verilir. Aynı çıktıda zil ile konuşma birlikte yer almaz: aynı anda gelen konuşma 600 ms ertelenir. Zil ya da "Son on saniye"den sonraki 600 ms içinde form uyarısı söylenmez. `roundTimer` olmayan devrede bu sesler yoktur (sahte saatle SoloEngine testi).
 - AC-6.10: (v1.0) Dinlenme ekranının içeriği yalnız izin verilen öğelerden oluşur: sonraki raundun özeti ve önceki raunda göre tekrar sayısı ya da medyan RT değişimi. Değerler sahte kayıtlardan doğru hesaplanır (SoloEngine testi). Ekranda reklam, satın alma teklifi ya da yorum metni yoktur, metin yasaklı ifade testinden geçer (`ScreenTextTests` ve `ForbiddenPhraseTests`).
 - AC-6.11: (v1.0) Haftalık program K günlerinde Bölüm 4 setlerinden seçer, aynı set iki K gününde art arda gelmez, M günü `mobility`'dir. Süreye sığdırma önce raunt sayısını azaltır, ısınmayı ve soğumayı çıkarmaz. Aynı tohum aynı seçimi verir (program testi).
 - AC-6.12: (v1.0) Süreli kondisyon bloğunda set süre dolunca biter ve sayaç tekrar sayısını gösterir; ekranda hız birimi (dakikada tekrar) görünmez (SoloEngine testi + `ScreenTextTests`).

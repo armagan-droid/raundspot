@@ -136,7 +136,12 @@ Her biri önce ilgili spec'teki "v1.0" bölümünün kesinleştirilmesini gerekt
 ### Dövüş destek antrenman setleri (2026-12-04)
 Hepsi v1.0'dır; MVP'yi ve pilotu (T7.5, T7.6) etkilemez. Her görev önce ilgili spec bölümünün kesinleşmesini gerektirir. Hoca onayı, şablon ve set dosyası oluşturulmadan alınır.
 - [ ] T8.11 Dövüş destek şablonları: `knee_drive` tanımı (04), `burpee` ve `jump_rope` için kayıt modunda ölçülebilirlik denemesi, onaylananların şablon dosyaları, sentetik testleri ve gösterimleri — 04 "Dövüş destek şablonları" (AC-4.11, AC-4.12). **Bağımlılık:** T8.4 (`hold` tipi ve `plank`/`single_leg_balance`/`guard_hold`), T8.10 (`burpee` tanımı), 04 açık soru 4 (`riseFromBaseline` kararı, `jump_rope` için), T5.2 deneme işaretleme (kayıt etiketleri).
-- [ ] T8.12 Devrede `roundTimer` (zil, son 10 sn) ve "aynı tur, aynı görünüm" doğrulaması; süreli kondisyon bloğunun hız birimi göstermemesi — 06 Bölüm 4 (AC-6.8'in doğrulama kısmı, AC-6.9, AC-6.12). **Bağımlılık:** yok (mevcut seans motoru ve 05 ses önceliği).
+- [x] T8.12 Devrede `roundTimer` (zil, son 10 sn) ve "aynı tur, aynı görünüm" doğrulaması; süreli kondisyon bloğunun hız birimi göstermemesi — 06 Bölüm 4 (AC-6.8'in doğrulama kısmı, AC-6.9, AC-6.12). **Bağımlılık:** yok (mevcut seans motoru ve 05 ses önceliği). *Durum (2026-12-04):*
+  - *`Workout.timedRounds`; yükleyici `roundTimer`'lı devrede `durationSec` ister.*
+  - *Seans motoru `SOUND round.bell` (tur başında `set.go`, sonunda `prompt.set_done` yerine) ve `round.last_ten` üretir. Zilden ve "Son on saniye"den sonraki 600 ms'de form uyarısı düşer; zille aynı anda gelen konuşma 600 ms ertelenir (testli).*
+  - *`solo-calibrate validate` turdaki ortak görünümü denetler. Kural yalnız `roundTimer`'lı devrelere uygulanır, MVP devreleri karışık görünümlüdür (06 "Kapsam").*
+  - *Zil `ToneOut.bell` ile sentezlenir. `round.last_ten` TR/EN.*
+  - *AC-6.12: katalogda hız birimi yok (`StringCatalogTests.noTextShowsARate`); süreli set süre dolunca biter (mevcut motor).*
 - [ ] T8.13 Dövüş destek setlerinin JSON dosyaları (`round_conditioning`, `core_guard`, `legs_push`, `mobility`), mobilite adım metinleri (TR/EN) ve adım gösterimleri; hoca onayı — 06 Bölüm 4 (AC-6.8), 04 "Adım gösterimleri". **Bağımlılık:** T8.11, T8.12, T8.4.
 - [ ] T8.14 Dinlenme ekranı içeriği (sonraki raunt özeti, önceki raunda göre sayısal değişim; reklam ve teklif yok) — 06 "Dinlenme ekranı" (AC-6.10), 12. **Bağımlılık:** T8.12.
 - [ ] T8.15 Haftalık program kalıplarına setlerin eklenmesi (K günü seçimi, hedef ağırlığı, raunt sayısıyla sığdırma) — 06 Bölüm 4 "Haftalık programdaki yeri" (AC-6.11). **Bağımlılık:** T8.6, T8.13.

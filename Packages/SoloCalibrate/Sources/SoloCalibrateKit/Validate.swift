@@ -79,6 +79,20 @@ public enum Validator {
                 errors.append("\(relative): blocks[\(i)].catalogId: no catalog '\(catalog)' in exercises/reflex/ (specs/06)")
             }
         }
+        // specs/06 Bölüm 4 (AC-6.8): a timed round's moves share a view, so nobody turns mid-round
+        for (r, round) in workout.timedRounds.enumerated() {
+            var common: Set<String>?
+            for i in round {
+                guard let ex = workout.blocks[i].exerciseId,
+                      let views = (try? JSONValue.parse(contentsOf: root.appendingPathComponent("\(ex).json")))?["camera"]?["views"]?.arrayValue
+                else { continue }
+                let v = Set(views.compactMap(\.stringValue))
+                common = common.map { $0.intersection(v) } ?? v
+            }
+            if let common, common.isEmpty {
+                errors.append("\(relative): roundTimer round \(r + 1): the moves share no camera view (specs/06 Bölüm 4)")
+            }
+        }
         return errors
     }
 
