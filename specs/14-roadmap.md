@@ -118,7 +118,7 @@ Bu proje salon reposundan bağımsızdır; salon reposuna hiçbir görevde yazı
 - [ ] T7.4 TR/EN gözden geçirme, erişilebilirlik — 12 (AC-12.5, AC-12.6)
 - Durum (2026-11-25, T7.4 kısmı): kural 6'nın yasaklı ifade testi tüm String Catalog'da (TR/EN, kök eşleşmesi; `ForbiddenPhraseTests`). İki metin değişti ("heart condition" → "heart problem", "Diagnostics" → "Developer panel"). Kalan: metinlerin insan gözüyle gözden geçirilmesi, VoiceOver ile O1–O7, O9 ve A akışları (AC-12.6), koyu/açık tema kontrolü.
 - [ ] T7.5 TestFlight dağıtımı, pilot (hafta 0 kalibrasyon kayıtları → eşik taraması → şablon ve katalog güncellemesi) — 13, 11 (AC-11.6)
-- Durum (2026-12-04, T7.5 hazırlığı): geçici simge, şifreleme beyanı, zaman damgalı derleme numarası ve `scripts/release/archive-beta.sh` (02 "Dağıtım", AC-2.7). Kalan, kullanıcıda: bundle kimliği kararı, App Store Connect kaydı, harici test için gizlilik politikası adresi.
+- Durum (2026-12-04, T7.5 hazırlığı): geçici simge, şifreleme beyanı, zaman damgalı derleme numarası ve `scripts/release/archive-beta.sh` (02 "Dağıtım", AC-2.7). İlk yükleme 2026-12-04: derleme 202612041938, bundle kimliği `com.gymspot.solo` (App Store Connect kaydı bu kimlikle açıldı; ad değişse de kimlik kalır). Kalan: dahili test grubuna derlemenin eklenmesi, harici test için gizlilik politikası adresi ve beta incelemesi, pilot.
 - [ ] T7.6 Pilot değerlendirmesi, geri bildirim listesi, v1.0 kapsam güncellemesi — 13
 
 ## Faz 8 — v1.0

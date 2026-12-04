@@ -53,7 +53,7 @@ Tam liste ve gerekçeler: `specs/00-vision.md` "Değişmez kurallar". Özet:
 ## Proje yapısı notları
 - İki uygulama hedefi aynı `App/` kaynaklarını paylaşır: `GymSpotSolo` (Debug/Release, App Store) ve `GymSpotSoloBeta` (Beta, TestFlight; `SoloRecording` ve `RECORDING_MODE` yalnız burada) — `specs/02` "Derleme yapılandırmaları".
 - `App/` ve `AppTests/` Xcode'da senkron klasördür: yeni dosya eklemek için `project.pbxproj` düzenlenmez.
-- Bundle kimliği `com.gymspot.solo` yer tutucudur; ürün adıyla birlikte kesinleşir (`specs/00` açık soru 2).
+- Bundle kimliği `com.gymspot.solo`; App Store Connect kaydı bu kimlikle açıldı (2026-12-04), değiştirilmez. Görünen ad ürün adıyla kesinleşir (`specs/00` açık soru 2).
 
 ## Araç notları
 - Node/TypeScript yalnız `tools/golden-export` içindir ve bir kez çalıştırılır (`specs/03`); CI ve derlemede yoktur.
