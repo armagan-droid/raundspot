@@ -91,7 +91,7 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 - **Geri yükleme:** Ayarlar'da "Satın alımları geri yükle" (`AppStore.sync()`).
 - **İade ve iptal:** `revocationDate` dolu işlem yetki vermez.
 - **Aile Paylaşımı:** ömür boyu ve abonelik için açık (öneri; açık soru).
-- **Spor paketleri:** premium ve ömür boyu sahipleri için dahil (öneri; açık soru: ömür boyu satın alan kişinin gelecekteki tüm paketleri alması gelir açısından riskli olabilir).
+- **Spor paketleri (karar, 2026-12-04):** yıllık abonelik yeni spor paketlerini kapsar. Ömür boyu satın alma kapsamaz: satın alındığı sporu ve onun bütün içeriğini (gelecekteki dövüş destek setleri dahil) kapsar. Yeni spor paketleri ömür boyu sahiplerine ayrı, tek seferlik ürün olarak satılır. Satın alma ekranı ömür boyunun neyi kapsamadığını açıkça yazar (App Store 3.1.2).
 
 ## Satın alma ekranı kuralları
 - Fiyat, süre, yenileme koşulu ve deneme bitiş tarihi açıkça yazılır (App Store 3.1.2); "Kullanım koşulları" ve "Gizlilik politikası" bağlantıları ekranda.
@@ -116,17 +116,7 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 
 ## Açık sorular
 1. Fiyatlar ve Türkiye fiyatlandırması; ilk kullanıcılar salondan geldiğinde onlara indirim kodu (App Store teklif kodu) verilsin mi?
-2. Ömür boyu satın alma gelecekteki spor paketlerini kapsasın mı? **Öneri (2026-12-04): kapsamasın.**
-   - Ömür boyu satın alma, satın alındığı andaki spor ve onun bütün içeriğini (gelecekteki dövüş destek setleri dahil) kapsar.
-   - Yeni spor paketleri (kickboks, boks) ayrı, tek seferlik ürün olur. Yıllık abonelik ise paketleri kapsamaya devam eder.
-   - Gerekçe: gelir riski (Bölüm 3 "Spor paketleri").
-   - Satın alma ekranında ömür boyunun neyi kapsamadığı açıkça yazılmalı (App Store 3.1.2).
-   - Bu öneri Bölüm 3'teki "dahil" önerisiyle çelişir; karar verilince ikisinden biri silinir.
+2. ~~Ömür boyu satın alma gelecekteki spor paketlerini kapsasın mı?~~ — **karar (2026-12-04): kapsamaz** (Bölüm 3 "Spor paketleri"). Paket ürünlerinin kimlikleri ve fiyatı paketlerle birlikte belirlenir.
 3. Aile Paylaşımı açık olsun mu?
 4. Hocanın gelir payı (00 açık soru 1) varsa, App Store gelir raporundan elle mi hesaplanacak?
 5. App Store Küçük İşletme Programı'na başvuru (komisyon %15).
-6. **Salon ve hoca toplu lisansı (v1.0 sonrası fikir, 2026-12-04):** bir salonun ya da hocanın öğrencileri için toplu premium satın alması.
-   - Sunucu ve hesap olmadığı için (00 kural 2) seçenekler Apple'ın kendi mekanizmalarıdır: App Store teklif kodları (salona kod dağıtımı) ya da Apple Business Manager ile özel dağıtım.
-   - Kendi lisans sunucusu yazılmaz.
-   - Fiyat, kod sayısı, süre ve hocanın gelir payıyla ilişkisi (açık soru 4) karar bekler.
-   - GymSpot salon ürünüyle entegrasyon kapsam dışıdır (00).

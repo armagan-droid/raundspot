@@ -30,7 +30,7 @@ Bunun etrafında (dövüş sanatı):
 Dövüşü destekleyen antrenman (ayrıntı 06 "Dövüş destek setleri", 04 "Dövüş destek şablonları"):
 - **Kuvvet ve kondisyon:** Muay Thai'nin yoğun kullandığı kas gruplarına yönelik, kameranın izleyebildiği hareketler (06). MVP'de dört hareket (`squat`, `pushup`, `reverse_lunge`, `jumping_jack`) ve "Kondisyon" antrenmanı vardır.
 - **Dövüş destek setleri** (v1.0): raunt düzeninde kondisyon, çekirdek ve gard dayanıklılığı, bacak ve itme dayanıklılığı, mobilite ve ısınma. Aynı seans motoru ve JSON şablonlarıyla yapılır; yeni motor gerekmez. Yalnız tek kameradan, tek açıdan güvenilir ölçülebilen hareketler girer. Ölçülemeyenler kapsam dışıdır ya da kamerasız, sesli zamanlayıcıyla rehberli verilir.
-- Bu setler ölçer ve gösterir (tekrar sayısı, tutuş süresi, form uyarısı). Sağlık ya da performans sonucu vaat etmez (kural 6).
+- Bu setler ölçer ve gösterir (tekrar sayısı, tutuş süresi, form uyarısı). Tıbbi iddia yoktur (kural 6).
 - **Haftalık program** (v1.0): seviye ve hedefe göre teknik, kondisyon ve mobilite günlerini karıştıran plan (06).
 - **Postür değerlendirmesi** (v1.0): önden ve yandan duruş gözlemi; programı şekillendirir, teşhis koymaz (07).
 - **Kalori tahmini ve HealthKit:** antrenmanlar Sağlık uygulamasına yazılır (08).
@@ -101,11 +101,10 @@ Bu projenin değişmez kurallarıdır; `CLAUDE.md` bunlara atıf yapar. `docs/re
 
 ## Açık sorular
 1. **Hocanın rolü:** içerik onayı mı, danışman mı, gelir ortağı mı? Adı uygulamada geçecek mi (ör. "İçerik onayı: …")? Ses kayıtları onun sesiyle mi olacak? Bu karar 05 (işaret eşlemesi onayı), 11 (gelir paylaşımı) ve mağaza metnini etkiler.
-2. **Ürün adı:** v1.0 öncesi seçilmeli; App Store'da benzer adlı uygulama ve marka taraması yapılmalı.
+2. **Ürün adı:** v1.0 öncesi seçilmeli; App Store'da benzer adlı uygulama ve marka taraması yapılmalı. **Aday (2026-12-04): "RoundSpot"** ("round spot" gibi bir ad). Raunt düzenini ve dövüş destek kapsamını (açık soru 5) anlatır. Kesinleşmesi için App Store ve marka taraması gerekir. Ad kesinleşince yalnız `AppBrand` ve `app.name` değişir (yukarıdaki not), bundle kimliği de onunla birlikte (02).
 3. **Hedef yaş:** 16–17 yaş öğrenciler salonda çok; bunları kapsamak ebeveyn rızası ve App Store yaş derecelendirmesi gerektirir. MVP'de 18+.
 4. **Başarı ölçütü eşikleri** (dönüşüm %3, 3 hafta tutunma) sezgiseldir; pilot verisiyle güncellenmeli.
 5. **Ad ve konumlandırma ile genişleyen kapsam (2026-12-04):** ürün v1.0'da "dövüş sanatı + dövüşü destekleyen antrenman" olur.
-   - "GymSpot Solo" adı ve mağaza konumlandırması (eskiv ve refleks aracı mı, dövüşçü antrenman uygulaması mı) bu kapsamla uyumlu mu?
-   - "Gym" sözcüğü genel fitness beklentisi doğurup ağırlık antrenmanı ya da koşu gibi kapsam dışı istekler getirebilir mi?
-   - Mağaza metni dövüş destek setlerini nasıl anlatacak? Kural 6 ve 07 yasaklı ifade listesi geçerli; "dayanıklılığı artırır", "yağ yakar" gibi sonuç vaatleri kullanılmaz.
-   - Karar ürün adıyla birlikte (açık soru 2, 14 T8.9) verilmeli.
+   - **Karar:** "Gym" sözcüğü genel fitness (ağırlık, koşu) beklentisi doğurduğu için ad bu yönde değişir. Aday "RoundSpot" (açık soru 2). Konumlandırma "dövüşçünün tek başına antrenmanı": eskiv ve refleks önde, dövüş destek setleri yanında.
+   - Mağaza metni kural 6'ya ve 07 listesine (teşhis ve tedavi dili) uyar. Performans ve vücut sonucu ifadeleri listeye eklenmez (06 açık soru 5 kararı).
+   - Açık kalan: marka ve App Store taraması (14 T8.9, T8.17).

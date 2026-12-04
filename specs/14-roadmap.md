@@ -138,10 +138,10 @@ Hepsi v1.0'dır; MVP'yi ve pilotu (T7.5, T7.6) etkilemez. Her görev önce ilgil
 - [ ] T8.11 Dövüş destek şablonları: `knee_drive` tanımı (04), `burpee` ve `jump_rope` için kayıt modunda ölçülebilirlik denemesi, onaylananların şablon dosyaları, sentetik testleri ve gösterimleri — 04 "Dövüş destek şablonları" (AC-4.11, AC-4.12). **Bağımlılık:** T8.4 (`hold` tipi ve `plank`/`single_leg_balance`/`guard_hold`), T8.10 (`burpee` tanımı), 04 açık soru 4 (`riseFromBaseline` kararı, `jump_rope` için), T5.2 deneme işaretleme (kayıt etiketleri).
 - [ ] T8.12 Devrede `roundTimer` (zil, son 10 sn) ve "aynı tur, aynı görünüm" doğrulaması; süreli kondisyon bloğunun hız birimi göstermemesi — 06 Bölüm 4 (AC-6.8'in doğrulama kısmı, AC-6.9, AC-6.12). **Bağımlılık:** yok (mevcut seans motoru ve 05 ses önceliği).
 - [ ] T8.13 Dövüş destek setlerinin JSON dosyaları (`round_conditioning`, `core_guard`, `legs_push`, `mobility`), mobilite adım metinleri (TR/EN) ve adım gösterimleri; hoca onayı — 06 Bölüm 4 (AC-6.8), 04 "Adım gösterimleri". **Bağımlılık:** T8.11, T8.12, T8.4.
-- [ ] T8.14 Dinlenme ekranı içeriği (sonraki raunt özeti, önceki raunda göre sayısal değişim; reklam ve teklif yok). 06 açık soru 5'e göre yasaklı ifade listesinin genişletilmesi kararı verilir; genişletilirse 07 güncellenir — 06 "Dinlenme ekranı" (AC-6.10), 12. **Bağımlılık:** T8.12; liste kararı için 06 açık soru 5.
+- [ ] T8.14 Dinlenme ekranı içeriği (sonraki raunt özeti, önceki raunda göre sayısal değişim; reklam ve teklif yok) — 06 "Dinlenme ekranı" (AC-6.10), 12. **Bağımlılık:** T8.12.
 - [ ] T8.15 Haftalık program kalıplarına setlerin eklenmesi (K günü seçimi, hedef ağırlığı, raunt sayısıyla sığdırma) — 06 Bölüm 4 "Haftalık programdaki yeri" (AC-6.11). **Bağımlılık:** T8.6, T8.13.
 - [ ] T8.16 Set ve hareket kilitleri — 11 Bölüm 2 (AC-11.7). **Bağımlılık:** T8.8, T8.13.
-- [ ] T8.17 Ad ve konumlandırma kararı, mağaza metninde dövüş destek setlerinin anlatımı (sonuç vaadi yok) — 00 açık soru 5. **Bağımlılık:** T8.9 ile birlikte yürür.
+- [ ] T8.17 Ürün adı (aday "RoundSpot") için App Store ve marka taraması, `AppBrand`/`app.name` ve bundle kimliği değişikliği; mağaza metninde dövüş destek setlerinin anlatımı — 00 açık soru 2 ve 5. **Bağımlılık:** T8.9 ile birlikte yürür.
 
 ## Sonrası (sıra belirlenmedi)
 - Apple Watch uygulaması: canlı nabız (antrenman yansıtma) ve bilekte titreşimli işaret — 08

@@ -187,7 +187,7 @@ Süreler ve hareket listesi taslaktır.
   - **Önceki raunda göre değişim**, yalnız sayı olarak:
     - kondisyon rauntlarında aynı hareketin tekrar sayısı ("Diz çekme: 42 → 38");
     - refleks ve raunt modunda medyan tepki süresi ("Medyan tepki: 410 → 395 ms").
-- Değişim yorumlanmaz. "Yoruldun", "daha güçlüsün" gibi değerlendirme ve övgü yoktur (00 "Sakin ve ciddi ton"). Metinler yasaklı ifade testinden geçer (07).
+- Değişim yorumlanmaz. "Yoruldun", "daha güçlüsün" gibi değerlendirme ve övgü yoktur (00 "Sakin ve ciddi ton"). Metinler 07'deki yasaklı ifade testinden geçer.
 - Sesli kanalda yalnız sonraki raundun başlama zamanı söylenir. Özet ekranda kalır, okunmaz; kullanıcı ekrana bakmıyor olabilir.
 
 ## Kabul kriterleri
@@ -209,8 +209,8 @@ Süreler ve hareket listesi taslaktır.
 2. Gövde dönmesi için izlenebilir bir hareket: önden omuz açıklığı değişimiyle "ayakta dönüş" sayılabilir mi, yeni metrik (`shoulderSpanRatio`) gerekir; değer görülmezse rehberli kalsın mı?
 3. Seviye tanımı (yıl bazlı) yeterli mi, yoksa ilk açılışta kısa bir refleks testiyle (10 işaret) seviye mi önerilmeli?
 4. Antrenman hatırlatma bildirimi (yerel bildirim) v1.0'da olmalı mı?
-5. **Yasaklı ifade listesi ve sonuç vaatleri (2026-12-04, çelişki):** karar metni "dayanıklılığı artırır", "yağ yakar" gibi dilin yasak olduğunu söyler. Ama 07'deki yasaklı ifade listesi (ve onu denetleyen `ForbiddenPhraseTests`) yalnız teşhis ve tedavi dilini içerir; bu sonuç vaatleri listede yok. 08'de ayrı bir liste yoktur, 08 07'ye atıf yapar. Liste performans ve vücut sonucu vaatleriyle genişletilsin mi? TR örnekleri: "artırır", "yağ yakar", "kilo verdirir", "güçlendirir". EN örnekleri: "boosts", "burns fat", "builds", "increases endurance". Genişletilirse 07 güncellenir ve test aynı listeyi kullanır (T8.14).
-6. **Raunt modu ile raunt formatlı devre:** 05'teki "Raunt modu" refleksin raunt düzenidir; buradaki raunt düzeni kondisyon devresidir. İkisi de "raunt" adını ve aynı zamanlayıcı seslerini kullanır. Kullanıcıya iki ayrı ad mı ("Raunt modu" / "Raunt kondisyonu") yeterli, yoksa sözlüğe (01) ayrım yazılmalı mı?
-7. **Dinlenmede önceki raunda göre değişim:** sayının düşmesi kullanıcıya olumsuz geri bildirim gibi gelebilir. Değişim yalnız istenince mi gösterilmeli (ayar), yoksa her zaman mı? Pilot geri bildirimiyle karar verilmeli.
-8. **`mobility` setinin ücretsizliği ve güvenlik:** ısınma güvenlik özelliğidir ve premiuma bağlanamaz (11). Ayrı bir seans olan mobilite seti de bu kurala mı girer? 11'deki tablo şimdilik ücretsiz yazar.
+5. ~~Yasaklı ifade listesi ve sonuç vaatleri~~ — **karar (2026-12-04): liste genişletilmez.** Performans ve vücut sonucu ifadeleri ("dayanıklılığı artırır", "yağ yakar" gibi) yasak listesine eklenmez. 07'deki teşhis ve tedavi listesi ile `ForbiddenPhraseTests` olduğu gibi kalır. Kural 6 (sağlık iddiası yok, "tıbbi tavsiye değildir") değişmez.
+6. ~~Raunt modu ile raunt formatlı devre~~ — **karar (2026-12-04):** iki ayrı ad kullanılır. "Raunt modu" refleksin raunt düzenidir (05). "Raunt kondisyonu" `round_conditioning` setidir; `roundTimer`'lı devre bu adla geçer. Ayrım sözlüğe (01) yazıldı.
+7. ~~Dinlenmede önceki raunda göre değişim~~ — **karar (2026-12-04):** her zaman gösterilir, ayar eklenmez. Yalnız sayıdır, yorumsuzdur (yukarıda "Dinlenme ekranı"). Pilot ve v1.0 geri bildirimi olumsuz bulursa ayar olarak yeniden değerlendirilir.
+8. ~~`mobility` setinin ücretsizliği~~ — **karar (2026-12-04):** ücretsizdir. Isınmayla aynı güvenlik amacını taşır ve "güvenlik premiuma bağlanmaz" ilkesi (11) kapsamında sayılır.
 
