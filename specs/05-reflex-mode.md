@@ -121,6 +121,28 @@ Bir denemenin penceresi kapanınca:
 
 `RT = t_move − t_cue`. `missed`, `early`, `feint_*` denemeleri RT istatistiğine girmez. `rtApproximate` denemeler istatistikte ayrı gösterilir.
 
+### İşaret kanalı (v1.0, 2026-12-05)
+Gerçek dövüşte saldırı görülür; gürültülü salonda ve işitme engelli kullanıcı için ses yetmez. Bu yüzden işaretin kanalı bir ayardır (`Profile.cueChannel`, 11; 12 A). Bu bölüm açık soru 6'yı ve 12 açık soru 2'yi kapatır.
+
+| Kanal | Değer | İşaret sesi | Ekranda | `t_cue` |
+|---|---|---|---|---|
+| Ses ve ekran (öntanımlı) | `voice_screen` | Çalar | Saldırının adı (12 R2) | Sesin çıkış anı ("İşaret anı", yukarıda) |
+| Yalnız ses | `voice` | Çalar | Hiçbir şey (sonuç ikonu ve RT yine gösterilir) | Sesin çıkış anı |
+| Yalnız ekran | `screen` | **Çalmaz** | Ekran işareti (aşağıda) | İşaretin göründüğü karenin sunum anı |
+
+- **Kapsam:** kanal yalnız saldırı ve aldatma işaretlerine uygulanır (refleks ve raunt modu). "Gard al", "Bekle", yön ipucu, form uyarısı, sonuç tonları, set özeti ve güvenlik duraklatması konuşmaları her kanalda sesle verilir (güvenlik uyarısı asla susturulmaz). Konuşma ile işaret arasındaki 600 ms koruma ("Öncelik") her kanalda aynıdır; zaman çizelgesi kanala göre değişmez.
+- **Ekran işareti:** tüm ekranı kaplayan, yüksek karşıtlıklı sarı zemin üzerinde siyah, kalın saldırı adı (AC-12.2'deki boyut kuralı: satır yüksekliği ≥ ekranın %20'si). Aldatma ("Dur!") aynı görünümdedir; rengi ya da yeri cevabı söylemez. Kamera görüntüsü ve iskelet işaret süresince örtülür.
+- **Görünme süresi:** 600 ms. Kombinasyonda bir sonraki işaret daha önce geliyorsa süre `comboGap − 150` ms'dir; iki işaret arasında en az 150 ms boş ekran kalır. Böylece saniyede en fazla 3 parlama olur (ışığa duyarlı kullanıcılar için genel eşik). Kural `voice_screen`'deki saldırı adı gösterimine de uygulanır.
+- **Ekran kanalında `t_cue`:** işaret, sunum anı planlanan zamana (`PLAY_CUE` `atMs`) eşit ya da ondan sonra olan ilk karede gösterilir (ekran yenilemesine bağlı sayaç). `t_cue` = o karenin sunum zamanı + `displayLatencyMs`. `displayLatencyMs` panel gecikmesidir; öntanımlı 0'dır ve cihaz doğrulamasında ölçülür (aşağıda). Uygulama gösterim anını motora bildirir (`cueShown`); motor o penceredeki `t_cue`'yu bu değerle günceller. Bildirim gelmezse planlanan zaman kullanılır. Ekran kanalının denemeleri `rtApproximate` değildir (TTS ve Bluetooth bu kanalı etkilemez).
+- **Kamera:** `screen` kanalı ekranı görmeyi gerektirir. Arka kamera seçiliyken `screen` seçilemez. Arka kameraya geçilirse kanal `voice_screen`'e döner.
+- **İstatistik ayrımı:** görsel tepki süresi işitsel tepki süresinden farklıdır (ekran gecikmesi ve görme yolu). Her deneme kanalını taşır (`ReflexTrial.cueChannel`, 11).
+  - Set özeti (R3) setin kanalını gösterir.
+  - Seviye önerisi, son 2 setin `t_cue`'su aynı kaynaktan (ikisi de ses ya da ikisi de ekran) ölçülmüşse verilir.
+  - İlerlemede (12 G1) ekran kanalının RT'si ses kanallarınınkiyle aynı seriye girmez. `voice` ve `voice_screen` aynı ölçümdür (`t_cue` sesten).
+- **Satın alma:** kanal ayarı ücretsizdir (erişilebilirlik; 11 Bölüm 2).
+- **Kayıt modu (09):** kayıt formatı değişmez. Kayıt modu refleks kaydında işaret satırı planlanan zamanı taşır. Ekran kanalının cihaz doğrulaması yavaş çekimle yapılır (aşağıda).
+- **Cihaz doğrulaması:** "Doğrulama (cihazda)" yöntemi ekran kanalında da uygulanır; ağır çekimde işaretin ekranda belirdiği ilk kare elle işaretlenir. Ölçülen sistematik fark `displayLatencyMs` olarak yazılır; hedefler sesle aynıdır.
+
 **Bluetooth:** ses çıkışı Bluetooth ise `outputLatency`'nin güvenilirliği spike'ta ölçülür (02). Güvenilmezse set başında "Bluetooth kulaklıkta tepki süresi yaklaşıktır" gösterilir ve tüm denemeler `rtApproximate`.
 
 ### Kombinasyonlar
@@ -148,7 +170,7 @@ Bir denemenin penceresi kapanınca:
 ### Geri bildirim
 - **Öncelik:** güvenlik duraklatması > işaret sesi > form uyarısı > sonuç sesi. Güvenlik duraklatması planlanmış ya da çalmakta olan işaret sesini iptal eder (oynatıcı durdurulur, deneme kaydedilmez) ve set durur; böylece işaretle üst üste binmez.
 - Güvenlik duraklatması dışında işaret seslerinin önüne hiçbir şey geçmez: işaretin planlandığı andan 600 ms önce başlayacak bir konuşma ertelenir ya da atılır.
-- **Sonuç sesi:** her denemede kısa, konuşmasız ton (doğru: yüksek kısa "tık"; yanlış/kaçırıldı: alçak "tok"; aldatma ısırıldı: çift "tok"). Sonuç tonları ve form uyarısı sesi ayarlardan kapatılabilir; işaret sesi kapatılamaz, çünkü refleks modunun asıl kanalıdır ve RT ona göre ölçülür (11, 12 A). Ekranda sonuç ikonu + RT (ms).
+- **Sonuç sesi:** her denemede kısa, konuşmasız ton (doğru: yüksek kısa "tık"; yanlış/kaçırıldı: alçak "tok"; aldatma ısırıldı: çift "tok"). Sonuç tonları ve form uyarısı sesi ayarlardan kapatılabilir. İşaret kapatılamaz; yalnız kanalı seçilir (aşağıda "İşaret kanalı"). Öntanımlı kanalda ses asıl kanaldır ve RT ona göre ölçülür (11, 12 A). Ekranda sonuç ikonu + RT (ms), her kanalda.
 - **Form uyarısı:** refleks modunda deneme başına en fazla bir, yalnız `correct_faulty` denemelerinde, ref 05 bekleme süresiyle; bir sonraki işaret planlanmışsa ve konuşma bitmeyecekse atılır.
 - **Yanlış yön:** art arda 2 `wrong` aynı saldırıda ise bir kez "Jab'a dışa kaç: sağa" (`reflex.hint.<strike>`, gard yönüne göre çözülür) söylenir; set başına saldırı başına en fazla bir kez.
 - **Uygulama (T4.3, 2026-11-24):**
@@ -191,6 +213,11 @@ Refleks modunun raunt formatında oynanması.
 - AC-5.7: Hiçbir konuşma, planlanmış işaret sesiyle üst üste binmez; güvenlik duraklatması planlanmış işareti iptal eder (sahte ses çıkışıyla zaman çizelgesi testi).
 - AC-5.8: `status: "draft"` katalog TestFlight'ta "taslak eşleme" ibaresiyle gösterilir; Release derlemesi yalnız `approved` katalogla çalışır.
 - AC-5.9: Cihazda RT doğrulaması (yukarıdaki yöntem) hoparlörde hedefleri sağlar; sonuç 02 spike tablosunun yanına yazılır.
+- AC-5.11: (v1.0) `screen` kanalında işaret sesi çalınmaz ve ekran işareti gösterilir; `voice` kanalında saldırı adı gösterilmez; sonuç ikonu ve RT her kanalda gösterilir; konuşmalar ve güvenlik duraklatması her kanalda sesle verilir (uygulama testi, sahte ses çıkışı).
+- AC-5.12: (v1.0) Ekran kanalında `cueShown` bildirimi pencerenin `t_cue`'sunu günceller ve RT bu zamana göre hesaplanır; bildirim yoksa planlanan zaman kullanılır; denemeler `rtApproximate` değildir ve kanalını taşır (motor testi, sahte saat).
+- AC-5.13: (v1.0) Ekran işaretinin görünme süresi 600 ms, kombinasyonda `comboGap − 150` ms'dir; iki işaret arasında en az 150 ms boş ekran kalır (birim testi).
+- AC-5.14: (v1.0) Seviye önerisi ses ve ekran ölçümlü setleri karşılaştırmaz; G1'de ekran kanalının RT'si ayrı seridedir (birim testi).
+- AC-5.15: (v1.0) Arka kamera seçiliyken `screen` seçilemez; arka kameraya geçişte kanal `voice_screen`'e döner (uygulama testi).
 - AC-5.10: (v1.0) Raunt zamanlayıcısı, dinlenme ve son 10 sn uyarısı sahte saatle test edilir; gard yüzdesi sentetik dizide beklenen orana ±%2 içinde eşittir.
 
 ## Açık sorular
@@ -199,5 +226,6 @@ Refleks modunun raunt formatında oynanması.
 3. TR işaret dili: "Düz!" mü "Cross!" mu, "Kroşe" mi "Hook" mu? Salonda kullanılan dil seçilmeli.
 4. İşaret sesleri hocanın sesiyle mi kaydedilecek? (Ses dosyası + `cueOnsetMs` ölçümü üretim adımı.)
 5. İkinci aldatma türü (yön değişimi, vücut aldatması) sesle nasıl temsil edilir?
-6. Görsel işaret seçeneği (ekran parlaması) işitme engelli kullanıcılar ve gürültülü ortam için v1.0'a alınmalı mı? Ekran gecikmesi ayrıca ölçülmeli.
+6. ~~Görsel işaret seçeneği (ekran parlaması) işitme engelli kullanıcılar ve gürültülü ortam için v1.0'a alınmalı mı? Ekran gecikmesi ayrıca ölçülmeli.~~ **Karar (2026-12-05, kullanıcı):** evet; "İşaret kanalı" bölümü. Ekran gecikmesi cihaz doğrulamasında ölçülür (`displayLatencyMs`).
+8. Ekran işaretinde saldırının geldiği tarafı göstermek (ör. ön kol saldırısı ekranın bir yanında) gerçek dövüşe daha yakındır ama cevabın yönünü de söyler. Hoca kararı; o zamana dek işaret ekranın tamamını kaplar.
 7. Seviye tablosundaki pencere süreleri sezgiseldir; pilotta öğrencilerin medyan RT dağılımına göre ayarlanmalı.

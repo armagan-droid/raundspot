@@ -9,7 +9,8 @@ Profile            (tekil)
   level[beginner|intermediate|advanced], goal[defense|conditioning|balanced],
   weightKg? (yalnız elle girilen; HealthKit kilosu saklanmaz, 08), heightCm?,
   adultConfirmedAt, disclaimerShownVersion, healthScreeningShownAt?,
-  camera[front|back], faultCueVoice bool, resultTones bool, techniqueTempo[slow|normal],   // işaret sesi ayar değildir (05)
+  camera[front|back], faultCueVoice bool, resultTones bool, techniqueTempo[slow|normal],
+  cueChannel[voice_screen|voice|screen] (v1.0, öntanımlı voice_screen; işaret kapatılamaz, yalnız kanalı seçilir, 05 "İşaret kanalı"),
   reflexLevel Int, sportPack String
 
 Session
@@ -31,7 +32,8 @@ Attempt                               // teknik/kondisyon tekrarı
 ReflexTrial                           // refleks/raunt denemesi
   id, set → SetRecord, index, comboId?, comboIndex?, strikeId, isFeint bool,
   cueAtMs (seans başına göre), result[correct|correct_faulty|wrong|partial|missed|early|feint_ok|feint_bitten],
-  responseExerciseId?, preferred bool?, reactionMs?, rtApproximate bool, faults [String]
+  responseExerciseId?, preferred bool?, reactionMs?, rtApproximate bool, faults [String],
+  cueChannel[voice_screen|voice|screen] (v1.0; eski kayıtlar voice_screen)
 
 RoundSummary (v1.0)
   id, set → SetRecord, roundIndex, guardPct, activityLevel[low|mid|high], accuracy, medianRtMs?
@@ -50,7 +52,7 @@ EntitlementCache (v1.0)
 - **Kayıt modu** verisi bu depoda değildir; dosya paketleri olarak ayrı tutulur (09).
 - **Türetilmiş istatistikler** (haftalık toplam, saldırı bazında medyan RT, en sık hata) saklanmaz, sorguyla hesaplanır. Performans gerekirse önbellek eklenir, doğruluk kaynağı ham kayıtlardır.
 - **Göç:** SwiftData şema sürümleri (`VersionedSchema`) ve göç planı ilk sürümden itibaren tanımlanır; her şema değişikliği göç testi ister.
-- **Dışa aktarma şeması** (10): yukarıdaki varlıkların JSON karşılığı, `exportVersion: 1`, katı.
+- **Dışa aktarma şeması** (10): yukarıdaki varlıkların JSON karşılığı, katı. `exportVersion: 1` MVP şemasıdır; `cueChannel` alanlarıyla `exportVersion: 2` (2026-12-05).
 
 ## Bölüm 2 — Ücretsiz ve premium (v1.0)
 MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'da sahte StoreKit yapılandırmasıyla test edilir ama kilit uygulanmaz.
@@ -73,6 +75,7 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 | HealthKit, kalori tahmini, geçmiş, dışa aktarma | ✓ | ✓ |
 | Yeni spor paketleri (kickboks, boks) | — | ✓ |
 - `bob_weave_*` ücretsizdir: ücretsiz refleks seviye 2'deki kroşelerin tercih edilen tepkisidir ve ücretsiz "Eskiv temeli" antrenmanında yer alır; ücretsiz kullanıcı refleksin istediği tepkiyi teknik modunda çalışabilmelidir.
+- **İşaret kanalı (2026-12-05):** ses, ekran ya da ikisi; her kullanıcıya açıktır (erişilebilirlik, 05 "İşaret kanalı").
 - **Dövüş destek setleri (2026-12-04):** ücretsiz kullanıcının iki dövüş destek antrenmanı vardır.
   - MVP'den gelen "Kondisyon": dört hareketli devre.
   - "Mobilite ve ısınma": kamerasız. Isınma ile aynı güvenlik amacını taşır; ücretsiz tutulur (06 açık soru 8).

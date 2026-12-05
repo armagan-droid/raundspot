@@ -63,9 +63,9 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 ## R) Refleks seti
 | # | Ekran | İçerik |
 |---|---|---|
-| R1 | Hazırlık | "Gard al, ortaya gel"; tüm aday tepkilerin hazır olduğu gösterilir (başın etrafında nötr daire). Seviye, işaret sayısı. Bluetooth çıkışta "tepki süresi yaklaşık" notu |
-| R2 | Aktif | Kamera + iskelet. İşaret anında ekranın ortasında **saldırının adı** büyük yazıyla 600 ms (ses asıl kanal; yazı yalnız destek, RT ölçümü sese göredir). Tepki sonrası sonuç ikonu (✓ / ✗ / ⏱ kaçırıldı / ⚡ erken) + RT ms, 1 sn. Sağ üstte işaret sayacı (12/20). Form hatası olan doğru tepkide küçük uyarı bandı. Hedef balonları **yoktur** (yönü kullanıcı seçer; balon cevabı söylemiş olur) |
-| R3 | Set özeti | İsabet %, medyan ve p90 RT, saldırı bazında satırlar (isabet, medyan RT), tercih edilen tepki oranı, aldatma başarısı, en sık form hatası; seviye önerisi (05) |
+| R1 | Hazırlık | "Gard al, ortaya gel"; tüm aday tepkilerin hazır olduğu gösterilir (başın etrafında nötr daire). Seviye, işaret sayısı. Bluetooth çıkışta "tepki süresi yaklaşık" notu (`screen` kanalında gösterilmez) |
+| R2 | Aktif | Kamera + iskelet. İşaret anında ekranın ortasında **saldırının adı** büyük yazıyla 600 ms (ses asıl kanal; yazı yalnız destek, RT ölçümü sese göredir). İşaret kanalına göre (05 "İşaret kanalı"): `voice` kanalında ad gösterilmez; `screen` kanalında ad, tüm ekranı kaplayan sarı zeminde siyah yazılır (ekran işareti). Kombinasyonda görünme süresi `comboGap − 150` ms'ye kısalır. Tepki sonrası sonuç ikonu (✓ / ✗ / ⏱ kaçırıldı / ⚡ erken) + RT ms, 1 sn. Sağ üstte işaret sayacı (12/20). Form hatası olan doğru tepkide küçük uyarı bandı. Hedef balonları **yoktur** (yönü kullanıcı seçer; balon cevabı söylemiş olur) |
+| R3 | Set özeti | `screen` kanalında "Ekran işareti" etiketi; isabet %, medyan ve p90 RT, saldırı bazında satırlar (isabet, medyan RT), tercih edilen tepki oranı, aldatma başarısı, en sık form hatası; seviye önerisi (05) |
 | R4 | Raunt (v1.0) | R2 + üstte raunt saati ve raunt numarası; dinlenmede raunt özeti (isabet, RT, gard %, aktivite) |
 
 ## Y) Antrenman sonu
@@ -76,7 +76,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 ## G) İlerleme sekmesi
 | # | Ekran | İçerik |
 |---|---|---|
-| G1 | Genel | Son 8 hafta: haftalık antrenman sayısı, refleks medyan RT eğilimi (seviye bazında), isabet oranı; MVP'de basit çubuk/çizgi (Swift Charts) |
+| G1 | Genel | Son 8 hafta: haftalık antrenman sayısı, refleks medyan RT eğilimi (seviye bazında; ekran kanalının RT'si ayrı, kesikli seridir, 05 "İşaret kanalı"), isabet oranı; MVP'de basit çubuk/çizgi (Swift Charts) |
 | G2 | Geçmiş | Antrenman listesi → detay (bloklar, setler, denemeler, hatalar); silme (08 Sağlık sorusuyla) |
 | G3 | Eskiv detayı | Şablon bazında temiz tekrar oranı, en sık hatalar (son 30 gün) |
 
@@ -88,7 +88,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 | P3 | Sonuç | Ölçü başına bant + kısa metin + iskelet üstünde çizgi (fotoğraf yok); "Programına eklediklerimiz"; sağlık uyarısı; "Ayrıntılar" (sayılar) |
 
 ## A) Ayarlar
-Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarısı sesi ve sonuç tonları (işaret sesleri kapatılamaz, 05), teknik tempo (yavaş/normal), Apple Sağlık (durum + sistem ayarlarına git), verilerimi dışa aktar, tüm verilerimi sil, satın alımları geri yükle (v1.0), gizlilik politikası, kullanım koşulları, tıbbi uyarı, sürüm. Beta: **Geliştirici** bölümü (tanı paneli, kayıt modu, sahte kamera — Debug).
+Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarısı sesi ve sonuç tonları, işaret kanalı (ses ve ekran / yalnız ses / yalnız ekran; işaret kapatılamaz; arka kamerada "yalnız ekran" seçilemez, 05 "İşaret kanalı"), teknik tempo (yavaş/normal), Apple Sağlık (durum + sistem ayarlarına git), verilerimi dışa aktar, tüm verilerimi sil, satın alımları geri yükle (v1.0), gizlilik politikası, kullanım koşulları, tıbbi uyarı, sürüm. Beta: **Geliştirici** bölümü (tanı paneli, kayıt modu, sahte kamera — Debug).
 
 ## X) Kayıt modu (yalnız Beta, 09)
 | # | Ekran | İçerik |
@@ -133,5 +133,5 @@ Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarıs�
 
 ## Açık sorular
 1. Arka kamera öntanımlı olmalı mı? Daha geniş görüş ve daha iyi kalite, ama kullanıcı ekranı göremez (ses yeterli olabilir).
-2. R2'de saldırı adının ekranda gösterilmesi bazı kullanıcılar için görsel ipucu olup sesi gereksiz kılar mı? Yalnız ses modu (ekran yazısı kapalı) seçeneği gerekli mi?
+2. ~~R2'de saldırı adının ekranda gösterilmesi bazı kullanıcılar için görsel ipucu olup sesi gereksiz kılar mı? Yalnız ses modu (ekran yazısı kapalı) seçeneği gerekli mi?~~ **Karar (2026-12-05):** işaret kanalı ayarı: ses ve ekran (öntanımlı), yalnız ses, yalnız ekran (05 "İşaret kanalı").
 3. İlerleme ekranında RT eğilimi seviye değişince karşılaştırılamaz; seviye başına ayrı çizgi mi, normalize bir skor mu?

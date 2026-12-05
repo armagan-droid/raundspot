@@ -89,6 +89,18 @@ public func classifyReflexTrial(strike: ResolvedCatalog.Strike?, cueAt: Double, 
 }
 
 /// A trial as recorded (specs/11 `ReflexTrial`).
+/// How a cue is given (specs/05 "İşaret kanalı"): the cue itself can never be turned off, only its channel chosen.
+public enum CueChannel: String, Sendable, Equatable, CaseIterable {
+    case voiceScreen = "voice_screen", voice, screen
+
+    /// The cue sound plays.
+    public var playsSound: Bool { self != .screen }
+    /// Something shows on screen at the cue (the name, or the full-screen cue).
+    public var showsCue: Bool { self != .voice }
+    /// `t_cue` is the sound's onset; otherwise the frame that showed the cue.
+    public var measuresSound: Bool { self != .screen }
+}
+
 public struct ReflexTrialRecord: Sendable, Equatable {
     public var index: Int
     public var comboId: Int?
@@ -103,9 +115,12 @@ public struct ReflexTrialRecord: Sendable, Equatable {
     public var reactionMs: Double?
     public var rtApproximate: Bool
     public var faults: [String]
+    public var cueChannel: CueChannel
 
     public init(index: Int, comboId: Int?, comboIndex: Int?, strikeId: String, isFeint: Bool, cueAt: Double, result: ReflexResult,
-                responseExerciseId: String?, preferred: Bool?, reactionMs: Double?, rtApproximate: Bool, faults: [String]) {
+                responseExerciseId: String?, preferred: Bool?, reactionMs: Double?, rtApproximate: Bool, faults: [String],
+                cueChannel: CueChannel = .voiceScreen) {
+        self.cueChannel = cueChannel
         self.index = index
         self.comboId = comboId
         self.comboIndex = comboIndex
@@ -169,6 +184,8 @@ public final class ReflexSet {
         /// Settings (specs/11): result tones and the fault cue voice can be turned off; the cue sound cannot.
         public var resultTones = true
         public var faultCueVoice = true
+        /// specs/05 "İşaret kanalı": on the screen `t_cue` is when the cue was shown (`cueShown`), not the sound's.
+        public var cueChannel: CueChannel = .voiceScreen
 
         public init() {}
     }
@@ -379,6 +396,26 @@ public final class ReflexSet {
         return out
     }
 
+    /// The planned cue's onset after its time: the sound's delay, or nothing until the screen says when it showed.
+    private func cueDelay(_ key: String) -> (ms: Double, approximate: Bool) {
+        options.cueChannel.measuresSound ? options.cueDelay(key) : (0, false)
+    }
+
+    /// The screen showed the cue planned at `plannedAt` in the frame presented at `atMs` (specs/05 "İşaret kanalı"):
+    /// that is its `t_cue`. Only on the screen channel; a voice channel keeps the sound's onset.
+    public func cueShown(plannedAt: Double, atMs: Double) {
+        guard !options.cueChannel.measuresSound,
+              let i = windows.firstIndex(where: { abs($0.planAt - plannedAt) < 0.5 }) else { return }
+        windows[i].cueAt = atMs
+    }
+
+    /// When each cue of a combo leaves the screen (specs/05 "Görünme süresi", AC-5.13): 600 ms, or 150 ms before the next.
+    public static func cueDisplayEnds(plannedAts: [Double], showMs: Double = 600, blankMs: Double = 150) -> [Double] {
+        plannedAts.enumerated().map { i, at in
+            i + 1 < plannedAts.count ? Swift.min(at + showMs, plannedAts[i + 1] - blankMs) : at + showMs
+        }
+    }
+
     private func planCombo(_ out: inout [ReflexCommand]) {
         let left = cueCount - cuesUsed
         var length = Swift.min(left, rng.int(level.comboLen))
@@ -392,7 +429,7 @@ public final class ReflexSet {
             var w: Window
             if feint, i == length - 1 {
                 let f = catalog.feints[rng.int(0...(catalog.feints.count - 1))]
-                let d = options.cueDelay(f.say)
+                let d = cueDelay(f.say)
                 w = Window(cueIndex: cuesUsed, comboId: comboId, comboIndex: comboId == nil ? nil : i, strike: nil, feintId: f.id,
                            planAt: at, cueAt: at + d.ms, approximate: d.approximate)
                 out.append(.playCue(key: f.say, atMs: at))
@@ -401,7 +438,7 @@ public final class ReflexSet {
                 let id = (pool.isEmpty ? level.strikes : pool)[rng.int(0...((pool.isEmpty ? level.strikes : pool).count - 1))]
                 lastStrike = id
                 let strike = catalog.strikes.first { $0.id == id }!
-                let d = options.cueDelay(strike.say)
+                let d = cueDelay(strike.say)
                 w = Window(cueIndex: cuesUsed, comboId: comboId, comboIndex: comboId == nil ? nil : i, strike: strike, feintId: nil,
                            planAt: at, cueAt: at + d.ms, approximate: d.approximate)
                 out.append(.playCue(key: strike.say, atMs: at))
@@ -429,7 +466,8 @@ public final class ReflexSet {
                 index: trials.count, comboId: w.comboId, comboIndex: w.comboIndex, strikeId: w.strike?.id ?? w.feintId ?? "",
                 isFeint: w.strike == nil, cueAt: w.cueAt, result: c.result,
                 responseExerciseId: c.result.hasReactionTime ? c.chosen?.exerciseId : nil, preferred: c.preferred, reactionMs: rt,
-                rtApproximate: w.approximate, faults: c.result.hasReactionTime ? c.chosen?.faults ?? [] : [])
+                rtApproximate: w.approximate, faults: c.result.hasReactionTime ? c.chosen?.faults ?? [] : [],
+                cueChannel: options.cueChannel)
             trials.append(record)
             out.append(.trial(record))
             feedback(record, &out)
@@ -540,8 +578,11 @@ public struct ReflexSetSummary: Sendable, Equatable {
     public var feintsOk: Int
     public var feints: Int
     public var mostFrequentFault: String?
+    /// The set's cue channel (R3 labels a screen set, specs/05 "İşaret kanalı"); the first trial's.
+    public var cueChannel: CueChannel
 
     public init(_ trials: [ReflexTrialRecord]) {
+        cueChannel = trials.first?.cueChannel ?? .voiceScreen
         total = trials.count
         hits = trials.filter(\.result.isHit).count
         let rts = trials.compactMap(\.reactionMs)
@@ -579,6 +620,8 @@ public enum ReflexLevelAdvice: Sendable, Equatable {
     /// hits < 50 % → lower. Advice only; the level never changes by itself.
     public static func advise(lastTwoSets: [[ReflexTrialRecord]], windowMs: Int) -> ReflexLevelAdvice? {
         guard lastTwoSets.count == 2 else { return nil }
+        // sound and screen reaction times are not comparable (specs/05 "İşaret kanalı")
+        guard Set(lastTwoSets.joined().map(\.cueChannel.measuresSound)).count <= 1 else { return nil }
         let s = ReflexSetSummary(lastTwoSets.flatMap { $0 })
         guard s.total > 0 else { return nil }
         let rate = Double(s.hits) / Double(s.total)

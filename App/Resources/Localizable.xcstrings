@@ -2720,6 +2720,57 @@
         }
       }
     },
+    "reflex.channel.screen.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen cue"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekran işareti"
+          }
+        }
+      }
+    },
+    "reflex.channel.screen.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekran"
+          }
+        }
+      }
+    },
+    "reflex.channel.sound.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses"
+          }
+        }
+      }
+    },
     "reflex.count.accessibility %lld %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -3665,19 +3716,87 @@
         }
       }
     },
-    "settings.cue_sound_always": {
+    "settings.cue_channel": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reflex cue sounds are always on: reaction time is measured from them."
+            "value": "Cue channel"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refleks işaret sesleri hep açıktır: tepki süresi onlara göre ölçülür."
+            "value": "İşaret kanalı"
+          }
+        }
+      }
+    },
+    "settings.cue_channel.footer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reflex cue can't be turned off; only its channel is chosen. Screen only needs the phone's screen in sight (front camera); reaction time is then measured from the screen and kept apart from the sound's."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refleks işareti kapatılamaz, yalnız kanalı seçilir. Yalnız ekranda telefonun ekranını görmen gerekir (ön kamera); tepki süresi ekrana göre ölçülür ve sesle ölçülenden ayrı tutulur."
+          }
+        }
+      }
+    },
+    "settings.cue_channel.screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen only"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız ekran"
+          }
+        }
+      }
+    },
+    "settings.cue_channel.voice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice only"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız ses"
+          }
+        }
+      }
+    },
+    "settings.cue_channel.voice_screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice and screen"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses ve ekran"
           }
         }
       }

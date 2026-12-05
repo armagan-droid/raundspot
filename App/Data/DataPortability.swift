@@ -8,7 +8,7 @@ enum DataPortability {
         "root": ["exportVersion", "exportedAt", "profile", "sessions"],
         "profile": ["id", "createdAt", "language", "stance", "level", "goal", "weightKg", "heightCm", "adultConfirmedAt",
                     "disclaimerShownVersion", "healthScreeningShownAt", "camera", "faultCueVoice", "resultTones", "techniqueTempo",
-                    "reflexLevel", "sportPack"],
+                    "cueChannel", "reflexLevel", "sportPack"],
         "session": ["id", "workoutId", "workoutVersion", "sport", "startedAt", "endedAt", "status", "warmupSkipped", "activeMs",
                     "energyKcal", "energyMethod", "healthKitWorkoutUUID", "stance", "appVersion", "degradations", "blocks"],
         "block": ["id", "position", "kind", "exerciseId", "exerciseVersion", "catalogId", "catalogVersion", "level", "status", "sets"],
@@ -16,10 +16,10 @@ enum DataPortability {
                 "belowTarget", "attempts", "trials"],
         "attempt": ["id", "index", "outcome", "durationMs", "faults"],
         "trial": ["id", "index", "comboId", "comboIndex", "strikeId", "isFeint", "cueAtMs", "result", "responseExerciseId",
-                  "preferred", "reactionMs", "rtApproximate", "faults"],
+                  "preferred", "reactionMs", "rtApproximate", "faults", "cueChannel"],
     ]
 
-    /// `exportVersion: 1` JSON of the profile and every session (specs/10, specs/11): no landmark, no image.
+    /// `exportVersion: 2` JSON (2: the cue channel) of the profile and every session (specs/10, specs/11): no landmark, no image.
     @MainActor static func export(_ context: ModelContext, now: Date = Date()) throws -> Data {
         let iso = ISO8601DateFormatter()
         func d(_ x: Date?) -> Any { x.map { iso.string(from: $0) } ?? NSNull() }
@@ -30,7 +30,7 @@ enum DataPortability {
                 "goal": p.goal, "weightKg": o(p.weightKg), "heightCm": o(p.heightCm), "adultConfirmedAt": d(p.adultConfirmedAt),
                 "disclaimerShownVersion": o(p.disclaimerShownVersion), "healthScreeningShownAt": d(p.healthScreeningShownAt),
                 "camera": p.camera, "faultCueVoice": p.faultCueVoice, "resultTones": p.resultTones, "techniqueTempo": p.techniqueTempo,
-                "reflexLevel": p.reflexLevel, "sportPack": p.sportPack,
+                "cueChannel": p.cueChannel, "reflexLevel": p.reflexLevel, "sportPack": p.sportPack,
             ] as [String: Any]
         } ?? NSNull()
         let sessions = try context.fetch(FetchDescriptor<StoredSession>(sortBy: [SortDescriptor(\.startedAt)])).map { s -> [String: Any] in
@@ -58,7 +58,7 @@ enum DataPortability {
                                         "id": t.id.uuidString, "index": t.index, "comboId": o(t.comboId), "comboIndex": o(t.comboIndex),
                                         "strikeId": t.strikeId, "isFeint": t.isFeint, "cueAtMs": t.cueAtMs, "result": t.result,
                                         "responseExerciseId": o(t.responseExerciseId), "preferred": o(t.preferred),
-                                        "reactionMs": o(t.reactionMs), "rtApproximate": t.rtApproximate, "faults": t.faults,
+                                        "reactionMs": o(t.reactionMs), "rtApproximate": t.rtApproximate, "faults": t.faults, "cueChannel": t.cueChannel,
                                     ]
                                 },
                             ]
@@ -67,7 +67,7 @@ enum DataPortability {
                 },
             ]
         }
-        let root: [String: Any] = ["exportVersion": 1, "exportedAt": iso.string(from: now), "profile": profile, "sessions": sessions]
+        let root: [String: Any] = ["exportVersion": 2, "exportedAt": iso.string(from: now), "profile": profile, "sessions": sessions]
         return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
     }
 

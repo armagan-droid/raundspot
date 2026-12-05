@@ -1,8 +1,9 @@
+import SoloEngine
 import SoloHealth
 import SwiftData
 import SwiftUI
 
-/// Ayarlar (specs/12 A). The cue sound of the reflex mode has no switch (specs/05).
+/// Ayarlar (specs/12 A). The reflex cue has no switch, only a channel (specs/05 "İşaret kanalı").
 struct SettingsView: SwiftUI.View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
@@ -89,7 +90,14 @@ struct SettingsView: SwiftUI.View {
             }
             Toggle("settings.fault_voice", isOn: $p.faultCueVoice)
             Toggle("settings.result_tones", isOn: $p.resultTones)
-            Text("settings.cue_sound_always").font(.caption).foregroundStyle(.secondary)
+            // specs/05 "İşaret kanalı": the cue is never off, only its channel chosen; screen-only needs the front camera
+            Picker("settings.cue_channel", selection: $p.cueChannel) {
+                ForEach(CueChannel.allowed(camera: p.camera), id: \.self) { c in
+                    Text(LocalizedStringKey(String("settings.cue_channel.\(c.rawValue)"))).tag(c.rawValue)
+                }
+            }
+            .onChange(of: p.camera) { _, camera in p.cueChannel = CueChannel.normalized(p.cueChannel, camera: camera).rawValue }
+            Text("settings.cue_channel.footer").font(.caption).foregroundStyle(.secondary)
             Picker("settings.tempo", selection: $p.techniqueTempo) {
                 Text("settings.tempo.slow").tag("slow")
                 Text("settings.tempo.normal").tag("normal")
@@ -107,5 +115,16 @@ struct SettingsView: SwiftUI.View {
         guard let data = try? DataPortability.export(context) else { return }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("gymspot-solo-export.json")
         if (try? data.write(to: url, options: [.atomic, .completeFileProtection])) != nil { exportURL = url }
+    }
+}
+
+extension CueChannel {
+    /// The channels the camera allows (specs/05 "İşaret kanalı"): screen-only needs the screen in sight, so not with the back camera.
+    static func allowed(camera: String) -> [CueChannel] { camera == "back" ? [.voiceScreen, .voice] : allCases }
+
+    /// The stored channel as the camera allows it: an unknown value or screen-only on the back camera becomes the default.
+    static func normalized(_ raw: String, camera: String) -> CueChannel {
+        let c = CueChannel(rawValue: raw) ?? .voiceScreen
+        return allowed(camera: camera).contains(c) ? c : .voiceScreen
     }
 }

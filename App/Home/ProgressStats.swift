@@ -1,12 +1,15 @@
 import Foundation
+import SoloEngine
 
 /// İlerleme figures (specs/12 G1–G3), computed from the stored records; nothing derived is stored (specs/11).
 enum ProgressStats {
     struct Week: Equatable {
         var start: Date
         var workouts: Int
-        /// Reflex trials with a reaction time: median, by level.
+        /// Reflex trials with a reaction time from the cue sound: median, by level.
         var medianRtByLevel: [Int: Double]
+        /// The same from the screen cue (specs/05 "İşaret kanalı"): another measure, never mixed with the sound's.
+        var screenMedianRtByLevel: [Int: Double] = [:]
         /// Reflex hits / trials (nil without trials).
         var hitRate: Double?
     }
@@ -34,7 +37,7 @@ enum ProgressStats {
             let start = calendar.date(byAdding: .weekOfYear, value: -back, to: thisWeek)!
             let end = calendar.date(byAdding: .weekOfYear, value: 1, to: start)!
             let inWeek = sessions.filter { $0.status == "done" && $0.startedAt >= start && $0.startedAt < end }
-            var rts: [Int: [Double]] = [:]
+            var rts: [Int: [Double]] = [:], screenRts: [Int: [Double]] = [:]
             var trials = 0, hit = 0
             for s in inWeek {
                 for b in s.blocks where b.kind == "reflex" {
@@ -42,12 +45,18 @@ enum ProgressStats {
                         for t in set.trials {
                             trials += 1
                             if hits.contains(t.result) { hit += 1 }
-                            if let rt = t.reactionMs, let level = b.level { rts[level, default: []].append(Double(rt)) }
+                            guard let rt = t.reactionMs, let level = b.level else { continue }
+                            if CueChannel(rawValue: t.cueChannel)?.measuresSound ?? true {
+                                rts[level, default: []].append(Double(rt))
+                            } else {
+                                screenRts[level, default: []].append(Double(rt))
+                            }
                         }
                     }
                 }
             }
             return Week(start: start, workouts: inWeek.count, medianRtByLevel: rts.compactMapValues(median),
+                        screenMedianRtByLevel: screenRts.compactMapValues(median),
                         hitRate: trials == 0 ? nil : Double(hit) / Double(trials))
         }
     }
