@@ -64,6 +64,16 @@ import Vision
         #expect(text.contains(Self.medical(language)), "A [\(language)]: \(text)")
     }
 
+    /// AC-6.13: Y1's fresh and fatigued reflex, numbers only, in both languages; the workout is listed.
+    @Test(arguments: languages) func freshAndFatiguedReflex(_ language: String) async throws {
+        let c = ReflexFatigueComparison(fresh: .init(hits: 14, total: 15, medianRtMs: 380), tired: .init(hits: 11, total: 15, medianRtMs: 450),
+                                        hitPointsChange: -20, rtChangeMs: 70)
+        let text = try await Self.shownText(VStack { FatigueComparisonView(c: c) }.padding(), language: language)
+        #expect(text.contains(language == "tr" ? "dinç" : "fresh") && text.contains("14/15") && text.contains("450 ms"), "Y1 [\(language)]: \(text)")
+        #expect(text.contains("+70 ms"), "Y1 [\(language)]: \(text)")
+        #expect(ExerciseCatalog.workouts(ExerciseCatalog.load()).contains { $0.id == "yorgun_refleks" })
+    }
+
     @Test(arguments: languages) func caloriesAreAlwaysAnEstimate(_ language: String) async throws {
         let text = try await Self.shownText(VStack { EnergyEstimate(kcal: 237) }.padding(), language: language)
         #expect(text.contains("kcal") && text.contains(language == "tr" ? "tahmin" : "estimate"), "Y1 [\(language)]: \(text)")

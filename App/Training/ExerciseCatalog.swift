@@ -33,7 +33,7 @@ enum ExerciseCatalog {
         guard let dir = Bundle.main.url(forResource: "exercises/workouts", withExtension: nil),
               let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return [] }
         let ids = Set(packs.map(\.pack.id))
-        let order = ["eskiv_temeli", "refleks", "kondisyon", "hizli_karma"]
+        let order = ["eskiv_temeli", "refleks", "yorgun_refleks", "kondisyon", "hizli_karma"]
         return files.filter { $0.pathExtension == "json" }
             .compactMap { (try? JSONValue.parse(contentsOf: $0)).flatMap { try? Workout.parse($0) } }
             .filter { w in w.blocks.allSatisfy { $0.exerciseId.map(ids.contains) ?? true } && w.choices.allSatisfy { $0.from.allSatisfy(ids.contains) } }

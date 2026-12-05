@@ -408,6 +408,7 @@ struct TrainingView: SwiftUI.View {
             Text("\(valid)").font(.system(size: 96, weight: .bold, design: .rounded))
             Text("training.summary \(valid) \(faulty)").font(.headline)
             Text("training.finished.sets \(sets.count)").font(.callout)
+            if let c = model.fatigueComparison { FatigueComparisonView(c: c) }
             EnergyEstimate(kcal: model.sessionKcal)
             Button("training.close") { dismiss() }.buttonStyle(.borderedProminent).frame(minHeight: 44)
         }
@@ -421,6 +422,26 @@ struct TrainingView: SwiftUI.View {
             Button("training.close") { dismiss() }
         }
         .padding(32)
+    }
+}
+
+/// Y1's fresh and fatigued reflex (specs/06 "Dinç ve yorgun karşılaştırması"): numbers only, no comment.
+struct FatigueComparisonView: SwiftUI.View {
+    let c: ReflexFatigueComparison
+
+    static func rt(_ ms: Double?) -> String { ms.map { "\(Int($0.rounded())) ms" } ?? "—" }
+    static func signed(_ n: Int) -> String { n > 0 ? "+\(n)" : n < 0 ? "−\(-n)" : "0" }
+
+    var body: some SwiftUI.View {
+        VStack(spacing: 4) {
+            Text("training.fatigue.title").font(.headline)
+            Text("training.fatigue.fresh \(c.fresh.hits) \(c.fresh.total) \(Self.rt(c.fresh.medianRtMs))")
+            Text("training.fatigue.tired \(c.tired.hits) \(c.tired.total) \(Self.rt(c.tired.medianRtMs))")
+            Text("training.fatigue.change \(Self.signed(c.hitPointsChange)) \(c.rtChangeMs.map { Self.signed($0) + " ms" } ?? "—")")
+                .font(.callout)
+        }
+        .monospacedDigit()
+        .accessibilityElement(children: .combine)
     }
 }
 

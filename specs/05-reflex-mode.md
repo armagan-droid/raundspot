@@ -193,6 +193,28 @@ Tepki süresi ölçümünün doğruluğu bir kez yöntemle, sonra her ana sürü
 2. Ağır çekim videoda işaret sesinin başlangıcı (ses dalgası) ve hareketin başlangıcı (başın başlangıç bölgesinden çıkışı, kayıt modu tanımıyla aynı eşik) elle işaretlenir.
 3. Uygulamanın ölçtüğü RT ile karşılaştırılır. Hedef: hata medyanı ≤ 50 ms, p95 ≤ 100 ms (00). En az 50 deneme, hoparlör ve (varsa) Bluetooth ayrı.
 
+## Görsel rakip (v1.0 sonrası ana yön, 2026-12-05)
+**Karar (kullanıcı, 2026-12-05):** uzun vadeli ana yön budur. Bu bölüm bir plandır; davranış kesinleşmeden kod yazılmaz (CLAUDE.md).
+
+**Gerekçe (araştırma, 2026-12-05):** dövüş sporlarında deneyimliyi ayıran şey basit tepki hızından çok, saldırıyı rakibin vücut hareketinden önceden okumaktır. Tepki süresinin başarıyı öngördüğü konusunda uzlaşı yoktur. Kesik video (temporal occlusion) ile yapılan algı antrenmanı küçük çalışmalarda karar hızını ve doğruluğunu artırmıştır. Boks hareketleri eklem noktalarından oluşan figürlerden (point-light) tanınabilir. Genel tepki antrenmanının (ışıklı cihazlar, genel go/no-go) maça aktarımı zayıftır; bu yüzden uyaran dövüşe özgü olmalıdır. Kelime işareti (ses ya da yazı) önceden okumayı çalıştırmaz.
+
+**Taslak:**
+- Ekran kanalında (yukarıda "İşaret kanalı") kelime yerine ekranda bir **rakip figürü** yumruk atar: eklem noktaları ve çizgilerden oluşan, gösterim figürüyle (04 "Adım gösterimleri") aynı çizim. Kamera görüntüsü kullanılmaz ve üretilmez.
+- Rakibin hareketleri **veridir** (JSON anahtar kareleri, kural 3): saldırı başına hazırlık (omuz, kalça, baş), atış ve geri çekiliş. Hoca tarif eder ve onaylar.
+- **Zorluk, görünen hareketin miktarıyla artar** (kesik video):
+  - kolay: yumruk tamamen görünür;
+  - orta: atış yarıda kesilir;
+  - zor: yalnız ilk kıpırtı görünür (omuz ve kalça);
+  - aldatma: omuz oynar, yumruk gelmez ("Dur!" işaretinin görsel karşılığı).
+- `t_cue` = figürün hareketinin ilk karesinin sunum anı (ekran kanalıyla aynı ölçüm, `cueShown`). RT ve isabet istatistiği ekran kanalına aittir. Erken okuma (`t_move` hareket bitmeden) doğru kabul edilir. Atıştan önce, hazırlıktan önceki hareket ise `early` kalır (5. kural).
+- Yönlü görüntü: rakip ayna gardda durur, saldırı tarafı figürden okunur. Bu, açık soru 8'i (yönlü ekran işareti) bu bölüm içinde çözer.
+
+**Açık sorular (görsel rakip):**
+1. Hocanın tarif edeceği hazırlık hareketleri (omuz, kalça, ağırlık aktarımı) ve kesme noktalarının süreleri neler?
+2. Telefon 2–3 m'de; figür ekranın ne kadarını kaplamalı ki ilk kıpırtı okunabilsin? Cihazda okunabilirlik denemesi gerekir.
+3. Seviye tablosuna "görünen hareket" sütunu mu eklenmeli, yoksa ayrı bir "okuma" katalogu mu olmalı?
+4. Kesik videonun etkisini ölçmek için pilotta ses ve görsel rakip karşılaştırması nasıl kurulmalı (aynı kişi, sırası değişen setler)?
+
 ## Raunt modu (v1.0)
 Refleks modunun raunt formatında oynanması.
 - **Yapı:** raunt sayısı (1–5, öntanımlı 3), raunt süresi (1–3 dk, öntanımlı 3), dinlenme (30–120 sn, öntanımlı 60). Raunt başı/sonu zil sesi, son 10 sn'de "Son on saniye" uyarısı.

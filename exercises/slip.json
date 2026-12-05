@@ -1,6 +1,6 @@
 {
   "id": "slip",
-  "version": 2,
+  "version": 3,
   "status": "draft",
   "derivedFrom": {
     "id": "slip",
@@ -178,6 +178,22 @@
       "cue": {
         "tr": "Boynunla değil, gövdenle kaç",
         "en": "Slip with your body, not just your neck"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 2
+    },
+    {
+      "id": "too_wide",
+      "name": {
+        "tr": "Çok geniş kaçış",
+        "en": "Slipping too wide"
+      },
+      "severity": "minor",
+      "check": "at_turn: head_slip > 0.70",
+      "cue": {
+        "tr": "Küçük kaç, yumruk kıl payı geçsin",
+        "en": "Slip small, just enough to make it miss"
       },
       "affectsValidity": false,
       "cooldownMs": 4000,

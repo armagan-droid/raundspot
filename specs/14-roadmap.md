@@ -156,6 +156,12 @@ Hepsi v1.0'dır; MVP'yi ve pilotu (T7.5, T7.6) etkilemez. Her görev önce ilgil
     - Uygulama: Ayarlar'da kanal seçimi ve arka kamera kuralı (AC-5.15); ekran kanalında görüntü yenileme sayacıyla (`CADisplayLink`) gösterim ve `t_cue`; tam ekran sarı işaret; R3 etiketi; G1'de ayrı, kesikli ekran serisi; şema V2 ve `exportVersion: 2` (AC-5.11).
     - Kalan (cihazda): ağır çekimle `displayLatencyMs` ölçümü ve ekran kanalının RT doğrulaması (AC-5.9 ile birlikte).
 
+### Kaçış ve refleks geliştirme (2026-12-05, araştırma sonrası)
+- [x] T8.19 "Çok geniş kaçış" (`too_wide`) hatası, slip şablonları sürüm 3 — 04 (AC-4.13). Eşik hoca onayı ve kayıtlarla kalibre edilir.
+- [x] T8.20 "Yorgunken refleks" antrenmanı, dinç ve yorgun karşılaştırması (Y1) — 06 (AC-6.13), 12 Y1.
+  - *Durum (2026-12-05):* T8.19 ve T8.20 tamam: `too_wide` slip şablonlarında (sürüm 3, anlık görüntüler yalnız sürüm alanında değişti), `yorgun_refleks.json`, `ReflexFatigueComparison` ve Y1 satırları (TR/EN). Kalan: `too_wide` eşiğinin hoca onayı ve kayıtlarla kalibrasyonu.
+- [ ] T9.1 **Ana yön:** görsel rakip — 05 "Görsel rakip". Önce açık sorular (hoca: hazırlık hareketleri ve kesme noktaları; cihazda okunabilirlik), sonra rakip anahtar kare formatı (04'e ek), çizim ve seviye tablosu. **Bağımlılık:** T8.18 (ekran kanalı, `cueShown`), 04 "Adım gösterimleri" (figür çizimi).
+
 ## Sonrası (sıra belirlenmedi)
 - Apple Watch uygulaması: canlı nabız (antrenman yansıtma) ve bilekte titreşimli işaret — 08
 - Kickboks ve boks spor paketleri (şablonlar, kataloglar, programlar) — 00, 11

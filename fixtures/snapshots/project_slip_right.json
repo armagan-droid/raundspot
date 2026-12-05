@@ -2,7 +2,7 @@
  "goldenVersion": 1,
  "generatedBy": "SoloEngine 0.0.1",
  "rulePack": "slip_right",
- "rulePackVersion": 2,
+ "rulePackVersion": 3,
  "rulePackFile": "exercises/slip_right.json",
  "setup": {
   "view": "front",
