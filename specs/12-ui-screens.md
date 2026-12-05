@@ -71,7 +71,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 ## Y) Antrenman sonu
 | # | Ekran | İçerik |
 |---|---|---|
-| Y1 | Özet | Süre, bloklar, tekrar/isabet, medyan RT (varsa), "≈ kcal (tahmin)" ve yöntemi, "Sağlık'a kaydedildi" (izin varsa), "Bitir" |
+| Y1 | Özet | Süre, bloklar, tekrar/isabet, medyan RT (varsa), dinç ve yorgun refleks karşılaştırması (varsa, 06 "Dinç ve yorgun karşılaştırması"), "≈ kcal (tahmin)" ve yöntemi, "Sağlık'a kaydedildi" (izin varsa), "Bitir" |
 
 ## G) İlerleme sekmesi
 | # | Ekran | İçerik |

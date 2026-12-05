@@ -104,6 +104,8 @@ import UIKit
     /// Cue sounds of the language (T3.3); a cue without a file falls back to TTS.
     private let cueOut = CueOut(dir: Bundle.main.url(forResource: Lang.code, withExtension: nil, subdirectory: "audio"))
     private var reflexSets: [[ReflexTrialRecord]] = []
+    /// Each finished reflex set's block, for Y1's fresh and fatigued comparison (specs/06).
+    private var reflexSetBlocks: [(blockIndex: Int, trials: [ReflexTrialRecord])] = []
     private let tones = ToneOut()
     @ObservationIgnored private var cueTasks: [Task<Void, Never>] = []
 
@@ -565,6 +567,7 @@ import UIKit
     private func endReflexSet(_ before: SessionSnapshot, _ s: SessionSnapshot) {
         guard before.state == .active, s.state != .active, s.state != .paused, let r = reflex else { return }
         reflexSets.append(r.trials)
+        reflexSetBlocks.append((before.blockIndex, r.trials))
         reflexSummary = ReflexSetSummary(r.trials)
         reflexAdvice = reflexSets.count >= 2
             ? ReflexLevelAdvice.advise(lastTwoSets: Array(reflexSets.suffix(2)), windowMs: r.level.windowMs) : nil
@@ -638,6 +641,11 @@ import UIKit
         for t in cueTasks { t.cancel() }
         cueTasks = []
         cueFrames.cancelAll()
+    }
+
+    /// Y1: reflex before the first conditioning block against reflex after the last (specs/06 "Dinç ve yorgun karşılaştırması").
+    var fatigueComparison: ReflexFatigueComparison? {
+        ReflexFatigueComparison.compare(blocks: session.workout.blocks, sets: reflexSetBlocks)
     }
 
     var reflexLevelNumber: Int? {

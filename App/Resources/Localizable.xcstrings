@@ -4950,6 +4950,74 @@
         }
       }
     },
+    "training.fatigue.change %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change: hits %1$@ points, reaction %2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fark: isabet %1$@ puan, tepki %2$@"
+          }
+        }
+      }
+    },
+    "training.fatigue.fresh %lld %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresh: %1$lld/%2$lld, median %3$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinç: %1$lld/%2$lld, medyan %3$@"
+          }
+        }
+      }
+    },
+    "training.fatigue.tired %lld %lld %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatigued: %1$lld/%2$lld, median %3$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorgun: %1$lld/%2$lld, medyan %3$@"
+          }
+        }
+      }
+    },
+    "training.fatigue.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reflex fresh and fatigued"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinç ve yorgun refleks"
+          }
+        }
+      }
+    },
     "training.finish": {
       "extractionState": "manual",
       "localizations": {

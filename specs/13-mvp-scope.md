@@ -41,12 +41,17 @@ v1.0'a girenler:
 - **Haftalık programda:** K günleri bu setlerden, M günü mobilite seti (06).
 - **Kilitler:** "Mobilite ve ısınma" ücretsiz, diğer üç set premium (11).
 
+## Pilot derlemesine eklenenler (2026-12-05)
+"Çok geniş kaçış" uyarısı (04) ve "Yorgunken refleks" antrenmanı (06) pilot derlemesinde bulunur. Var olan hareketleri kullanırlar; yeni hareket eklemezler. Pilot ölçütlerine girmezler: `too_wide` taslaktır ve pilot kayıtlarıyla kalibre edilir.
+
 ## v1.0 — işaret kanalı (2026-12-05)
 Refleks işareti ses, ekran ya da ikisiyle verilebilir (05 "İşaret kanalı"). Öntanımlı kanal (ses ve ekran) MVP davranışıdır; ayar pilot derlemesinde de bulunur. Pilot ölçütleri (RT doğrulaması, isabet) ses kanalıyla ölçülür; ekran kanalının denemeleri ayrı raporlanır.
 
 Kapsam dışı kalanlar (04 "Kapsam dışı hareketler", 00): ağırlık antrenmanı, yer çalışması, gerçek koşu ve ip hızı, kuvvet ve hız ölçümü.
 
 ## v1.0 sonrası (14)
+**Ana yön (2026-12-05): görsel rakip** (05 "Görsel rakip"). Ekranda eklem noktalarından oluşan bir rakip figürü yumruk atar; zorluk, görünen hareketin miktarıyla artar. Amaç önceden okumayı çalıştırmaktır. Diğer v1.0 sonrası işler bunun önüne geçmez.
+
 Apple Watch uygulaması (canlı nabız, bilekte titreşimli işaret) · kickboks ve boks paketleri · iCloud eşitlemesi · hocanın sesiyle işaret paketi · uzaktan şablon güncellemesi (karar gerektirir, 10).
 
 ## Pilot planı

@@ -84,7 +84,8 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
             #expect(p.camera.minVisibility == 0.5, "\(id)")
             if derived.contains(id) {
                 #expect(p.derivedFrom == DerivedFrom(id: id, version: 1, commit: "c2fe3fd"), "\(id)")
-                #expect(p.version == 2, "\(id)")
+                // the slips gained `too_wide` (specs/04, 2026-12-05)
+                #expect(p.version == (id.hasPrefix("slip") ? 3 : 2), "\(id)")
             } else {
                 #expect(p.derivedFrom == nil && p.version == 1, "\(id)")
             }
@@ -113,11 +114,29 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
         #expect(project["slip_right"]!.pack.overlay?.headTarget?.sides == [.right])
     }
 
+    /// AC-4.13: slipping much wider than needed is cued after two such slips; the slips still count.
+    @Test(arguments: [("slip_left", 1.0), ("slip_right", -1.0), ("slip", 1.0)])
+    func slippingTooWideIsCued(_ id: String, _ side: Double) {
+        func slips(_ deg: Double, _ n: Int) -> LandmarkSequence {
+            evaderSequence(exerciseId: id, reps: Array(repeating: SyntheticRep(EvaderParams(slip: deg * side), durationMs: 700), count: n))
+        }
+        func cues(_ ev: [EngineEvent]) -> [String] { ev.compactMap { if case .faultDetected(let f) = $0 { f } else { nil } } }
+        let usual = run(id, slips(25, 3))
+        #expect(!cues(usual).contains("too_wide") && completed(usual).allSatisfy { $0.faults.isEmpty }, "\(id) \(completed(usual))")
+        let wide = run(id, slips(50, 2))
+        #expect(cues(wide).contains("too_wide"), "\(id) \(completed(wide))")
+        #expect(completed(wide).map(\.outcome) == [.valid, .valid], "\(id) \(completed(wide))")
+        // one wide slip alone is not cued
+        #expect(!cues(run(id, slips(50, 1))).contains("too_wide"), "\(id)")
+    }
+
     @Test func derivedEskivsKeepTheSourceMetricNamesAndFaultIds() throws {
         for id in ["slip_left", "slip_right", "slip", "duck"] {
             let source = try Repo.load(id).pack, p = project[id]!.pack
             #expect(p.metrics.map(\.name) == source.metrics.map(\.name), "\(id)")
-            #expect(p.faults.map(\.id) == source.faults.map(\.id), "\(id)")
+            // the source's faults first, then this project's additions (specs/04 `too_wide`)
+            let added = id.hasPrefix("slip") ? ["too_wide"] : []
+            #expect(p.faults.map(\.id) == source.faults.map(\.id) + added, "\(id)")
             #expect(p.rep.metric == source.rep.metric, "\(id)")
         }
     }

@@ -1,0 +1,90 @@
+{
+  "formatVersion": 1,
+  "id": "yorgun_refleks",
+  "name": {
+    "tr": "Yorgunken refleks",
+    "en": "Reflex under fatigue"
+  },
+  "sport": "muay_thai",
+  "estimatedMinutes": 16,
+  "blocks": [
+    {
+      "type": "warmup",
+      "steps": [
+        {
+          "textKey": "warmup.light_jumps",
+          "durationSec": 30
+        },
+        {
+          "textKey": "warmup.arm_circles",
+          "durationSec": 30
+        },
+        {
+          "textKey": "warmup.hip_circles",
+          "durationSec": 30
+        },
+        {
+          "textKey": "warmup.shadow",
+          "durationSec": 60
+        },
+        {
+          "textKey": "warmup.dynamic_stretch",
+          "durationSec": 30
+        }
+      ]
+    },
+    {
+      "type": "reflex",
+      "catalogId": "muay_thai",
+      "level": "chosen",
+      "cues": 15,
+      "restSec": 0
+    },
+    {
+      "type": "circuit",
+      "rounds": 2,
+      "restSec": 30,
+      "blocks": [
+        {
+          "type": "conditioning",
+          "exerciseId": "jumping_jack",
+          "reps": 30
+        },
+        {
+          "type": "conditioning",
+          "exerciseId": "squat",
+          "reps": 15
+        },
+        {
+          "type": "conditioning",
+          "exerciseId": "pushup",
+          "reps": 10
+        }
+      ]
+    },
+    {
+      "type": "reflex",
+      "catalogId": "muay_thai",
+      "level": "chosen",
+      "cues": 15,
+      "restSec": 0
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "cooldown.breathing",
+          "durationSec": 30
+        },
+        {
+          "textKey": "cooldown.hip_stretch",
+          "durationSec": 45
+        },
+        {
+          "textKey": "cooldown.shoulder_stretch",
+          "durationSec": 45
+        }
+      ]
+    }
+  ]
+}

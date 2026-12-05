@@ -2,7 +2,7 @@
  "goldenVersion": 1,
  "generatedBy": "SoloEngine 0.0.1",
  "rulePack": "slip",
- "rulePackVersion": 2,
+ "rulePackVersion": 3,
  "rulePackFile": "exercises/slip.json",
  "setup": {
   "view": "front",
