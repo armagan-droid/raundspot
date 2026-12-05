@@ -149,6 +149,9 @@ Hepsi v1.0'dır; MVP'yi ve pilotu (T7.5, T7.6) etkilemez. Her görev önce ilgil
 - [ ] T8.16 Set ve hareket kilitleri — 11 Bölüm 2 (AC-11.7). **Bağımlılık:** T8.8, T8.13.
 - [ ] T8.17 Ürün adı (aday "RoundSpot") için App Store ve marka taraması, `AppBrand`/`app.name` ve bundle kimliği değişikliği; mağaza metninde dövüş destek setlerinin anlatımı — 00 açık soru 2 ve 5. **Bağımlılık:** T8.9 ile birlikte yürür.
 
+### İşaret kanalı (2026-12-05)
+- [ ] T8.18 İşaret kanalı ayarı (ses ve ekran / yalnız ses / yalnız ekran), ekran işareti, ekran kanalında `t_cue` (`cueShown`), kanalın kayda ve istatistiğe ayrılması (şema V2, `exportVersion: 2`) — 05 "İşaret kanalı" (AC-5.11–AC-5.15), 11, 12 R2/A/G1. **Bağımlılık:** yok. Cihazda `displayLatencyMs` ölçümü AC-5.9 ile birlikte.
+
 ## Sonrası (sıra belirlenmedi)
 - Apple Watch uygulaması: canlı nabız (antrenman yansıtma) ve bilekte titreşimli işaret — 08
 - Kickboks ve boks spor paketleri (şablonlar, kataloglar, programlar) — 00, 11
