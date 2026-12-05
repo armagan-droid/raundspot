@@ -10,7 +10,7 @@ import Testing
 
     /// One finished session at `at`: a technique set of `reps`, or a reflex set of `trials` at `level`.
     func session(_ c: ModelContainer, at: Date, technique: (String, [(RepOutcome, [String])])? = nil,
-                 reflex: (Int, [(ReflexResult, Double?)])? = nil, done: Bool = true) throws {
+                 reflex: (Int, [(ReflexResult, Double?)])? = nil, channel: CueChannel = .voiceScreen, done: Bool = true) throws {
         let kind = reflex == nil ? "technique" : "reflex"
         let info = RecordContext(workoutVersion: nil, sport: "muay_thai", stance: "orthodox", appVersion: "t", blockKind: { _ in kind },
                                  catalog: { _ in reflex.map { ("muay_thai", 1, $0.0) } })
@@ -28,7 +28,8 @@ import Testing
         if let (_, trials) = reflex {
             for (i, (res, rt)) in trials.enumerated() {
                 r.writeReflexTrial(ReflexTrialRecord(index: i, comboId: nil, comboIndex: nil, strikeId: "jab", isFeint: false, cueAt: 0, result: res,
-                                                     responseExerciseId: nil, preferred: nil, reactionMs: rt, rtApproximate: false, faults: []),
+                                                     responseExerciseId: nil, preferred: nil, reactionMs: rt, rtApproximate: false, faults: [],
+                                                     cueChannel: channel),
                                    setId: setId, at: at)
             }
             try r.write(.set(id: setId, blockId: bid, index: 0, validReps: 0, faultyReps: 0, attempts: trials.count, target: trials.count,
@@ -54,6 +55,18 @@ import Testing
         #expect(w.last?.medianRtByLevel == [1: 400])
         #expect(w.last?.hitRate == 3.0 / 5)
         #expect(w[6].hitRate == nil)
+    }
+
+    /// AC-5.14: screen reaction times are their own series; sound ones (voice, voice and screen) are one.
+    @Test func screenReactionTimesAreASeparateSeries() throws {
+        let c = try SoloStore.container(inMemory: true)
+        try session(c, at: now, reflex: (1, [(.correct, 400)]), channel: .voice)
+        try session(c, at: now, reflex: (1, [(.correct, 420)]))
+        try session(c, at: now, reflex: (1, [(.correct, 520), (.correct, 540)]), channel: .screen)
+        let w = ProgressStats.weeks(try c.mainContext.fetch(FetchDescriptor<StoredSession>()), now: now)
+        #expect(w.last?.medianRtByLevel == [1: 410])
+        #expect(w.last?.screenMedianRtByLevel == [1: 530])
+        #expect(w.last?.hitRate == 1)
     }
 
     @Test func eskivCleanRateAndTopFaults() throws {

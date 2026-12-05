@@ -137,7 +137,7 @@ Gerçek dövüşte saldırı görülür; gürültülü salonda ve işitme engell
 - **Kamera:** `screen` kanalı ekranı görmeyi gerektirir. Arka kamera seçiliyken `screen` seçilemez. Arka kameraya geçilirse kanal `voice_screen`'e döner.
 - **İstatistik ayrımı:** görsel tepki süresi işitsel tepki süresinden farklıdır (ekran gecikmesi ve görme yolu). Her deneme kanalını taşır (`ReflexTrial.cueChannel`, 11).
   - Set özeti (R3) setin kanalını gösterir.
-  - Seviye önerisi yalnız aynı kanallı son 2 setten verilir.
+  - Seviye önerisi, son 2 setin `t_cue`'su aynı kaynaktan (ikisi de ses ya da ikisi de ekran) ölçülmüşse verilir.
   - İlerlemede (12 G1) ekran kanalının RT'si ses kanallarınınkiyle aynı seriye girmez. `voice` ve `voice_screen` aynı ölçümdür (`t_cue` sesten).
 - **Satın alma:** kanal ayarı ücretsizdir (erişilebilirlik; 11 Bölüm 2).
 - **Kayıt modu (09):** kayıt formatı değişmez. Kayıt modu refleks kaydında işaret satırı planlanan zamanı taşır. Ekran kanalının cihaz doğrulaması yavaş çekimle yapılır (aşağıda).
@@ -216,7 +216,7 @@ Refleks modunun raunt formatında oynanması.
 - AC-5.11: (v1.0) `screen` kanalında işaret sesi çalınmaz ve ekran işareti gösterilir; `voice` kanalında saldırı adı gösterilmez; sonuç ikonu ve RT her kanalda gösterilir; konuşmalar ve güvenlik duraklatması her kanalda sesle verilir (uygulama testi, sahte ses çıkışı).
 - AC-5.12: (v1.0) Ekran kanalında `cueShown` bildirimi pencerenin `t_cue`'sunu günceller ve RT bu zamana göre hesaplanır; bildirim yoksa planlanan zaman kullanılır; denemeler `rtApproximate` değildir ve kanalını taşır (motor testi, sahte saat).
 - AC-5.13: (v1.0) Ekran işaretinin görünme süresi 600 ms, kombinasyonda `comboGap − 150` ms'dir; iki işaret arasında en az 150 ms boş ekran kalır (birim testi).
-- AC-5.14: (v1.0) Seviye önerisi farklı kanallı setleri karşılaştırmaz; G1'de ekran kanalının RT'si ayrı seridedir (birim testi).
+- AC-5.14: (v1.0) Seviye önerisi ses ve ekran ölçümlü setleri karşılaştırmaz; G1'de ekran kanalının RT'si ayrı seridedir (birim testi).
 - AC-5.15: (v1.0) Arka kamera seçiliyken `screen` seçilemez; arka kameraya geçişte kanal `voice_screen`'e döner (uygulama testi).
 - AC-5.10: (v1.0) Raunt zamanlayıcısı, dinlenme ve son 10 sn uyarısı sahte saatle test edilir; gard yüzdesi sentetik dizide beklenen orana ±%2 içinde eşittir.
 

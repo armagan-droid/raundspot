@@ -39,14 +39,23 @@ struct ProgressHome: SwiftUI.View {
             }
             .frame(height: 140)
             .accessibilityLabel(Text("progress.weeks"))
-            let rt = weeks.flatMap { w in w.medianRtByLevel.map { (week: w.start, level: $0.key, ms: $0.value) } }
+            // sound and screen cues are two measures (specs/05 "İşaret kanalı"): the screen's is its own dashed series
+            let rt = weeks.flatMap { w in
+                w.medianRtByLevel.map { (week: w.start, level: $0.key, screen: false, ms: $0.value) }
+                    + w.screenMedianRtByLevel.map { (week: w.start, level: $0.key, screen: true, ms: $0.value) }
+            }
             if !rt.isEmpty {
                 Text("progress.rt").font(.headline)
-                Chart(rt, id: \.week) { p in
-                    LineMark(x: .value("week", p.week, unit: .weekOfYear), y: .value("ms", p.ms))
+                Chart(rt.indices, id: \.self) { i in
+                    let p = rt[i]
+                    let series = String(localized: "reflex.level \(p.level)")
+                        + (p.screen ? " · " + String(localized: "reflex.channel.screen.short") : "")
+                    LineMark(x: .value("week", p.week, unit: .weekOfYear), y: .value("ms", p.ms), series: .value("series", series))
                         .foregroundStyle(by: .value("level", String(localized: "reflex.level \(p.level)")))
+                        .lineStyle(StrokeStyle(lineWidth: 2, dash: p.screen ? [5, 4] : []))
                     PointMark(x: .value("week", p.week, unit: .weekOfYear), y: .value("ms", p.ms))
                         .foregroundStyle(by: .value("level", String(localized: "reflex.level \(p.level)")))
+                        .symbol(by: .value("channel", p.screen ? String(localized: "reflex.channel.screen.short") : String(localized: "reflex.channel.sound.short")))
                 }
                 .frame(height: 140)
             }

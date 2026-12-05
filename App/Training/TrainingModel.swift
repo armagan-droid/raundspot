@@ -87,8 +87,13 @@ import UIKit
     private let reflexUsable: Bool
     private(set) var reflex: ReflexSet?
     private(set) var reflexLevel: ReflexCatalog.Level?
-    /// R2: the strike name shown large until a host time.
-    private(set) var shownStrike: (text: String, until: Double)?
+    /// R2: the strike name shown large until a host time; on the screen channel, full screen (specs/05 "İşaret kanalı").
+    private(set) var shownStrike: (text: String, until: Double, fullScreen: Bool)?
+    /// Cue sounds played or spoken (the screen channel plays none, AC-5.11).
+    private(set) var cueSounds = 0
+    /// The panel's own delay after a frame's presentation time (specs/05 `displayLatencyMs`): 0 until measured on device.
+    static let displayLatencyMs = 0.0
+    @ObservationIgnored private let cueFrames: CueFrames
     /// R2: the last trial's result, shown for a second.
     private(set) var lastTrial: (record: ReflexTrialRecord, until: Double)?
     /// R3: the last reflex set.
@@ -130,6 +135,7 @@ import UIKit
         self.recorder = recorder
         self.source = source
         self.clock = clock
+        cueFrames = clock is LiveClock ? DisplayLinkCueFrames() : ClockCueFrames()
         let start = clock.nowMs
         now = start
         recorder?.sessionStartMs = start
@@ -311,6 +317,7 @@ import UIKit
     /// One clock step: the session machine's TICK (also driven by tests on a manual clock).
     func tick() {
         now = clock.nowMs
+        cueFrames.poll(nowMs: now)
         send(.tick(now: now))
         if let r = reflex, session.state == .active { handleReflex(r.tick(now)) }
         if now > bandUntil, bandUntil > 0 { band = nil }
@@ -539,7 +546,9 @@ import UIKit
             for k in cat.strikes.map(\.say) + cat.feints.map(\.say) { delays[k] = cueOut.cueDelay(k) }
             let fixed = delays
             options.cueDelay = { key in fixed[key] ?? (0, true) }
-            reflexRTApproximate = fixed.values.contains { $0.approximate }
+            options.cueChannel = settings.cueChannel
+            // the screen's cue time is its frame's: neither TTS nor Bluetooth makes it approximate
+            reflexRTApproximate = settings.cueChannel.measuresSound && fixed.values.contains { $0.approximate }
             options.resultTones = settings.resultTones
             options.faultCueVoice = settings.faultCueVoice
             options.speechMs = { key in Double(String(localized: String.LocalizationValue(key)).count) * 70 + 400 }
@@ -563,19 +572,36 @@ import UIKit
     }
 
     private func handleReflex(_ commands: [ReflexCommand]) {
+        // a combo's cues come together: each one's end on screen (specs/05 "Görünme süresi")
+        let planned = commands.compactMap { if case .playCue(_, let at) = $0 { at } else { nil } }
+        let ends = Dictionary(zip(planned, ReflexSet.cueDisplayEnds(plannedAts: planned)), uniquingKeysWith: { a, _ in a })
         for c in commands {
             switch c {
             case .playCue(let key, let at):
                 recording?.appLine(["t": clock.nowMs, "type": "cue", "key": key, "plannedAt": at])
                 let text = text(key)
-                let scheduled = cueOut.schedule(key, atMs: at)  // the sound file on the host clock (T3.3)
-                let delay = max(0, at - clock.nowMs)
-                cueTasks.append(Task { @MainActor [weak self] in
-                    try? await Task.sleep(for: .milliseconds(Int(delay)))
-                    guard let self, !Task.isCancelled else { return }
-                    if !scheduled { self.speech.say(text) }  // TTS fallback
-                    self.shownStrike = (text, self.clock.nowMs + 600)
-                })
+                // how long it stays up: 600 ms, or until 150 ms before the combo's next cue (AC-5.13)
+                let showMs = ends[at].map { $0 - at } ?? 600
+                let channel = settings.cueChannel
+                if channel.playsSound {
+                    let scheduled = cueOut.schedule(key, atMs: at)  // the sound file on the host clock (T3.3)
+                    cueSounds += 1
+                    let delay = max(0, at - clock.nowMs)
+                    cueTasks.append(Task { @MainActor [weak self] in
+                        try? await Task.sleep(for: .milliseconds(Int(delay)))
+                        guard let self, !Task.isCancelled else { return }
+                        if !scheduled { self.speech.say(text) }  // TTS fallback
+                        if channel.showsCue { self.shownStrike = (text, self.clock.nowMs + showMs, false) }
+                    })
+                } else {
+                    // screen only: up in the first frame at or after the planned time, which is the cue's time (AC-5.12)
+                    let r = reflex
+                    cueFrames.show(atMs: at) { [weak self] shownAt in
+                        guard let self else { return }
+                        self.shownStrike = (text, shownAt + showMs, true)
+                        r?.cueShown(plannedAt: at, atMs: shownAt + Self.displayLatencyMs)
+                    }
+                }
             case .cancelCues:
                 cancelCues()
                 cueOut.stopAll()
@@ -611,6 +637,7 @@ import UIKit
     private func cancelCues() {
         for t in cueTasks { t.cancel() }
         cueTasks = []
+        cueFrames.cancelAll()
     }
 
     var reflexLevelNumber: Int? {
@@ -759,10 +786,14 @@ struct TrainingSettings {
     var resultTones = true
     var faultCueVoice = true
     var backCamera = false
+    /// specs/05 "İşaret kanalı".
+    var cueChannel: CueChannel = .voiceScreen
     /// For the calorie estimate (specs/08 "Kilo"): the profile's; HealthKit's comes with T6.2's reading.
     var weightKg: Double?
 
-    init(slowTempo: Bool = true, resultTones: Bool = true, faultCueVoice: Bool = true, backCamera: Bool = false, weightKg: Double? = nil) {
+    init(slowTempo: Bool = true, resultTones: Bool = true, faultCueVoice: Bool = true, backCamera: Bool = false,
+         cueChannel: CueChannel = .voiceScreen, weightKg: Double? = nil) {
+        self.cueChannel = cueChannel
         self.slowTempo = slowTempo
         self.resultTones = resultTones
         self.faultCueVoice = faultCueVoice
@@ -772,7 +803,8 @@ struct TrainingSettings {
 
     init(_ p: Profile?) {
         self.init(slowTempo: (p?.techniqueTempo ?? "slow") == "slow", resultTones: p?.resultTones ?? true,
-                  faultCueVoice: p?.faultCueVoice ?? true, backCamera: p?.camera == "back", weightKg: p?.weightKg)
+                  faultCueVoice: p?.faultCueVoice ?? true, backCamera: p?.camera == "back",
+                  cueChannel: CueChannel.normalized(p?.cueChannel ?? "", camera: p?.camera ?? "front"), weightKg: p?.weightKg)
     }
 }
 

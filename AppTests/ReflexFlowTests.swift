@@ -59,6 +59,76 @@ import Testing
         #expect(sets.count == 1 && sets.first?.incompleteReps == 0 && sets.first?.trials.count == 2)
     }
 
+    /// A two-cue level-1 set on the fake camera with `settings`; whether a full-screen cue was ever up.
+    func runSet(_ settings: TrainingSettings) async throws -> (model: TrainingModel, trials: [(channel: String, approximate: Bool)], fullScreen: Bool, name: Bool) {
+        let catalog = try #require(ExerciseCatalog.reflexCatalog())
+        let container = try SoloStore.container(inMemory: true)
+        let info = RecordContext(workoutVersion: nil, sport: "muay_thai", stance: "orthodox", appVersion: "test",
+                                 blockKind: { _ in "reflex" }, catalog: { _ in ("muay_thai", 1, 1) })
+        let recorder = SessionRecorder(context: container.mainContext, info: info)
+        let clock = ManualClock(startMs: 9_000_000)
+        let seq = try Self.still()
+        let source = SequenceFrameSource(sequence: seq, clock: clock)
+        let workout = Workout(id: "r", name: LocalizedText(tr: "r", en: "r"), estimatedMinutes: 2,
+                              blocks: [.reflex(catalogId: "muay_thai", level: .fixed(1), cues: 2, restSec: 0, sets: 1)])
+        let model = TrainingModel(workout: workout, packs: [:], recorder: recorder, source: source, clock: clock, reflexCatalog: catalog,
+                                  settings: settings)
+        await model.confirmSpace()
+        var fullScreen = false, name = false
+        func run(until done: () -> Bool, maxMs: Double) {
+            var elapsed = 0.0
+            while !done(), elapsed < maxMs {
+                clock.advance(byMs: 1000 / seq.fps)
+                elapsed += 1000 / seq.fps
+                source.pump()
+                model.tick()
+                if let s = model.shownStrike, model.now < s.until {
+                    if s.fullScreen { fullScreen = true } else { name = true }
+                }
+            }
+        }
+        run(until: { model.state == .ready }, maxMs: 30_000)
+        model.act(.start)
+        run(until: { model.state.isTerminal }, maxMs: 90_000)
+        // values, not models: the store goes with this scope
+        let trials = try container.mainContext.fetch(FetchDescriptor<StoredReflexTrial>()).map { ($0.cueChannel, $0.rtApproximate) }
+        return (model, trials, fullScreen, name)
+    }
+
+    /// AC-5.11, AC-5.12: on the screen channel no cue sound plays, the cue covers the screen, and the trials carry
+    /// the channel; their time is the frame's, so not approximate even without cue files.
+    @Test func theScreenChannelShowsAndPlaysNoSound() async throws {
+        let r = try await runSet(TrainingSettings(cueChannel: .screen))
+        defer { r.model.close() }
+        #expect(r.model.state == .sessionDone)
+        #expect(r.model.cueSounds == 0 && r.fullScreen && !r.name)
+        #expect(r.trials.count == 2 && r.trials.allSatisfy { $0.channel == "screen" && !$0.approximate })
+        #expect(!r.model.reflexRTApproximate)
+        #expect(r.model.reflexSummary?.cueChannel == .screen)
+    }
+
+    /// AC-5.11: voice only plays every cue and shows no name.
+    @Test func theVoiceChannelShowsNoName() async throws {
+        let r = try await runSet(TrainingSettings(cueChannel: .voice))
+        defer { r.model.close() }
+        #expect(r.model.cueSounds == 2 && !r.fullScreen && !r.name)
+        #expect(r.trials.count == 2 && r.trials.allSatisfy { $0.channel == "voice" })
+    }
+
+    /// AC-5.15: screen only needs the front camera.
+    @Test func screenOnlyNeedsTheFrontCamera() {
+        #expect(CueChannel.allowed(camera: "front") == [.voiceScreen, .voice, .screen])
+        #expect(CueChannel.allowed(camera: "back") == [.voiceScreen, .voice])
+        #expect(CueChannel.normalized("screen", camera: "back") == .voiceScreen)
+        #expect(CueChannel.normalized("screen", camera: "front") == .screen)
+        #expect(CueChannel.normalized("voice", camera: "back") == .voice)
+        #expect(CueChannel.normalized("bogus", camera: "front") == .voiceScreen)
+        let p = Profile(createdAt: Date())
+        p.cueChannel = "screen"
+        p.camera = "back"
+        #expect(TrainingSettings(p).cueChannel == .voiceScreen)
+    }
+
     @Test func chosenLevelsAndCueCountsAreFixedBeforeTheSession() throws {
         let catalog = try #require(ExerciseCatalog.reflexCatalog())
         let w = Workout(id: "r", name: LocalizedText(tr: "r", en: "r"), estimatedMinutes: 2,

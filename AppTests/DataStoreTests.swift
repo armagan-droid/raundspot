@@ -14,12 +14,12 @@ import Testing
 
     @Test func theCurrentSchemaIsTheLastOfTheMigrationPlan() {
         let schemas = SoloMigrationPlan.schemas
-        #expect(schemas.last.map { ObjectIdentifier($0) } == ObjectIdentifier(SoloSchemaV1.self))
+        #expect(schemas.last.map { ObjectIdentifier($0) } == ObjectIdentifier(SoloSchemaV2.self))
         let versions = schemas.map { $0.versionIdentifier }
         #expect(versions == versions.sorted() && Set(versions).count == versions.count)
         // one stage between each pair of schema versions
         #expect(SoloMigrationPlan.stages.count == schemas.count - 1)
-        #expect(SoloStore.schema.entities.count == SoloSchemaV1.models.count)
+        #expect(SoloStore.schema.entities.count == SoloSchemaV2.models.count)
     }
 
     /// The migration test of the first version: a store written by V1 opens through the plan with its data.
@@ -33,7 +33,7 @@ import Testing
         do {
             let v1 = try ModelContainer(for: Schema(versionedSchema: SoloSchemaV1.self),
                                         configurations: ModelConfiguration(url: url))
-            let p = Profile(createdAt: created)
+            let p = SoloSchemaV1.Profile(createdAt: created)
             p.stance = "southpaw"
             v1.mainContext.insert(p)
             try v1.mainContext.save()
@@ -42,6 +42,8 @@ import Testing
         let profiles = try reopened.mainContext.fetch(FetchDescriptor<Profile>())
         #expect(profiles.count == 1)
         #expect(profiles.first?.stance == "southpaw" && profiles.first?.createdAt == created)
+        // V2 (specs/05 "İşaret kanalı"): the profile keeps the MVP cue channel
+        #expect(profiles.first?.cueChannel == "voice_screen")
     }
 
     // MARK: records

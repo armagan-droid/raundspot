@@ -228,9 +228,19 @@ struct TrainingView: SwiftUI.View {
     @ViewBuilder private func reflexLive(screen: CGSize) -> some SwiftUI.View {
         let height = screen.height
         if let s = model.shownStrike, model.now < s.until {
-            StrikeText(text: s.text, screen: screen)
-                .shadow(radius: 10)
+            if s.fullScreen {
+                // the screen cue (specs/05 "İşaret kanalı"): black on yellow over the whole screen, the same for every strike
+                ZStack {
+                    Color.yellow.ignoresSafeArea()
+                    StrikeText(text: s.text, screen: screen).foregroundStyle(.black)
+                }
                 .allowsHitTesting(false)
+                .accessibilityIdentifier("reflex.screen_cue")
+            } else {
+                StrikeText(text: s.text, screen: screen)
+                    .shadow(radius: 10)
+                    .allowsHitTesting(false)
+            }
         } else if let t = model.lastTrial, model.now < t.until {
             VStack(spacing: 4) {
                 Image(systemName: Self.icon(t.record.result)).font(.system(size: max(height * 0.14, 44)))
@@ -255,6 +265,7 @@ struct TrainingView: SwiftUI.View {
     /// R3: hits, median and p90 RT, per strike, preferred responses, feints, the most frequent fault, the level advice.
     @ViewBuilder private func reflexSummary(_ s: ReflexSetSummary) -> some SwiftUI.View {
         Text("reflex.summary.title").font(.headline)
+        if s.cueChannel == .screen { Text("reflex.channel.screen.label").font(.caption.bold()) }
         Text("reflex.summary.hits \(s.hits) \(s.total)").font(.title2.bold())
         if let m = s.medianRtMs { Text("reflex.summary.rt \(Int(m.rounded())) \(Int((s.p90RtMs ?? m).rounded()))").font(.callout) }
         ForEach(s.byStrike.keys.sorted(), id: \.self) { id in

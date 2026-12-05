@@ -516,3 +516,83 @@ private struct Timeline {
         #expect(out.contains(.tracking(lost: false)))
     }
 }
+
+// MARK: - Cue channel (specs/05 "İşaret kanalı", T8.18): AC-5.12–AC-5.14
+
+@Suite("Reflex — cue channel (AC-5.12–AC-5.14)") struct ReflexCueChannelTests {
+    let raw = try! catalog().0
+    let cat = try! catalog().1
+
+    func options(_ channel: CueChannel) -> ReflexSet.Options {
+        var o = ReflexSet.Options()
+        o.cueChannel = channel
+        o.cueDelay = { _ in (100, true) }  // the sound's delay: TTS, approximate
+        return o
+    }
+
+    /// AC-5.12: on the screen, `t_cue` is when the cue was shown; RT is measured from it; not approximate.
+    @Test func theScreenCueTimeIsWhenItWasShown() throws {
+        var b = Boxer(level: raw.level(1)!, cat: cat, cues: 3, options: options(.screen))
+        let shownAfter = 14.0, rt = 320.0
+        let reflex = b.reflex
+        b.run(60_000) { key, at, moves in
+            reflex.cueShown(plannedAt: at, atMs: at + shownAfter)
+            if let m = answer(key, at: at + shownAfter + rt) { moves.append(m) }
+        }
+        #expect(b.trials.count == 3)
+        for (trial, cue) in zip(b.trials, b.cues) {
+            #expect(trial.cueAt == cue.at + shownAfter)
+            #expect(trial.cueChannel == .screen && !trial.rtApproximate)
+            #expect(trial.result == .correct, "\(trial.result)")
+        }
+    }
+
+    @Test func withoutANoticeThePlannedTimeIsUsed() {
+        var b = Boxer(level: raw.level(1)!, cat: cat, cues: 2, options: options(.screen))
+        b.run(60_000) { key, at, moves in if let m = answer(key, at: at + 300) { moves.append(m) } }
+        #expect(b.trials.map(\.cueAt) == b.cues.map(\.at))
+    }
+
+    /// Voice channels: `t_cue` is the sound's; a screen notice changes nothing; the channel is recorded.
+    @Test(arguments: [CueChannel.voice, .voiceScreen]) func voiceChannelsKeepTheSoundTime(_ channel: CueChannel) {
+        var b = Boxer(level: raw.level(1)!, cat: cat, cues: 2, options: options(channel))
+        let reflex = b.reflex
+        b.run(60_000) { key, at, moves in
+            reflex.cueShown(plannedAt: at, atMs: at + 14)
+            if let m = answer(key, at: at + 400) { moves.append(m) }
+        }
+        #expect(b.trials.count == 2)
+        #expect(b.trials.map(\.cueAt) == b.cues.map { $0.at + 100 })
+        #expect(b.trials.allSatisfy { $0.cueChannel == channel && $0.rtApproximate })
+    }
+
+    /// AC-5.13: 600 ms on screen; in a combo the next cue comes `comboGap` later and leaves 150 ms of blank screen.
+    @Test func howLongACueIsShown() {
+        #expect(ReflexSet.cueDisplayEnds(plannedAts: [1000]) == [1600])
+        #expect(ReflexSet.cueDisplayEnds(plannedAts: [1000, 1450, 1900]) == [1300, 1750, 2500])
+        #expect(ReflexSet.cueDisplayEnds(plannedAts: [1000, 1900]) == [1600, 2500])
+        #expect(ReflexSet.cueDisplayEnds(plannedAts: []) == [])
+        // never more than three flashes a second: on 450-ms combo gaps each cue starts 450 ms after the last
+        let ends = ReflexSet.cueDisplayEnds(plannedAts: [0, 450, 900, 1350])
+        for (i, e) in ends.dropLast().enumerated() { #expect(Double(450 * (i + 1)) - e >= 150) }
+    }
+
+    /// AC-5.14: the level advice never compares sets of different channels.
+    @Test func adviceNeedsOneChannel() {
+        func set(_ c: CueChannel) -> [ReflexTrialRecord] {
+            Array(repeating: ReflexTrialRecord(index: 0, comboId: nil, comboIndex: nil, strikeId: "jab", isFeint: false, cueAt: 0,
+                                               result: .correct, responseExerciseId: nil, preferred: true, reactionMs: 400,
+                                               rtApproximate: false, faults: [], cueChannel: c), count: 10)
+        }
+        #expect(ReflexLevelAdvice.advise(lastTwoSets: [set(.screen), set(.screen)], windowMs: 1500) == .tryHigher)
+        #expect(ReflexLevelAdvice.advise(lastTwoSets: [set(.voice), set(.voiceScreen)], windowMs: 1500) == .tryHigher)
+        #expect(ReflexLevelAdvice.advise(lastTwoSets: [set(.voiceScreen), set(.screen)], windowMs: 1500) == nil)
+    }
+
+    @Test func channelsMeasureFromSoundOrScreen() {
+        #expect(CueChannel(rawValue: "voice_screen") == .voiceScreen && CueChannel.allCases.count == 3)
+        #expect(CueChannel.voice.measuresSound && CueChannel.voiceScreen.measuresSound && !CueChannel.screen.measuresSound)
+        #expect(CueChannel.voice.playsSound && !CueChannel.screen.playsSound)
+        #expect(!CueChannel.voice.showsCue && CueChannel.voiceScreen.showsCue && CueChannel.screen.showsCue)
+    }
+}

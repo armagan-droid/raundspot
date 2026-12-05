@@ -207,21 +207,219 @@ enum SoloSchemaV1: VersionedSchema {
     }
 }
 
-typealias Profile = SoloSchemaV1.Profile
-typealias StoredSession = SoloSchemaV1.Session
-typealias StoredBlock = SoloSchemaV1.SessionBlock
-typealias StoredSet = SoloSchemaV1.SetRecord
-typealias StoredAttempt = SoloSchemaV1.Attempt
-typealias StoredReflexTrial = SoloSchemaV1.ReflexTrial
+/// v1.0 (2026-12-05): the cue channel (specs/05 "İşaret kanalı") on the profile and on every trial; a lightweight
+/// migration from V1, whose trials were all `voice_screen`.
+enum SoloSchemaV2: VersionedSchema {
+    static let versionIdentifier = Schema.Version(2, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [Profile.self, Session.self, SessionBlock.self, SetRecord.self, Attempt.self, ReflexTrial.self]
+    }
+
+    /// The single profile (onboarding, settings).
+    @Model final class Profile {
+        @Attribute(.unique) var id: UUID
+        var createdAt: Date
+        var language: String          // tr | en | system
+        var stance: String            // orthodox | southpaw
+        var level: String             // beginner | intermediate | advanced
+        var goal: String              // defense | conditioning | balanced
+        /// Entered by hand only; HealthKit weight is not stored (specs/08).
+        var weightKg: Double?
+        var heightCm: Double?
+        var adultConfirmedAt: Date?
+        var disclaimerShownVersion: Int?
+        var healthScreeningShownAt: Date?
+        var camera: String            // front | back
+        var faultCueVoice: Bool
+        var resultTones: Bool
+        var techniqueTempo: String    // slow | normal
+        var cueChannel: String = CueChannel.voiceScreen.rawValue  // voice_screen | voice | screen
+        var reflexLevel: Int
+        var sportPack: String
+
+        init(id: UUID = UUID(), createdAt: Date) {
+            self.id = id
+            self.createdAt = createdAt
+            language = "system"
+            stance = "orthodox"
+            level = "beginner"
+            goal = "balanced"
+            camera = "front"
+            faultCueVoice = true
+            resultTones = true
+            techniqueTempo = "slow"  // specs/05: slow by default
+            reflexLevel = 1
+            sportPack = "muay_thai"
+        }
+    }
+
+    @Model final class Session {
+        @Attribute(.unique) private(set) var id: UUID
+        private(set) var workoutId: String
+        /// Ready-made workout files carry no version yet (specs/11, specs/06).
+        private(set) var workoutVersion: Int?
+        private(set) var sport: String
+        private(set) var startedAt: Date
+        fileprivate(set) var endedAt: Date?
+        fileprivate(set) var status: String       // active | paused | done | aborted
+        fileprivate(set) var warmupSkipped: Bool
+        fileprivate(set) var activeMs: Int
+        var energyKcal: Double?
+        var energyMethod: String?                 // met | heart_rate
+        var healthKitWorkoutUUID: UUID?
+        private(set) var stance: String
+        private(set) var appVersion: String
+        /// Empty: no degraded operation (specs/02).
+        fileprivate(set) var degradations: [String]
+        @Relationship(deleteRule: .cascade, inverse: \SessionBlock.session) private(set) var blocks: [SessionBlock] = []
+
+        fileprivate init(id: UUID, workoutId: String, workoutVersion: Int?, sport: String, startedAt: Date, stance: String,
+                         appVersion: String) {
+            self.id = id
+            self.workoutId = workoutId
+            self.workoutVersion = workoutVersion
+            self.sport = sport
+            self.startedAt = startedAt
+            status = "active"
+            warmupSkipped = false
+            activeMs = 0
+            self.stance = stance
+            self.appVersion = appVersion
+            degradations = []
+        }
+    }
+
+    @Model final class SessionBlock {
+        @Attribute(.unique) private(set) var id: UUID
+        fileprivate(set) var session: Session?
+        private(set) var position: Int
+        private(set) var kind: String             // warmup | technique | reflex | conditioning | round | guided
+        private(set) var exerciseId: String?
+        private(set) var exerciseVersion: Int?
+        private(set) var catalogId: String?
+        private(set) var catalogVersion: Int?
+        private(set) var level: Int?
+        private(set) var status: String           // done | skipped | partial
+        @Relationship(deleteRule: .cascade, inverse: \SetRecord.block) private(set) var sets: [SetRecord] = []
+
+        fileprivate init(id: UUID, position: Int, kind: String, exerciseId: String?, exerciseVersion: Int?, catalogId: String?,
+                         catalogVersion: Int?, level: Int?, status: String) {
+            self.id = id
+            self.position = position
+            self.kind = kind
+            self.exerciseId = exerciseId
+            self.exerciseVersion = exerciseVersion
+            self.catalogId = catalogId
+            self.catalogVersion = catalogVersion
+            self.level = level
+            self.status = status
+        }
+    }
+
+    @Model final class SetRecord {
+        @Attribute(.unique) private(set) var id: UUID
+        fileprivate(set) var block: SessionBlock?
+        private(set) var setIndex: Int
+        private(set) var startedAt: Date
+        private(set) var endedAt: Date
+        private(set) var plannedReps: Int?
+        private(set) var validReps: Int
+        private(set) var faultyReps: Int
+        private(set) var incompleteReps: Int
+        private(set) var view: String             // front | side | ambiguous
+        private(set) var belowTarget: Bool
+        @Relationship(deleteRule: .cascade, inverse: \Attempt.set) private(set) var attempts: [Attempt] = []
+        @Relationship(deleteRule: .cascade, inverse: \ReflexTrial.set) private(set) var trials: [ReflexTrial] = []
+
+        fileprivate init(id: UUID, setIndex: Int, startedAt: Date, endedAt: Date, plannedReps: Int?, validReps: Int,
+                         faultyReps: Int, incompleteReps: Int, view: String, belowTarget: Bool) {
+            self.id = id
+            self.setIndex = setIndex
+            self.startedAt = startedAt
+            self.endedAt = endedAt
+            self.plannedReps = plannedReps
+            self.validReps = validReps
+            self.faultyReps = faultyReps
+            self.incompleteReps = incompleteReps
+            self.view = view
+            self.belowTarget = belowTarget
+        }
+    }
+
+    /// A technique or conditioning repetition.
+    @Model final class Attempt {
+        @Attribute(.unique) private(set) var id: UUID
+        fileprivate(set) var set: SetRecord?
+        private(set) var index: Int
+        private(set) var outcome: String          // valid | faulty | incomplete
+        private(set) var durationMs: Int
+        private(set) var faults: [String]
+
+        fileprivate init(id: UUID, index: Int, outcome: String, durationMs: Int, faults: [String]) {
+            self.id = id
+            self.index = index
+            self.outcome = outcome
+            self.durationMs = durationMs
+            self.faults = faults
+        }
+    }
+
+    /// A reflex or round trial (written by the reflex loop, Phase 4).
+    @Model final class ReflexTrial {
+        @Attribute(.unique) private(set) var id: UUID
+        fileprivate(set) var set: SetRecord?
+        private(set) var index: Int
+        private(set) var comboId: String?
+        private(set) var comboIndex: Int?
+        private(set) var strikeId: String
+        private(set) var isFeint: Bool
+        /// From the session start.
+        private(set) var cueAtMs: Int
+        private(set) var result: String           // correct | correct_faulty | wrong | partial | missed | early | feint_ok | feint_bitten
+        private(set) var responseExerciseId: String?
+        private(set) var preferred: Bool?
+        private(set) var reactionMs: Int?
+        private(set) var rtApproximate: Bool
+        private(set) var faults: [String]
+        private(set) var cueChannel: String = CueChannel.voiceScreen.rawValue
+
+        fileprivate init(id: UUID, index: Int, comboId: String?, comboIndex: Int?, strikeId: String, isFeint: Bool, cueAtMs: Int,
+                         result: String, responseExerciseId: String?, preferred: Bool?, reactionMs: Int?, rtApproximate: Bool,
+                         faults: [String], cueChannel: String) {
+            self.cueChannel = cueChannel
+            self.id = id
+            self.index = index
+            self.comboId = comboId
+            self.comboIndex = comboIndex
+            self.strikeId = strikeId
+            self.isFeint = isFeint
+            self.cueAtMs = cueAtMs
+            self.result = result
+            self.responseExerciseId = responseExerciseId
+            self.preferred = preferred
+            self.reactionMs = reactionMs
+            self.rtApproximate = rtApproximate
+            self.faults = faults
+        }
+    }
+}
+
+typealias Profile = SoloSchemaV2.Profile
+typealias StoredSession = SoloSchemaV2.Session
+typealias StoredBlock = SoloSchemaV2.SessionBlock
+typealias StoredSet = SoloSchemaV2.SetRecord
+typealias StoredAttempt = SoloSchemaV2.Attempt
+typealias StoredReflexTrial = SoloSchemaV2.ReflexTrial
 
 enum SoloMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SoloSchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
+    static var schemas: [any VersionedSchema.Type] { [SoloSchemaV1.self, SoloSchemaV2.self] }
+    static var stages: [MigrationStage] { [.lightweight(fromVersion: SoloSchemaV1.self, toVersion: SoloSchemaV2.self)] }
 }
 
 enum SoloStore {
     /// The current schema: the last one of the migration plan.
-    static var schema: Schema { Schema(versionedSchema: SoloSchemaV1.self) }
+    static var schema: Schema { Schema(versionedSchema: SoloSchemaV2.self) }
 
     /// The app's store. `inMemory` for tests and previews. The file is protected
     /// until first unlock so a backgrounded session can still write (specs/10).
@@ -252,7 +450,7 @@ enum SoloStore {
 
 // MARK: - Writes (the only mutations of engine records)
 
-extension SoloSchemaV1.Session {
+extension SoloSchemaV2.Session {
     fileprivate func addDegradation(_ d: String) {
         if !degradations.contains(d) { degradations.append(d) }
     }
@@ -357,7 +555,7 @@ struct RecordContext {
                     id: UUID(), index: r.index, comboId: r.comboId.map { "\($0)" }, comboIndex: r.comboIndex, strikeId: r.strikeId,
                     isFeint: r.isFeint, cueAtMs: Int((r.cueAt - sessionStartMs).rounded()), result: r.result.rawValue,
                     responseExerciseId: r.responseExerciseId, preferred: r.preferred, reactionMs: r.reactionMs.map { Int($0.rounded()) },
-                    rtApproximate: r.rtApproximate, faults: r.faults)
+                    rtApproximate: r.rtApproximate, faults: r.faults, cueChannel: r.cueChannel.rawValue)
                 context.insert(trial)
                 trial.set = set
             }
