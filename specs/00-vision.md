@@ -39,7 +39,7 @@ Dövüşü destekleyen antrenman (ayrıntı 06 "Dövüş destek setleri", 04 "D�
 | Kullanıcı | İhtiyaç |
 |---|---|
 | Muay Thai öğrencisi (başlangıç–orta, 0–5 yıl) | Eskivi evde doğru ve hızlı çalışmak, ilerlemesini görmek |
-| Hoca | Öğrencinin salon dışında da doğru çalıştığından emin olmak; içerik onayı (rolü açık soru, aşağıda) |
+| Hoca | Öğrencinin salon dışında da doğru çalıştığından emin olmak; pilotta kayıt, etiket ve geri bildirim (onay kapısı değil, açık soru 1 kararı) |
 | Geliştirici + hoca (TestFlight) | Kayıt modu ile eşik kalibrasyonu ve motor test verisi (09) |
 
 Hedef yaş: 18+ (bkz. 10 "Yaş"). Rakip partner, ped, torba yok; tek kişi, tek kamera.
@@ -88,7 +88,7 @@ Bu projenin değişmez kurallarıdır; `CLAUDE.md` bunlara atıf yapar. `docs/re
 
 ## Başarı ölçütleri
 **MVP (salon pilotu, 13):**
-- Refleks modunda tepki sınıflandırma doğruluğu (doğru eskiv / yanlış eskiv / kaçırıldı) ≥ %90, hocanın etiketine göre.
+- Refleks modunda tepki sınıflandırma doğruluğu (doğru eskiv / yanlış eskiv / kaçırıldı) ≥ %90, kayıt modundaki etiketlere göre.
 - Tepki süresi ölçüm hatası: medyan ≤ 50 ms, p95 ≤ 100 ms (05 "Doğrulama").
 - Teknik modunda sayım doğruluğu ≥ %95, yanlış form uyarısı ≤ %10 (ref 09 tanımlarıyla).
 - Çökmesiz antrenman oranı ≥ %99.
@@ -100,7 +100,7 @@ Bu projenin değişmez kurallarıdır; `CLAUDE.md` bunlara atıf yapar. `docs/re
 - App Store puanı ≥ 4,5.
 
 ## Açık sorular
-1. **Hocanın rolü:** içerik onayı mı, danışman mı, gelir ortağı mı? Adı uygulamada geçecek mi (ör. "İçerik onayı: …")? Ses kayıtları onun sesiyle mi olacak? Bu karar 05 (işaret eşlemesi onayı), 11 (gelir paylaşımı) ve mağaza metnini etkiler.
+1. ~~**Hocanın rolü:** içerik onayı mı, danışman mı, gelir ortağı mı?~~ **Karar (2026-12-06, kullanıcı): hoca onayı yoktur.** Hiçbir içerik (şablon, `howTo`, `cue`, işaret eşlemesi, hazır antrenman, ısınma ve soğuma) bir onay beklemez. İçerik yaygın kabul gören tekniğe göre yazılır. Ölçümün doğruluğunu kayıt modunun etiketli kayıtları ve pilot ölçütleri (13) gösterir; şablonun `calibrated`, kataloğun `approved` olması bu ölçütlere bağlıdır. Hoca pilotta katılımcıdır: kayıt verir, etiketler, geri bildirim verir. Bu bir onay kapısı değildir. Uygulamada adı geçmez. Gelir paylaşımı ve ses kayıtları ayrı konudur, şimdilik yoktur (11 açık soru 4, 05 açık soru 4).
 2. **Ürün adı:** v1.0 öncesi seçilmeli; App Store'da benzer adlı uygulama ve marka taraması yapılmalı. **Aday (2026-12-04): "RoundSpot"** ("round spot" gibi bir ad). Raunt düzenini ve dövüş destek kapsamını (açık soru 5) anlatır. Kesinleşmesi için App Store ve marka taraması gerekir. Ad kesinleşince yalnız `AppBrand` ve `app.name` değişir (yukarıdaki not), bundle kimliği de onunla birlikte (02).
 3. **Hedef yaş:** 16–17 yaş öğrenciler salonda çok; bunları kapsamak ebeveyn rızası ve App Store yaş derecelendirmesi gerektirir. MVP'de 18+.
 4. **Başarı ölçütü eşikleri** (dönüşüm %3, 3 hafta tutunma) sezgiseldir; pilot verisiyle güncellenmeli.

@@ -73,7 +73,7 @@ ref 03 girdilerine (motor olayları, `USER_ACTION`, `TICK`) eklenenler. Devir ve
 - **Dinç ve yorgun karşılaştırması (2026-12-05):** bir seansta ilk kondisyon bloğundan önce ve son kondisyon bloğundan sonra refleks seti varsa, antrenman sonu (12 Y1) iki tarafı karşılaştırır. Dinç taraf, ilk kondisyon bloğundan önceki refleks setlerinin denemeleridir; yorgun taraf, son kondisyon bloğundan sonrakilerdir. Biçim yalnız sayıdır ve yorum içermez: her taraf için isabet (x/n) ve medyan RT, sonra yorgun − dinç farkı (isabet puanı ve ms). Örnek: "Dinç: 14/15, 380 ms · Yorgun: 11/15, 450 ms (−20 puan, +70 ms)". Bir tarafta RT'li deneme yoksa o tarafın RT'si "—" yazılır. Bir seansta işaret kanalı değişmez; iki taraf aynı ölçümdür (05 "İşaret kanalı"). Kayıt formatı değişmez, karşılaştırma kayıtlardan hesaplanır. Dosya formatına alan eklenmez; kural blok sırasından çıkar. "Hızlı karma"da refleks kondisyondan önce olduğu için karşılaştırma yoktur.
 - Ref 03 kural 5'teki "`CONTINUE_SET` → sayaç sıfırlanır" ifadesi, bu projede **hareketsizlik sayacı** olarak okunur. Tekrar sayacı korunur, çünkü sıfırlamak yapılan tekrarları silerdi.
 
-### MVP hazır antrenmanları (taslak, hoca onayına bağlı)
+### MVP hazır antrenmanları (taslak)
 | Antrenman | Süre | Bloklar |
 |---|---|---|
 | Eskiv temeli | ~15 dk | Isınma (3 dk) → teknik `slip_left` 2×8, `slip_right` 2×8, `duck` 2×8, `bob_weave_left/right` 1×6 → refleks seviye 1 (15) → soğuma (2 dk) |
@@ -99,7 +99,7 @@ Muay Thai'nin yoğun kullandığı kas grupları ve kameranın izleyebildiği ha
 
 - Tablodaki v1.0 izlenen hareketlerin bir kısmının (`guard_hold`, `glute_bridge`, `superman`, `burpee`, `standing_rotation`) tanımı 04'te henüz "tanım bekliyor" durumundadır; tanımlar yazılmadan program kalıplarına girmez (14 T8.10).
 - **Boyun:** boyun egzersizleri kamerayla izlenmez ve yalnız izometrik (direnç hareketsiz) olarak, "ağrı varsa yapma" uyarısıyla rehberli verilir. Köprü (wrestler's bridge) gibi boyuna yük bindiren hareketler yoktur.
-- Isınma ve soğuma içeriği hoca onayına bağlıdır; MVP taslağı: yerinde hafif sıçrama, kol çevirme, kalça çevirme, gölge hareketi (1 dk), dinamik esneme.
+- Isınma ve soğuma içeriği taslaktır ve pilot geri bildirimiyle güncellenir; MVP taslağı: yerinde hafif sıçrama, kol çevirme, kalça çevirme, gölge hareketi (1 dk), dinamik esneme.
 
 ## Bölüm 3 — Haftalık program motoru (v1.0)
 Saf, deterministik fonksiyon: `plan(profile, preferences, history, posture?, seed) → WeekPlan`.
@@ -164,8 +164,13 @@ Dövüşü destekleyen dayanıklılık, kondisyon ve mobilite antrenmanları (00
   - **Kapsam (T8.12, 2026-12-04):** kural `roundTimer`'sız devrelere uygulanmaz. MVP'nin "Kondisyon" ve "Hızlı karma" devreleri önden `jumping_jack` ile yandan hareketleri karıştırır ve değişmez (13). Orada her hareket ayrı bir settir ve görünüm ipucuyla başlar (Bölüm 1).
 - **Süreli hareket:** `durationSec` taşıyan `conditioning` bloğunda süre dolunca set biter. Sayaç bu sürede yapılan tekrarı gösterir. Hız (dakikada tekrar) gösterilmez (04).
 - Rehberli (kamerasız) adımlarda sayım ve form denetimi yoktur; ekran bunu bir kez söyler (04 "Ölçülebilirlik kuralı").
+- **Rehberli hareket adımı (2026-12-06):** 04 "Temel vücut ağırlığı hareketleri"nde "Önce rehberli" ya da "Yalnız rehberli" olan hareket, `guided` bloğunda `GuidedStep { textKey: "guided.<id>", durationSec }` olarak verilir.
+  - Adımın gösterimi vardır (04 "Adım gösterimleri", dosya adı `guided.<id>`). Adım boyunca ekranda "Bu hareket sayılmıyor" (`guided.not_counted`) yazar.
+  - Süreyle yapılır; tekrar sayısı istenmez ve kaydedilmez. Yeni blok türü ya da motor yoktur: mevcut `guided` bloğudur.
+  - Hareketler arası dinlenme ayrı bir adımdır (`guided.rest`).
+  - Tek hareket listesinde (12 H1 "Kondisyon") rehberli hareket, tek `guided` bloklu bir antrenmandır: 3 × 30 sn, aralarda 30 sn dinlenme. Kameralı blok olmadığı için S1 atlanır, S2 atlanmaz (Bölüm 1 `SETUP`).
 
-### Setler (taslak, hoca onayına bağlı)
+### Setler (taslak)
 Süreler ve hareket listesi taslaktır.
 
 | Set (`id`) | Süre | Blok yapısı | Görünüm | Bağımlılık |
@@ -173,7 +178,7 @@ Süreler ve hareket listesi taslaktır.
 | **Raunt kondisyonu** (`round_conditioning`) | ~20 dk | Isınma (4 dk) → devre ×3, `roundTimer: true`: `jumping_jack` 60 sn, `knee_drive` 60 sn, `jump_rope` 60 sn (raunt 3 dk); raunt arası 60 sn → soğuma (3 dk) | front | `knee_drive`, `jump_rope` (04; `jump_rope` onaylanmazsa yerine ikinci `jumping_jack` turu) |
 | **Çekirdek ve gard dayanıklılığı** (`core_guard`) | ~18 dk | Isınma (3 dk) → `guard_hold` 3 × 60 sn (30 sn dinlenme) → `single_leg_balance` 2 × 30 sn her ayak (30 sn) → `plank` 3 × 30 sn (45 sn) → soğuma (3 dk) | front, sonra side (bloklar arası görünüm ipucu) | `hold` tipi (04, T8.4) |
 | **Bacak ve itme dayanıklılığı** (`legs_push`) | ~20 dk | Isınma (3 dk) → devre ×3: `squat` 45 sn, `reverse_lunge` 45 sn, `pushup` 30 sn, `burpee` 30 sn; tur arası 60 sn → soğuma (3 dk) | side | `burpee` (04, koşullu; onaylanmazsa çıkarılır ve tur 2 dk olur) |
-| **Mobilite ve ısınma** (`mobility`) | ~12 dk | Yalnız `guided`: kalça (4 dk), omuz ve göğüs omurgası (4 dk), boyun izometrik (2 dk, "ağrı varsa yapma" uyarısı), nefes ve gevşeme (2 dk) | kamerasız | Adım metinleri ve gösterimleri (04 "Adım gösterimleri"); hoca onayı |
+| **Mobilite ve ısınma** (`mobility`) | ~12 dk | Yalnız `guided`: kalça (4 dk), omuz ve göğüs omurgası (4 dk), boyun izometrik (2 dk, "ağrı varsa yapma" uyarısı), nefes ve gevşeme (2 dk) | kamerasız | Adım metinleri ve gösterimleri (04 "Adım gösterimleri") |
 
 - **Mobilite ve ısınma** kamerasızdır: S1 atlanır, S2 atlanmaz (Bölüm 1 `SETUP`). Isınma sayılmaz; kendisi bir seanstır ve kısa bir ısınma adımıyla başlar.
 - `reverse_lunge` süreli blokta iki bacağı sırayla çalışır; sayım ikisini birlikte sayar (04).
@@ -213,10 +218,11 @@ Süreler ve hareket listesi taslaktır.
 - AC-6.10: (v1.0) Dinlenme ekranının içeriği yalnız izin verilen öğelerden oluşur: sonraki raundun özeti ve önceki raunda göre tekrar sayısı ya da medyan RT değişimi. Değerler sahte kayıtlardan doğru hesaplanır (SoloEngine testi). Ekranda reklam, satın alma teklifi ya da yorum metni yoktur, metin yasaklı ifade testinden geçer (`ScreenTextTests` ve `ForbiddenPhraseTests`).
 - AC-6.11: (v1.0) Haftalık program K günlerinde Bölüm 4 setlerinden seçer, aynı set iki K gününde art arda gelmez, M günü `mobility`'dir. Süreye sığdırma önce raunt sayısını azaltır, ısınmayı ve soğumayı çıkarmaz. Aynı tohum aynı seçimi verir (program testi).
 - AC-6.13: "Yorgunken refleks" şemaya uyar. Karşılaştırma, kondisyondan önceki ve sonraki refleks setlerinden hesaplanır: isabet, medyan RT ve farklar sahte kayıtlarla doğrudur. Kondisyondan sonra refleks seti olmayan seansta karşılaştırma yoktur (SoloEngine testi). Y1 metni yasaklı ifade testinden geçer.
+- AC-6.14: (v1.0) Rehberli hareket adımı sayım ve tekrar kaydı üretmez, ekranda "Bu hareket sayılmıyor" görünür. Tek hareket listesinden açılan rehberli hareket S1'i atlar, S2'yi atlamaz (SoloEngine testi + `ScreenTextTests`).
 - AC-6.12: (v1.0) Süreli kondisyon bloğunda set süre dolunca biter ve sayaç tekrar sayısını gösterir; ekranda hız birimi (dakikada tekrar) görünmez (SoloEngine testi + `ScreenTextTests`).
 
 ## Açık sorular
-1. Hazır antrenmanların set/tekrar sayıları ve ısınma/soğuma içeriği hoca onayından geçmeli.
+1. ~~Hazır antrenmanların set/tekrar sayıları ve ısınma/soğuma içeriği hoca onayından geçmeli.~~ **Karar (2026-12-06):** onay kapısı yoktur (00 açık soru 1); içerik pilot geri bildirimiyle güncellenir.
 2. Gövde dönmesi için izlenebilir bir hareket: önden omuz açıklığı değişimiyle "ayakta dönüş" sayılabilir mi, yeni metrik (`shoulderSpanRatio`) gerekir; değer görülmezse rehberli kalsın mı?
 3. Seviye tanımı (yıl bazlı) yeterli mi, yoksa ilk açılışta kısa bir refleks testiyle (10 işaret) seviye mi önerilmeli?
 4. Antrenman hatırlatma bildirimi (yerel bildirim) v1.0'da olmalı mı?

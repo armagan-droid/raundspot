@@ -30,7 +30,7 @@ HAZIRLIK → BEKLEME (rastgele ön süre) → İŞARET (t_cue) → PENCERE → S
 6. Sonraki deneme kombinasyondaysa `comboGap` sonra, değilse yeniden Hazırlık'tan başlar.
 
 ### İşaret kataloğu ve eşleme (veri)
-Saldırılar, kabul edilen tepkiler ve seviyeler **veridir** (JSON), kod değildir: `exercises/reflex/muay_thai.json`. Şema `SoloEngine` içinde tanımlanır (bu projeye özgüdür, kaynak formatta karşılığı yoktur), yüklemede doğrulanır, `status: "draft" | "approved"` taşır. **Eşleme hoca onayından geçmeden `approved` olmaz.**
+Saldırılar, kabul edilen tepkiler ve seviyeler **veridir** (JSON), kod değildir: `exercises/reflex/muay_thai.json`. Şema `SoloEngine` içinde tanımlanır (bu projeye özgüdür, kaynak formatta karşılığı yoktur), yüklemede doğrulanır, `status: "draft" | "approved"` taşır. **Eşleme, pilot kayıtlarında tepki sınıflandırma doğruluğu ≥ %90'ı (13) sağlamadan `approved` olmaz.** Onay kapısı yoktur (00 açık soru 1).
 
 Eşleme, rakibin kullanıcıyla **aynı gard yönünde** (ayna sparring) olduğunu varsayar. `orthodox` için yazılır; `southpaw` için sol↔sağ aynalanarak türetilir (`slip_left` ↔ `slip_right`, `bob_weave_left` ↔ `bob_weave_right`; `duck`, `lean_back_front` değişmez). Konuşulan saldırı adı da gard yönüne göre çözülür (orthodox rakibin ön kolu soldur).
 
@@ -44,7 +44,7 @@ Eşleme, rakibin kullanıcıyla **aynı gard yönünde** (ayna sparring) olduğu
 | `high_kick` | "Yüksek tekme!" | "High kick!" | `lean_back_front` | `lean_back_front` | **Yalnız 03 H1 doğrulanırsa** (önden lean back, 04); değilse işaret de şablon da katalogda yer almaz |
 | `stop` (aldatma) | "Dur!" | "Hold!" | — (tepki verilmemeli) | — | Aşağıda "Aldatma" |
 
-v1.0 eklemeleri: `low_kick` → `check` (ön bacak), `body_kick` → (hoca kararı), `uppercut` → (hoca kararı).
+v1.0 eklemeleri: `low_kick` → `check` (ön bacak), `body_kick` ve `uppercut` → tepkileri yaygın tekniğe göre yazılır, pilot kayıtlarıyla denenir.
 
 ```jsonc
 // exercises/reflex/muay_thai.json (kesit)
@@ -153,7 +153,7 @@ Gerçek dövüşte saldırı görülür; gürültülü salonda ve işitme engell
 ### Aldatma
 - **MVP:** `stop` işareti ("Dur!"): tepki **verilmemelidir**. Tek başına ya da kombinasyonun içinde (ör. "Jab! … Dur!") gelir. Seviyenin `feintRate`'i kadar denemede.
 - Pencere süresi boyunca hiçbir motor deneme başlatmazsa `feint_ok`.
-- v1.0 adayı: hocanın tarif edeceği ikinci tür (ör. vücut aldatması, ses tonu farkı); açık soru.
+- v1.0 adayı: ikinci bir tür (ör. vücut aldatması, ses tonu farkı); açık soru.
 
 ### Seviyeler (taslak)
 | Seviye | Saldırılar | Ön süre (sn) | Pencere (ms) | Kombinasyon | Ara (ms) | Aldatma | İşaret/set | Erişim (v1.0) |
@@ -200,7 +200,7 @@ Tepki süresi ölçümünün doğruluğu bir kez yöntemle, sonra her ana sürü
 
 **Taslak:**
 - Ekran kanalında (yukarıda "İşaret kanalı") kelime yerine ekranda bir **rakip figürü** yumruk atar: eklem noktaları ve çizgilerden oluşan, gösterim figürüyle (04 "Adım gösterimleri") aynı çizim. Kamera görüntüsü kullanılmaz ve üretilmez.
-- Rakibin hareketleri **veridir** (JSON anahtar kareleri, kural 3): saldırı başına hazırlık (omuz, kalça, baş), atış ve geri çekiliş. Hoca tarif eder ve onaylar.
+- Rakibin hareketleri **veridir** (JSON anahtar kareleri, kural 3): saldırı başına hazırlık (omuz, kalça, baş), atış ve geri çekiliş. Yaygın teknik kaynaklarından ve kayıt modundaki gerçek hareket kayıtlarından (09) çıkarılır; onay kapısı yoktur.
 - **Zorluk, görünen hareketin miktarıyla artar** (kesik video):
   - kolay: yumruk tamamen görünür;
   - orta: atış yarıda kesilir;
@@ -210,7 +210,7 @@ Tepki süresi ölçümünün doğruluğu bir kez yöntemle, sonra her ana sürü
 - Yönlü görüntü: rakip ayna gardda durur, saldırı tarafı figürden okunur. Bu, açık soru 8'i (yönlü ekran işareti) bu bölüm içinde çözer.
 
 **Açık sorular (görsel rakip):**
-1. Hocanın tarif edeceği hazırlık hareketleri (omuz, kalça, ağırlık aktarımı) ve kesme noktalarının süreleri neler?
+1. Hazırlık hareketleri (omuz, kalça, ağırlık aktarımı) ve kesme noktalarının süreleri neler?
 2. Telefon 2–3 m'de; figür ekranın ne kadarını kaplamalı ki ilk kıpırtı okunabilsin? Cihazda okunabilirlik denemesi gerekir.
 3. Seviye tablosuna "görünen hareket" sütunu mu eklenmeli, yoksa ayrı bir "okuma" katalogu mu olmalı?
 4. Kesik videonun etkisini ölçmek için pilotta ses ve görsel rakip karşılaştırması nasıl kurulmalı (aynı kişi, sırası değişen setler)?
@@ -243,11 +243,11 @@ Refleks modunun raunt formatında oynanması.
 - AC-5.10: (v1.0) Raunt zamanlayıcısı, dinlenme ve son 10 sn uyarısı sahte saatle test edilir; gard yüzdesi sentetik dizide beklenen orana ±%2 içinde eşittir.
 
 ## Açık sorular
-1. **Hoca onayı (en önemli):** saldırı → tepki eşlemesi; içe eskiv (jab'a sola) doğru mu sayılmalı yoksa "kabul edilir ama tercih edilmez" mi? Kroşeye duck kabul mü?
+1. **Eşleme (en önemli; pilot kayıtlarıyla karar verilir, onay kapısı yok):** saldırı → tepki eşlemesi; içe eskiv (jab'a sola) doğru mu sayılmalı yoksa "kabul edilir ama tercih edilmez" mi? Kroşeye duck kabul mü?
 2. Rakip gard yönü: hep "aynı gard" (ayna) mı, yoksa kullanıcı "rakip southpaw" seçebilmeli mi (orthodox vs southpaw eşlemesi farklı)?
 3. TR işaret dili: "Düz!" mü "Cross!" mu, "Kroşe" mi "Hook" mu? Salonda kullanılan dil seçilmeli.
-4. İşaret sesleri hocanın sesiyle mi kaydedilecek? (Ses dosyası + `cueOnsetMs` ölçümü üretim adımı.)
+4. İşaret sesleri kayıtlı bir insan sesiyle mi verilecek? (Ses dosyası + `cueOnsetMs` ölçümü üretim adımı.)
 5. İkinci aldatma türü (yön değişimi, vücut aldatması) sesle nasıl temsil edilir?
 6. ~~Görsel işaret seçeneği (ekran parlaması) işitme engelli kullanıcılar ve gürültülü ortam için v1.0'a alınmalı mı? Ekran gecikmesi ayrıca ölçülmeli.~~ **Karar (2026-12-05, kullanıcı):** evet; "İşaret kanalı" bölümü. Ekran gecikmesi cihaz doğrulamasında ölçülür (`displayLatencyMs`).
-8. Ekran işaretinde saldırının geldiği tarafı göstermek (ör. ön kol saldırısı ekranın bir yanında) gerçek dövüşe daha yakındır ama cevabın yönünü de söyler. Hoca kararı; o zamana dek işaret ekranın tamamını kaplar.
+8. Ekran işaretinde saldırının geldiği tarafı göstermek (ör. ön kol saldırısı ekranın bir yanında) gerçek dövüşe daha yakındır ama cevabın yönünü de söyler. Görsel rakip (yukarıda) bunu çözer; o zamana dek işaret ekranın tamamını kaplar.
 7. Seviye tablosundaki pencere süreleri sezgiseldir; pilotta öğrencilerin medyan RT dağılımına göre ayarlanmalı.

@@ -89,13 +89,13 @@ Hatalar `during_hold:` konumuyla yazılır (koşulun alt bozulmaları, ör. kal�
 | `knee_drive` | **yeni** | front | kondisyon | v1.0 | tanım bekliyor; aşağıda "Dövüş destek şablonları" |
 | `jump_rope` | **yeni** (`riseFromBaseline`) | front | kondisyon | v1.0 | açık soru |
 | `guard_hold` | **yeni** (`hold`) | front | kondisyon | v1.0 | tanım bekliyor; tutuş koşulu gard tanımıyla aynı (`guard_l > -0.3 and guard_r > -0.3`, 05) |
-| `glute_bridge` | **yeni** | side | kondisyon | v1.0 | tanım bekliyor |
-| `superman` | **yeni** (`hold`) | side | kondisyon | v1.0 | tanım bekliyor |
+| `glute_bridge` | **yeni** | side | kondisyon | v1.0 | aşağıda "Temel vücut ağırlığı hareketleri" |
+| `superman` | **yeni** (`hold`) | side | kondisyon | v1.0 | aşağıda "Temel vücut ağırlığı hareketleri" |
 | `burpee` | **yeni** | side | kondisyon | v1.0 | tanım bekliyor |
 | `standing_rotation` | **yeni** (yeni metrik gerekir) | front | kondisyon | v1.0, koşullu | tanım bekliyor; 06 açık soru 2, metrik kabul edilmezse rehberli kalır |
 | `straight_punch`, `mae_geri`, `shoulder_press` | yalnız `exercises/source/` | — | — | kapsam dışı | Muay Thai programına girmez (mae geri karate) ya da sonraki spor paketi |
 
-"Tanım bekliyor" satırları yalnız yer ayırır (06 ve 07 bu adlara atıf yapar). Tam tanımları (metrikler, bölgeler, hatalar, `howTo`) bu dosyaya yazılıp hoca onayından geçmeden şablon dosyası oluşturulmaz ve program kalıplarına girmez (14 T8.10).
+"Tanım bekliyor" satırları yalnız yer ayırır (06 ve 07 bu adlara atıf yapar). Tam tanımları (metrikler, bölgeler, hatalar, `howTo`) bu dosyaya yazılmadan şablon dosyası oluşturulmaz ve program kalıplarına girmez (14 T8.10, T8.21).
 
 ### Kaynaktan türetilen eskivler (MVP)
 Kaynak şablonun metrik adları ve hata kimlikleri **aynı kalır** (kaynak golden ile karşılaştırılabilsin), yalnız tanımlar 2B'ye geçer:
@@ -114,7 +114,7 @@ Eşikler (`rep.start`, `rep.target`, `neck_only` eşiği, `overlay.headTarget`) 
 
 **Çok geniş kaçış (`too_wide`, 2026-12-05):** `slip_left`, `slip_right` ve `slip` şablonlarına yeni hata; şablon sürümü 2 → 3. Antrenörlerin en sık düzelttiği kaçış hatası, gereğinden büyük kaçmaktır. Büyük kaçış dengeyi ve karşılık verme konumunu bozar; yumruk kıl payı ıskalamalıdır (05 araştırma notu).
 - `too_wide` (minor, `at_turn`, `affectsValidity: false`, `minConsecutiveReps: 2`): `slip_left` için `head_left > 0.70`, `slip_right` için `head_right > 0.70`, `slip` için `head_slip > 0.70`. Cue: "Küçük kaç, yumruk kıl payı geçsin" / "Slip small, just enough to make it miss".
-- Eşik taslaktır. Sentetik vücutta sayım eşiği 0,30 (~18°), gösterimdeki kaçış 0,46 (28°), 0,70 ise ~43°'dir. Hoca onayı ve kayıt modu etiketleriyle `report --sweep` taranır (03).
+- Eşik taslaktır. Sentetik vücutta sayım eşiği 0,30 (~18°), gösterimdeki kaçış 0,46 (28°), 0,70 ise ~43°'dir. Kayıt modu etiketleriyle `report --sweep` taranır (03).
 - Deneme geçerliliğini etkilemez: geniş kaçış da kaçıştır, yalnız uyarılır. Art arda iki denemede uyarılır, tek bir büyük kaçış uyarı almaz.
 
 **Duck (`duck`, version 2):** metrik adları kaynaktaki gibi; `height_l = heightOverShoulders2d(nose, left_ankle)`, `height_r = heightOverShoulders2d(nose, right_ankle)`, `head_height = avg(height_l, height_r)`. Ölçek kaynaktan farklıdır: sentetik vücutta yeni değer / kaynak `chainHeight` oranı ayakta ve yana eskivde 4,545, derin duck'ta 4,59'dur (neredeyse orantılı). Kaynak eşikleri her eşiğin kendi derinliğindeki oranla taşınır: `start: { enter: 4.23, exit: 4.16 }`, `target: { enter: 3.94, exit: 4.00 }`, `attemptMinExcursion: 0.12` (kaynakta denemenin kesinleştiği 0,885 → 4,04), `readyPose`'ta `head_height > 4.18`, `overlay.headTarget.height: 3.94`. Eşiğe %1'den yakın sentetik durumlarda sonuç kaynaktan ayrılabilir (bu yüzden eşdeğerlik testi eşikten uzak durumlarla yapılır; golden dizileri T1.2'de). Uygulama kesikli çizgiyi `ayak bileği.y − height · omuz genişliği` yüksekliğine çizer (12). **Risk:** ayakta değer kişinin boy / omuz genişliği oranına bağlıdır (kaynak `chainHeight` ise kişiden bağımsızdır, dik = 1). Başlangıç bölgesi ayakta değerin yalnız ~%2,6 altındadır; geniş omuzlu bir kullanıcı ayaktayken başlangıç bölgesine girmeyebilir. Kalibrasyon (03) farklı vücut tiplerinden kayıtla bunu ölçer; sapma bölgeleri aşarsa set başı ayakta duruşa göre oran (açık soru 6 seçenek b) yeniden değerlendirilir.
@@ -126,9 +126,9 @@ Yeni bir hareketin tasarım akışı:
 3. Kayıt modunda (09) etiketli kayıt alınır.
 4. `solo-calibrate suggest` tekrar eşiklerini önerir (03 "Şablon önerisi").
 5. `report --sweep` ile hata eşikleri taranır.
-6. Hoca onayı ve pilot ölçütleriyle şablon `calibrated` olur.
+6. Etiketli kayıtlarda pilot ölçütleri (sayım ≥ %95, yanlış uyarı ≤ %10; 13) sağlanınca şablon `calibrated` olur. Onay kapısı yoktur (00 açık soru 1 kararı).
 
-Aşağıdaki eşikler sentetik verilerle **başlangıç değerleridir**; hepsi `draft`'tır ve kayıt modunda hocanın etiketli kayıtlarıyla kalibre edilir (03, 09). `howTo` ve `cue` metinleri hoca onayından geçer.
+Aşağıdaki eşikler sentetik verilerle **başlangıç değerleridir**; hepsi `draft`'tır ve kayıt modunun etiketli kayıtlarıyla kalibre edilir (03, 09). `howTo` ve `cue` metinleri yaygın kabul gören tekniğe göre yazılır ve pilot geri bildirimiyle güncellenir.
 
 **Ortak başlangıç değerleri (T2.8, bu dosyada ayrıca yazılmayan alanlar):**
 - Bu projenin bütün şablonlarında `camera.minVisibility: 0.5` (Vision güven ölçeği, kalibrasyonla); her şablon `vision19` 2B'de (H2) yüklenir (test).
@@ -138,7 +138,7 @@ Aşağıdaki eşikler sentetik verilerle **başlangıç değerleridir**; hepsi `
 - `reverse_lunge`: `attemptMinExcursion: 20`, `readyPose: knee_near > 165 for 1500ms`, `minVisibleLandmarks` yalnız yakın taraf (`near_shoulder`, `near_hip`, `near_knee`, `near_ankle`). Tekrar metriği `knee` (`min`) uzak bacak görünmezse yakın bacağı kullanır; ama hata ve `readyPose` ifadesi kullandığı metriklerin bütün noktaları görünmeden değerlendirilmez (ref 04 görünürlük kuralı), yandan uzak bacak çoğu zaman eşiğin altındadır. Bu yüzden derinlik hatası ve hazır duruş yakın bacağın açısıyla (`knee_near`) yazılır (T2.8 bulgusu).
 - `jumping_jack`: `attemptMinExcursion: 0.3`; `minVisibleLandmarks`: burun, omuzlar, bilekler, kalçalar.
 - `bob_weave_*`: `rep` ve `camera` duck ile aynı, `smoothing` eskivlerle aynı.
-- Ad, `howTo`, `setupHint` ve `cue` metinleri taslaktır (hoca onayı, açık soru 1).
+- Ad, `howTo`, `setupHint` ve `cue` metinleri taslaktır; pilot geri bildirimiyle güncellenir.
 
 ### Lean back (`lean_back`)
 Yüksek tekmeye (ve düz yumruğa) karşı gövdeyi arka bacağın üzerine geriye yatırma; çene içeride, gözler önde, eller yukarıda.
@@ -146,7 +146,7 @@ Yüksek tekmeye (ve düz yumruğa) karşı gövdeyi arka bacağın üzerine geri
 - **Refleks modu: ayrı şablon `lean_back_front`, önden, yalnız H1.** Şablon formatı tek bir metrik seti taşır; yandan 2B ve önden 3B tanım aynı dosyada olamaz, bu yüzden refleks sürümü ayrı bir şablondur. Tekrar metriği world'den: `lean = avg(sagittalLean(nose, left_hip), sagittalLean(nose, right_hip))` (`nose` 3B'de `centerHead` vekilidir, 03 H1). Bölgelerin başlangıç değerleri teknik sürümle aynıdır; kalibrasyonla ayrı belirlenir. Hatalar: `too_far` (aşağıdaki gibi, güvenlik için) ve `guard_dropped` (slip ile aynı, `guard_l`/`guard_r`; önden görünümde `near_` kullanılmaz). `readyPose`: `guard_l > -0.3 and guard_r > -0.3 and lean < 0.08 for 1000ms`. `overlay.headTarget` yoktur (refleks modunda balon çizilmez, 12). H1 doğrulanmazsa şablon dosyası oluşturulmaz; `lean_back_front` ve `high_kick` katalogda yer almaz (05).
 - Hatalar (`lean_back`):
   - `guard_dropped` (minor, `during_rep`, `holdMs: 200`): `guard_near < -0.5` (yandan) — "Ellerin yukarıda kalsın" / "Keep your hands up".
-  - ~~`forward_lean_start` (`at_start: lean < -0.05`)~~ **çıkarıldı (T2.8 bulgusu):** `at_start` tekrar metriğinin `start.exit`'i geçtiği karede değerlendirilir (ref 04); o karede `lean` ≈ 0,10 olduğundan koşul hiç sağlanamaz. Yerine `readyPose` öne eğik olmayan duruşu ister (`lean > -0.15`; gardda dik duruşta baş kalçanın biraz önündedir, sentetik vücut ≈ −0,065); set içinde öne eğik başlamayı yakalamak gerekirse ayrı bir metrik (ör. gövde `sagittalLean2d(near_shoulder, near_hip)`) hoca onayıyla eklenir (açık soru 1).
+  - ~~`forward_lean_start` (`at_start: lean < -0.05`)~~ **çıkarıldı (T2.8 bulgusu):** `at_start` tekrar metriğinin `start.exit`'i geçtiği karede değerlendirilir (ref 04); o karede `lean` ≈ 0,10 olduğundan koşul hiç sağlanamaz. Yerine `readyPose` öne eğik olmayan duruşu ister (`lean > -0.15`; gardda dik duruşta baş kalçanın biraz önündedir, sentetik vücut ≈ −0,065); set içinde öne eğik başlamayı yakalamak gerekirse ayrı bir metrik (ör. gövde `sagittalLean2d(near_shoulder, near_hip)`) pilot kayıtları gerektirirse eklenir.
   - `too_far` (major, `at_turn`): `lean > 0.6` — aşırı geriye yatma, denge kaybı riski — "Çok geriye gitme, dengeni koru" / "Don't lean back too far, stay balanced". `major` olduğu için art arda iki denemede güvenlik duraklatması (ref 05).
 - `readyPose` (`lean_back`): `guard_near > -0.3 and lean > -0.15 and lean < 0.08 for 1000ms`.
 - `overlay.headTarget` (`lean_back`): yandan görünüm için `back: 0.30` (yeni opsiyonel alan; yalnız çizim, 12).
@@ -186,7 +186,7 @@ Bu projenin `teep` şablonuna yeni hata (şablon sürümü artar):
 ### Ters lunge (`reverse_lunge`, MVP)
 Arka bacakla geri adım, iki diz ~90°'ye iner, başlangıca dönülür. Kalça, arka bacak ve tek ayak dengesi için.
 - Görünüm: side. Tekrar metriği: `knee = min(angle2d(left_hip, left_knee, left_ankle), angle2d(right_hip, right_knee, right_ankle))` (azalan). `start: { enter: 160, exit: 150 }`, `target: { enter: 100, exit: 110 }`, `minDurationMs: 800`, `maxDurationMs: 6000`.
-- Hatalar: `insufficient_depth` (`at_turn: knee_near > 100`, `affectsValidity: true`; `knee_near = angle2d(near_hip, near_knee, near_ankle)`), `torso_forward` (`at_turn: angleFromVertical(near_hip, near_shoulder) > 30`), `knee_past_toe` **yok** (ayak ucu yok; yerine hoca onayına bağlı bir kural aranır, açık soru).
+- Hatalar: `insufficient_depth` (`at_turn: knee_near > 100`, `affectsValidity: true`; `knee_near = angle2d(near_hip, near_knee, near_ankle)`), `torso_forward` (`at_turn: angleFromVertical(near_hip, near_shoulder) > 30`), `knee_past_toe` **yok** (ayak ucu yok; yerine bir kural aranır, açık soru 2).
 - Taraf: kullanıcı bacakları sırayla değiştirir; sayım iki bacağı birlikte sayar.
 
 ### Jumping jack (`jumping_jack`, MVP)
@@ -203,7 +203,7 @@ Dövüşü destekleyen antrenman setleri (06 "Dövüş destek setleri") için ş
 - Tek kameradan, tek açıdan güvenilir ölçülemeyen hareket şablon olmaz. Ya aşağıdaki "Kapsam dışı hareketler" tablosuna girer ya da kamerasız, sesli zamanlayıcıyla rehberli verilir (06 `guided`). Rehberli adımda sayım ve form denetimi yoktur, ekranda da öyle söylenir.
 - Kuvvet ve hız ölçülmez (00 "Kapsam dışı"). Tekrar sayısı ve tutuş süresi gösterilir; dakikada tekrar gibi bir hız birimi gösterilmez.
 
-Metrikler **taslaktır**. Tanım (bölgeler, hatalar, `howTo`, `cue`) bu dosyaya yazılıp hoca onayından geçmeden şablon dosyası oluşturulmaz (14 T8.10, T8.11). "Risk", Vision 2B ile ölçümün bozulma olasılığıdır; yüksek riskli şablon önce kayıt modunda (09) ölçülebilirliği gösterilmeden sete girmez.
+Metrikler **taslaktır**. Tanım (bölgeler, hatalar, `howTo`, `cue`) bu dosyaya yazılmadan şablon dosyası oluşturulmaz (14 T8.10, T8.11, T8.21). "Risk", Vision 2B ile ölçümün bozulma olasılığıdır; yüksek riskli şablon önce kayıt modunda (09) ölçülebilirliği gösterilmeden sete girmez.
 
 | Grup | Hareket | Şablon | Görünüm | Metrik (taslak) | Ölçülebilirlik riski | Durum |
 |---|---|---|---|---|---|---|
@@ -222,6 +222,42 @@ Metrikler **taslaktır**. Tanım (bölgeler, hatalar, `howTo`, `cue`) bu dosyaya
 - `knee_drive` ile `knee_strike` (v1.0, yandan, teknik) ayrıdır: `knee_drive` kondisyon için önden, sıralı ve tempolu diz kaldırmadır. Kalçanın öne itilmesi ve gövdenin geriye yatması değerlendirilmez.
 - Bir set içinde aynı devre turundaki hareketler aynı görünümü taşır (06 "Dövüş destek setleri", AC-6.8). Bu yüzden raunt formatlı kondisyon önden, bacak ve itme dayanıklılığı yandan hareketlerle kurulur.
 
+### Temel vücut ağırlığı hareketleri (v1.0, 2026-12-06)
+**Karar (kullanıcı, 2026-12-06):** ekipmansız temel vücut ağırlığı hareketlerinin hepsi üründe bulunur. Yalnız koşu ve barfiks (bar ya da halka gerektiren hareketler) dışarıda kalır. Yukarıdaki "Dövüş destek şablonları" tablosundaki hareketler de bu listenin parçasıdır ve tanımları orada kalır.
+
+Bir hareket üç yoldan biriyle verilir:
+- **Sayımlı:** şablon dosyası vardır; kamera tekrarı ya da tutuşu sayar ve form uyarısı verir.
+- **Önce rehberli:** ölçülebilirlik riski yüksektir. Hareket, şablonu kayıt modunda pilot ölçütlerini sağlayana dek (AC-4.11) kamerasız, sesli zamanlayıcılı bir adım olarak verilir (06 "Rehberli hareket adımı"). Ekranda bunun sayılmadığı yazar. Ölçüt sağlanınca setler sayımlı şablonu kullanır.
+- **Yalnız rehberli:** tek açıdan ölçülemez; şablonu olmaz.
+
+Metrikler taslaktır ve sentetik vücutla başlar; eşikler kayıtlarla kalibre edilir (yukarıdaki "Yeni şablonlar" akışı). Ortak başlangıç değerleri ve görünürlük kuralı geçerlidir. `near_` yandan görünümde kameraya yakın taraftır.
+
+| Grup | Hareket | `id` | Görünüm | Metrik (taslak) | Ölçülebilirlik riski | Veriliş |
+|---|---|---|---|---|---|---|
+| Bacak | Sıçramalı squat | `jump_squat` | side | `squat` ile aynı: `knee_angle_near` (azalan). Sıçrama yüksekliği ölçülmez | Düşük–orta: kalkışta hareket bulanıklığı | Sayımlı |
+| | Öne lunge | `forward_lunge` | side | `reverse_lunge` ile aynı metrik, bölgeler ve hatalar | Düşük–orta: uzak bacak örtülür | Sayımlı |
+| | Yana lunge | `side_lunge` | front | `knee = min(angle2d(left_hip, left_knee, left_ankle), angle2d(right_hip, right_knee, right_ankle))` (azalan). Her taraf bir tekrardır | Orta: bükülen bacak kameraya açılı durur; 2B açı gerçek açıdan büyük görünür | Sayımlı |
+| | Duvarda oturma | `wall_sit` | side | `hold`: `knee_near > 70 and knee_near < 115` | Düşük | Sayımlı (`hold`, T8.4) |
+| | Köprü | `glute_bridge` | side | `hip_ext = angle2d(near_shoulder, near_hip, near_knee)` (artan; sırtüstü ~120°, köprüde ~170°) | **Yüksek:** sırtüstü yatan vücutta güven düşer | Önce rehberli |
+| | Parmak ucunda yükselme | `calf_raise` | side | `riseFromBaseline(nose)` (durumlu metrik, açık soru 4) | **Yüksek:** genlik birkaç santimdir; Vision'da topuk yok | Önce rehberli |
+| İtme | Dizde şınav | `knee_pushup` | side | `pushup` ile aynı dirsek `angle2d`. `readyPose`'ta dizler yerde: `angle2d(near_hip, near_knee, near_ankle) < 140` | Orta: yer seviyesinde çekim | Sayımlı |
+| | Pike şınav | `pike_pushup` | side | Dirsek `angle2d` (azalan). `readyPose`'ta kalça yukarıda: `angle2d(near_shoulder, near_hip, near_ankle) < 120` | Orta | Sayımlı |
+| | Sandalyede dips | `chair_dips` | side | `elbow = angle2d(near_shoulder, near_elbow, near_wrist)` (azalan, ~170° → ~90°). `howTo`: sabit, kaymayan sandalye; omuzda ağrı varsa durulur | Orta: sandalye eli ve kalçayı örtebilir | Sayımlı |
+| Çekirdek | Yan plank | `side_plank` | front | `hold`: `max(angle2d(left_shoulder, left_hip, left_ankle), angle2d(right_shoulder, right_hip, right_ankle)) > 160 and min(angleFromVertical(left_hip, left_shoulder), angleFromVertical(right_hip, right_shoulder)) > 45` (vücut düz ve yatık; ayakta duruş tutuş sayılmaz) | Orta: yan yatan gövde | Sayımlı (`hold`, T8.4) |
+| | Crunch | `crunch` | side | `trunk = angle2d(near_shoulder, near_hip, near_knee)` (azalan) | **Yüksek:** sırtüstü; genlik küçük | Önce rehberli |
+| | Mekik | `situp` | side | `crunch` ile aynı `trunk`, daha geniş bölgeler | **Yüksek:** sırtüstü | Önce rehberli |
+| | Bacak kaldırma | `leg_raise` | side | `hip = angle2d(near_shoulder, near_hip, near_ankle)` (azalan, ~180° → ~90°) | **Yüksek:** sırtüstü | Önce rehberli |
+| | Bisiklet crunch | `bicycle_crunch` | — | Ölçülmez: çapraz dönüş tek açıdan görünmez | — | Yalnız rehberli |
+| | Superman | `superman` | side | `hold`: `diffY(near_wrist, near_hip) > 0.10 and diffY(near_ankle, near_hip) > 0.05` (yüzüstü; el ve ayak bileği kalçanın üstünde) | **Yüksek:** yüzüstü yatan vücut | Önce rehberli |
+| | Mountain climber | `mountain_climber` | side | `knee_in = min(angle2d(left_shoulder, left_hip, left_knee), angle2d(right_shoulder, right_hip, right_knee))` (azalan). Her diz bir tekrardır | **Yüksek:** yatay gövde; uzak bacak örtülür | Önce rehberli |
+| Kardiyo | Skater | `skater` | front | `foot_up` (`single_leg_balance` ile aynı, artan). Her tek ayak inişi bir tekrardır; yana kayma ölçülmez (`diffX` gerekmez) | Orta | Sayımlı |
+| | Kıç tekmesi | `butt_kick` | front | `foot_up` (artan): topuk geride kalkınca ayak bileği diğerinin üstüne çıkar | Orta: önden geriye kalkış kısa görünür | Sayımlı |
+| | Yüksek diz | — | — | `knee_drive` şablonudur (yukarıda) | — | Sayımlı |
+
+- Squat, ters lunge, şınav, jumping jack (MVP), `knee_drive`, `burpee`, `jump_rope`, `plank`, `single_leg_balance`, `guard_hold` yukarıdaki tablolardadır.
+- "Önce rehberli" hareketin şablon dosyası `draft` olarak yazılabilir ve kayıt modunda denenir. Ancak AC-4.11 sağlanmadan hiçbir sete şablon olarak girmez; setlerde yerine rehberli adımı bulunur.
+- Bu listede olmayan bir temel vücut ağırlığı hareketi istenirse aynı kurallarla (tablo satırı, görünüm, metrik, risk, veriliş) eklenir.
+
 ### Kapsam dışı hareketler
 Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerine (00) aykırı oldukları için şablon olmazlar ve sete girmezler.
 
@@ -232,8 +268,7 @@ Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerin
 | Gerçek koşu, mekik koşusu, sprint | Kişi 2–3 m'lik kadrajdan çıkar; mesafe ve hız ölçümü kapsam dışı |
 | Gerçek iple atlama hızı, çift geçiş | İp görünmez; hız ölçümü kapsam dışı. Yalnız ipsiz taklit (`jump_rope`) koşullu adaydır |
 | Sıçrama yüksekliği, tekme ve yumruk hızı ya da kuvveti | Kuvvet ve hız ölçümü yok (00) |
-| Sırtüstü mekik ve crunch | Sırtüstü yatan vücutta yüz ve gövde noktaları belirsiz. Öncelik plank'tedir; ölçülebilirlik kanıtlanırsa yeniden değerlendirilir |
-| Barfiks, dips, halka | Ekipman gerekir; kadraj ve bar örtmesi |
+| Barfiks ve halka | Bar ya da halka gerekir; kadraj ve bar örtmesi (karar 2026-12-06). Sandalyede dips ev eşyasıyla yapılır ve "Temel vücut ağırlığı hareketleri"ndedir |
 | Ped, torba, partnerle drill | Partner ve ekipman (00 "Kapsam dışı") |
 
 ## Kabul kriterleri
@@ -247,16 +282,17 @@ Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerin
 - AC-4.8: `exercises/` altındaki her şablonda `howTo` vardır; eksikse test hatası.
 - AC-4.9: `overlay.targetLine`: kurallara uymayan şablon reddedilir. `squat`, `pushup`, `reverse_lunge` ve `jumping_jack` sentetik dizilerinde hareketli nokta, karelerin en az %90'ında, rep metriği eşiğin ötesindeyken ve yalnız o zaman çizginin ötesindedir (test).
 - AC-4.10: Her gösterim, `vision19` 2B karelerine çevrilip kendi şablonuyla motordan geçirildiğinde (görünürlük 1, iki döngü) döngü başına beklenen sayıda `valid` tekrar verir ve hata vermez. Yani gösterim doğru bir tekrardır. Dosyalar üreticinin çıktısıyla aynıdır (test).
-- AC-4.11: (v1.0) "Dövüş destek şablonları" tablosundaki her yeni şablon (`knee_drive`, `burpee`, `jump_rope`, `plank`, `single_leg_balance`, `guard_hold`) tablodaki görünüm ve metrikle `vision19` 2B'de yüklenir. Sentetik dizide (iki tohum, gürültülü) beklenen sayıda `valid` tekrar verir; `hold` şablonlarında beklenen tutuş süresini ±1 kare içinde verir (SoloEngine testi). Bir şablon kayıt modu (09) etiketli kayıtlarında pilot ölçütlerini (sayım ≥ %95, yanlış uyarı ≤ %10) sağlamadan `calibrated` olmaz (`solo-calibrate report`). "Yüksek" riskli şablon (`burpee`, `jump_rope`) bu sağlanmadan hiçbir sete girmez.
+- AC-4.11: (v1.0) "Dövüş destek şablonları" ve "Temel vücut ağırlığı hareketleri" tablolarındaki her yeni şablon (ör. `knee_drive`, `burpee`, `plank`, `jump_squat`, `crunch`) tablodaki görünüm ve metrikle `vision19` 2B'de yüklenir. Sentetik dizide (iki tohum, gürültülü) beklenen sayıda `valid` tekrar verir; `hold` şablonlarında beklenen tutuş süresini ±1 kare içinde verir (SoloEngine testi). Bir şablon kayıt modu (09) etiketli kayıtlarında pilot ölçütlerini (sayım ≥ %95, yanlış uyarı ≤ %10) sağlamadan `calibrated` olmaz (`solo-calibrate report`). "Yüksek" riskli şablon (`burpee`, `jump_rope` ve "Önce rehberli" olanlar) bu sağlanmadan hiçbir sete şablon olarak girmez.
 - AC-4.13: Sentetik dizide 25°'lik kaçışlar `too_wide` uyarısı almaz; art arda iki 50°'lik kaçış uyarı alır ve tekrarlar geçerli sayılır. `slip_left`, `slip_right` ve `slip` için (SoloEngine testi).
 - AC-4.12: (v1.0) `exercises/` altındaki her v1.0 kondisyon şablonunun `camera.views` alanı bu dosyadaki tablodaki görünümle aynıdır. Tabloda olmayan bir kondisyon şablonu ve "Kapsam dışı hareketler" tablosundaki bir hareketin şablonu bulunmaz (şablon listesini tabloya karşı denetleyen birim testi, `ProjectTemplateTests`).
+- AC-4.14: (v1.0) "Temel vücut ağırlığı hareketleri" tablosundaki her hareketin, verilişine göre şablonu ya da rehberli adımı vardır: "Sayımlı" olanın şablonu; "Önce rehberli" ve "Yalnız rehberli" olanın `guided.<id>` adımı (TR/EN metin ve adım gösterimi). Koşu ve barfiks için şablon ya da adım yoktur (`ProjectTemplateTests`).
 
 ## Açık sorular
-1. **Hoca onayı:** lean back, bob & weave ve check'in hata listesi ve cue metinleri; özellikle lean back'te çenenin içeride olması, ağırlığın arka bacakta olması kameradan ölçülebilir mi?
+1. ~~**Hoca onayı:** lean back, bob & weave ve check'in hata listesi ve cue metinleri~~ **Karar (2026-12-06):** onay kapısı kaldırıldı (00 açık soru 1). Hata listeleri ve cue'lar yaygın tekniğe göre yazılır. Açık kalan ölçüm sorusu: lean back'te çenenin içeride olması ve ağırlığın arka bacakta olması kameradan ölçülebilir mi? Kayıtlarla denenir.
 2. Lunge'da "diz ayak ucunu geçmesin" yerine hangi form kuralı kullanılmalı (Vision'da ayak ucu yok)?
 3. Jumping jack bacak kontrolü için `diffX` (yatay fark) metrik fonksiyonu eklensin mi?
 4. `riseFromBaseline` (durumlu metrik) ip atlama için kabul edilebilir mi, yoksa ip atlama süre bazlı (hold benzeri, "zıplıyor/durdu") mu sayılmalı?
-5. Bob & weave tek tekrar mı (alt noktada yana kayıp dön) yoksa U çizip karşı tarafta mı biter? Seçilen tanım tekrar metriğinin merkeze dönüşünü gerektirir; U hareketinde baş merkezden geçmeden karşı tarafta doğrulursa bu şablon yetmez. Ayrıca eğilme ile yana kayma aynı anda yapılırsa (önce eğil, sonra kay değil) baş deneme başlarken eşiğe yakın kaymış olur ve `weave_before_dip` (0,20) sınırda tetiklenir (T2.8 anlık görüntüsü `project_bob_weave_right`, 3. deneme); eşik kalibrasyonda hocanın kayıtlarıyla belirlenir.
+5. Bob & weave tek tekrar mı (alt noktada yana kayıp dön) yoksa U çizip karşı tarafta mı biter? Seçilen tanım tekrar metriğinin merkeze dönüşünü gerektirir; U hareketinde baş merkezden geçmeden karşı tarafta doğrulursa bu şablon yetmez. Ayrıca eğilme ile yana kayma aynı anda yapılırsa (önce eğil, sonra kay değil) baş deneme başlarken eşiğe yakın kaymış olur ve `weave_before_dip` (0,20) sınırda tetiklenir (T2.8 anlık görüntüsü `project_bob_weave_right`, 3. deneme); eşik kalibrasyonda etiketli kayıtlarla belirlenir.
 6. ~~Önden duck için `chainHeight2d` yetmiyor~~ — **karar (2026-11-22): seçenek (a)**, yeni durumsuz fonksiyon `heightOverShoulders2d` (yukarıdaki tablo). Bulgu: önden duck öne eğilmedir; görüntüde parça uzunlukları yükseklikle birlikte kısaldığından `chainHeight2d` neredeyse sabit kalır (sentetik vücut: ayakta 0,957, derin duck 0,947; world `chainHeight` 0,955 → 0,814). Yeni fonksiyon aynı vücutta 4,32 → 3,73 (%14 düşüş, world'deki %15'e yakın). Kalan risk (kişiye bağlı ölçek) "Duck (`duck`, version 2)" altında; `chainHeight2d` yandan görünümde kullanılabilir kalır.
 7. ~~AC-4.4'ün golden kısmı~~ — **karar (2026-11-24): seçenek (a)**, kapsam daraltıldı (AC-4.4). Bulgu (T1.2): dondurulmuş v2, kaynak golden'ın 24 `slip_left`/`duck` durumunun 17'sinde kaynakla aynı sonucu verir. Farklı olan 7 durum şunlardır:
    - `duck`, gürültü 0,006–0,008 olan diziler (`clean_noisy_seed7`, `mirrored_seed3`, `tracking_lost`, `low_visibility`, `oscillation`): fazladan `incomplete` denemeler çıkar. Bu, "Duck" altındaki gürültü riskinin golden'daki karşılığıdır.
