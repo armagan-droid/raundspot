@@ -15,7 +15,7 @@ net (aktif) kcal = (MET − 1) × kilo (kg) × süre (saat)
 | Segment | MET | Kaynak | Durum |
 |---|---|---|---|
 | Teknik modu seti (yavaş, kontrollü) | 5,3 | Compendium 15425: dövüş sanatları, yavaş tempo, acemi, pratik | doğrulandı |
-| Refleks seti | 7,8 | 15425 ile 15430'un ortası (deneme aralıkları ve hazırlık beklemesi dahil) | **varsayım**, hoca + nabız verisiyle gözden geçirilecek |
+| Refleks seti | 7,8 | 15425 ile 15430'un ortası (deneme aralıkları ve hazırlık beklemesi dahil) | **varsayım**, nabız verisiyle gözden geçirilecek |
 | Raunt (v1.0) | 10,3 | Compendium 15430: dövüş sanatları, orta tempo (kickboks, Muay Thai dahil) | doğrulandı |
 | Kondisyon seti (squat, şınav, lunge, jumping jack) | 7,5 | Compendium 2024, 02020: kalistenik, yüksek efor (şınav, mekik, barfiks, jumping jack, burpee) | doğrulandı (T6.1; 2011'de 8,0'dı) |
 | Isınma | 2,8 | Compendium 2024, 02024: kalistenik, hafif efor | doğrulandı (T6.1) |

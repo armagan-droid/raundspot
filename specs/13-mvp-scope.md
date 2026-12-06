@@ -44,6 +44,11 @@ v1.0'a girenler:
 ## Pilot derlemesine eklenenler (2026-12-05)
 "Çok geniş kaçış" uyarısı (04) ve "Yorgunken refleks" antrenmanı (06) pilot derlemesinde bulunur. Var olan hareketleri kullanırlar; yeni hareket eklemezler. Pilot ölçütlerine girmezler: `too_wide` taslaktır ve pilot kayıtlarıyla kalibre edilir.
 
+## v1.0 — temel vücut ağırlığı hareketleri (2026-12-06)
+Ekipmansız temel hareketlerin hepsi (koşu ve barfiks hariç) v1.0'a girer: 04 "Temel vücut ağırlığı hareketleri". Ölçülebilir olanlar sayımlıdır; yerde ve yatay gövdeli olanlar kayıtlarla ölçülebilirliği gösterilene dek rehberlidir (06 "Rehberli hareket adımı"). Hareketler hazır oldukça Beta derlemelerinde de bulunur ama pilot ölçütlerine girmez; MVP hareket listesi (yukarıda) değişmez.
+
+**Onay kapısı yok (2026-12-06, 00 açık soru 1):** içerik hoca onayı beklemez. Şablonun `calibrated`, kataloğun `approved` olması yalnız etiketli kayıtlara ve pilot ölçütlerine bağlıdır.
+
 ## v1.0 — işaret kanalı (2026-12-05)
 Refleks işareti ses, ekran ya da ikisiyle verilebilir (05 "İşaret kanalı"). Öntanımlı kanal (ses ve ekran) MVP davranışıdır; ayar pilot derlemesinde de bulunur. Pilot ölçütleri (RT doğrulaması, isabet) ses kanalıyla ölçülür; ekran kanalının denemeleri ayrı raporlanır.
 
@@ -72,7 +77,7 @@ Apple Watch uygulaması (canlı nabız, bilekte titreşimli işaret) · kickboks
 | Form uyarısı gecikmesi (p95) | ≤ 250 ms | cihaz ölçümü |
 | Çökmesiz antrenman | ≥ %99 | TestFlight çökme raporları + yerel seans durumu (`aborted` sebebi) |
 | Tutunma | Katılımcıların ≥ %60'ı 3 hafta boyunca haftada ≥ 2 antrenman | Katılımcıların gönüllü dışa aktardığı veri (10 "Kullanıcı hakları") ya da görüşme |
-| Hocanın değerlendirmesi | "Öğrencilerime önerirdim" | Görüşme |
+| Katılımcı değerlendirmesi | Katılımcıların çoğu "Arkadaşıma önerirdim" der | Görüşme |
 
 **Telemetri yok:** tutunma ve kullanım verisi uygulamadan otomatik gönderilmez (10). Pilot katılımcısı isterse Ayarlar → Verilerim → "Dışa aktar (JSON)" ile verisini (görüntü ve landmark içermez, 10) paylaşır; görüşmeler ana kaynaktır.
 
@@ -84,10 +89,10 @@ Kayıt notlarından ve görüşmelerden gelen her bulgu: tarih, kaynak (hoca/ö�
 |---|---|---|
 | Vision 2B ile önden baş yatışı ve eğilme yeterince kararlı değil | Eskiv sayımı ve refleks sınıflandırması bozulur | Spike T0.2; kalibrasyon; gerekirse 3B (H1) ya da MediaPipe'ın yeniden değerlendirilmesi (03 açık soru 3) |
 | Ses çıkış gecikmesi (özellikle Bluetooth) RT'yi bozar | RT anlamsızlaşır | Hoparlörü öner; Bluetooth'ta "yaklaşık" etiketi |
-| Bob & weave ve duck ayrımı belirsiz | Kroşelerde yanlış "doğru/yanlış" | Özgüllük kuralı, `no_weave` eşiği, hoca etiketleriyle kalibrasyon |
+| Bob & weave ve duck ayrımı belirsiz | Kroşelerde yanlış "doğru/yanlış" | Özgüllük kuralı, `no_weave` eşiği, etiketli kayıtlarla kalibrasyon |
 | Lean back önden ölçülemez | `high_kick` MVP'de yok | Katalogdan çıkarılır, v1.0'da yeniden değerlendirilir |
 | Ev ortamında alan dar, ışık zayıf | Takip kaybı, güvenlik | Kurulum ipuçları, alan onayı, ışık uyarısı (açık soru) |
-| Hocanın zamanı sınırlı | Onay ve etiketleme gecikir | Pilot hafta 0'ı tek oturumda planla; etiketleme oynatma ekranında hızlı |
+| Etiketleyenin (hoca, geliştirici) zamanı sınırlı | Etiketleme gecikir | Pilot hafta 0'ı tek oturumda planla; etiketleme oynatma ekranında hızlı |
 
 ## Açık sorular
 1. Pilot katılımcı sayısı ve seçimi (seviye karışımı, en az bir southpaw).
