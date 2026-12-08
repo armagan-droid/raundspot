@@ -1,3 +1,4 @@
+import Foundation
 import SoloEngine
 import Testing
 @testable import GymSpotSolo
@@ -31,5 +32,18 @@ import Testing
         let squat = try #require(packs.first { $0.pack.id == "squat" })
         let spoken = MoveCard.spoken(squat)
         #expect(spoken.contains(Lang.text(squat.pack.name)) && spoken.split(separator: ",").count >= 2)
+    }
+
+    /// The home's texts are in the String Catalog in both languages (specs/00 rule 8).
+    @Test func homeTextsAreTranslated() throws {
+        let keys = ["home.start", "home.reflex.ms", "home.reflex.last", "home.blocks %lld", "progress.stat.week", "progress.stat.rt", "progress.stat.hits"]
+            + ExerciseCatalog.Group.allCases.map { "home.group." + $0.rawValue }
+        for lang in ["tr", "en"] {
+            let path = try #require(Bundle.main.path(forResource: lang, ofType: "lproj"), "\(lang)")
+            let bundle = try #require(Bundle(path: path))
+            for k in keys {
+                #expect(bundle.localizedString(forKey: k, value: "∅", table: nil) != "∅", "\(lang) \(k)")
+            }
+        }
     }
 }

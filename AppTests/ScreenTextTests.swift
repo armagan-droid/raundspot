@@ -64,16 +64,6 @@ import Vision
         #expect(text.contains(Self.medical(language)), "A [\(language)]: \(text)")
     }
 
-    /// specs/12 H1 "Görsel dil": the home is cards with today's start and the sections, and no raw key (the groups'
-    /// membership is `HomeLayoutTests`; small group titles are left to it, text recognition misreads them).
-    @Test(arguments: languages) func homeShowsCardsAndGroups(_ language: String) async throws {
-        let text = try await Self.shownText(RootView(), language: language, size: CGSize(width: 393, height: 2400))
-        let tr = language == "tr"
-        for word in tr ? ["başla", "teknik", "refleks"] : ["start", "technique", "reflex"] {
-            #expect(text.contains(word), "H1 [\(language)] \(word): \(text)")
-        }
-    }
-
     /// AC-6.13: Y1's fresh and fatigued reflex, numbers only, in both languages; the workout is listed.
     @Test(arguments: languages) func freshAndFatiguedReflex(_ language: String) async throws {
         let c = ReflexFatigueComparison(fresh: .init(hits: 14, total: 15, medianRtMs: 380), tired: .init(hits: 11, total: 15, medianRtMs: 450),
