@@ -10,6 +10,8 @@ public enum DemoGenerator {
     public static let repsPerLoop: [String: Int] = [
         "slip_left": 1, "slip_right": 1, "slip": 2, "duck": 1, "bob_weave_left": 1, "bob_weave_right": 1,
         "lean_back": 1, "squat": 1, "pushup": 1, "reverse_lunge": 2, "jumping_jack": 1,
+        "jump_squat": 1, "forward_lunge": 2, "side_lunge": 2, "knee_pushup": 1, "pike_pushup": 1, "chair_dips": 1,
+        "skater": 2, "butt_kick": 2,
     ]
 
     private static var options: SequenceOptions {
@@ -48,6 +50,26 @@ public enum DemoGenerator {
                 .map { SyntheticRep($0, durationMs: 2000) }, options: o)
         case "jumping_jack":
             return jackSequence(reps: [SyntheticRep(JackParams(armRaise: 175, legSpread: 0.25), durationMs: 900)], options: o)
+        case "jump_squat":
+            // down, jump, land
+            let stand = Lifted(SquatParams(kneeAngle: 172, torsoLean: 5)), deep = Lifted(SquatParams(kneeAngle: 105, torsoLean: 30))
+            return keyframes(id, view: .side, [(stand, 600), (deep, 700), (Lifted(SquatParams(kneeAngle: 178), lift: 0.25), 300),
+                                               (stand, 300), (stand, 500)])
+        case "forward_lunge":
+            return lungeSequence(exerciseId: id, reps: [LungeParams(kneeAngle: 90, backLeg: .right), LungeParams(kneeAngle: 90, backLeg: .left)]
+                .map { SyntheticRep($0, durationMs: 2000) }, options: o)
+        case "side_lunge":
+            return sideLungeSequence(reps: [SideLungeParams(kneeAngle: 100, side: .left), SideLungeParams(kneeAngle: 100, side: .right)]
+                .map { SyntheticRep($0, durationMs: 2000) }, options: o)
+        case "knee_pushup": return kneePushupSequence(reps: [SyntheticRep(KneePushupParams(elbowAngle: 80), durationMs: 1800)], options: o)
+        case "pike_pushup": return pikePushupSequence(reps: [SyntheticRep(PikePushupParams(elbowAngle: 90), durationMs: 1800)], options: o)
+        case "chair_dips": return dipSequence(reps: [SyntheticRep(DipParams(elbowAngle: 88), durationMs: 1800)], options: o)
+        case "skater":
+            return oneLegSequence(exerciseId: id, reps: [OneLegParams.skater(landingOn: .left), .skater(landingOn: .right)]
+                .map { SyntheticRep($0, durationMs: 800) }, options: o)
+        case "butt_kick":
+            return oneLegSequence(exerciseId: id, reps: [OneLegParams.buttKick(.left), .buttKick(.right)]
+                .map { SyntheticRep($0, durationMs: 600) }, options: o)
         default: return nil
         }
     }

@@ -1,0 +1,74 @@
+{
+  "id": "skater",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Skater",
+    "en": "Skater"
+  },
+  "howTo": {
+    "tr": "Kameraya dön. Bir yana sıçrayıp tek ayağının üstüne in, diğer ayağın arkada havada kalsın. Sonra diğer yana sıçra. Dizlerini hafif bükerek yumuşak in.",
+    "en": "Face the camera. Hop to one side and land on one foot, the other foot staying off the floor behind you. Then hop to the other side. Land softly with bent knees."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "front"
+    ],
+    "minVisibleLandmarks": [
+      "left_hip",
+      "right_hip",
+      "left_knee",
+      "right_knee",
+      "left_ankle",
+      "right_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, karşına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height in front of you, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "up_l": {
+      "diffY": [
+        "left_ankle",
+        "right_ankle"
+      ]
+    },
+    "up_r": {
+      "diffY": [
+        "right_ankle",
+        "left_ankle"
+      ]
+    },
+    "foot_up": {
+      "max": [
+        "up_l",
+        "up_r"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "foot_up",
+    "start": {
+      "enter": 0.1,
+      "exit": 0.15
+    },
+    "target": {
+      "enter": 0.35,
+      "exit": 0.3
+    },
+    "attemptMinExcursion": 0.15,
+    "minDurationMs": 250,
+    "maxDurationMs": 2500
+  },
+  "readyPose": "foot_up < 0.08 for 800ms",
+  "faults": [],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 2.0,
+    "beta": 0.7
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "side_lunge",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Yana lunge",
+    "en": "Side lunge"
+  },
+  "howTo": {
+    "tr": "Kameraya dön, ayaklarını geniş aç. Ağırlığını bir bacağına verip kalçanı geriye iterek o dizini bük; diğer bacağın düz kalsın. İterek ortaya dön, sonra diğer tarafa geç.",
+    "en": "Face the camera with a wide stance. Shift your weight onto one leg and bend that knee, pushing your hips back; keep the other leg straight. Push back to the middle, then switch sides."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "front"
+    ],
+    "minVisibleLandmarks": [
+      "left_hip",
+      "right_hip",
+      "left_knee",
+      "right_knee",
+      "left_ankle",
+      "right_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, karşına koy; 2–3 metre uzaklaş, iki yana açıldığında da tüm vücudun görünsün.",
+      "en": "Place the camera at hip height in front of you, step back 2–3 meters so your whole body stays visible in a wide stance."
+    }
+  },
+  "metrics": {
+    "knee_l": {
+      "angle2d": [
+        "left_hip",
+        "left_knee",
+        "left_ankle"
+      ]
+    },
+    "knee_r": {
+      "angle2d": [
+        "right_hip",
+        "right_knee",
+        "right_ankle"
+      ]
+    },
+    "knee": {
+      "min": [
+        "knee_l",
+        "knee_r"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "knee",
+    "start": {
+      "enter": 160,
+      "exit": 150
+    },
+    "target": {
+      "enter": 115,
+      "exit": 125
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 800,
+    "maxDurationMs": 6000
+  },
+  "readyPose": "knee > 165 for 1500ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz derinlik",
+        "en": "Insufficient depth"
+      },
+      "severity": "minor",
+      "check": "at_turn: knee > 115",
+      "cue": {
+        "tr": "Kalçanı geriye it, biraz daha in",
+        "en": "Push your hips back and go a little lower"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 2.0,
+    "beta": 0.7
+  }
+}

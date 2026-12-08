@@ -1,0 +1,94 @@
+{
+  "id": "chair_dips",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Sandalyede dips",
+    "en": "Chair dips"
+  },
+  "howTo": {
+    "tr": "Sabit, kaymayan bir sandalyenin önüne yan dönerek otur; ellerini kenarına koy, kalçanı öne kaydır. Dirseklerini geriye doğru kırarak in, sonra iterek kollarını aç. Omzunda ağrı olursa dur.",
+    "en": "Side-on to the camera, sit in front of a sturdy chair that won't slide; put your hands on its edge and slide your hips forward. Bend your elbows straight back to lower, then push back up. Stop if your shoulder hurts."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_shoulder",
+      "near_elbow",
+      "near_wrist",
+      "near_hip"
+    ],
+    "minVisibility": 0.5,
+    "posture": "horizontal",
+    "setupHint": {
+      "tr": "Kamerayı sandalye hizasına, yan tarafına koy; 2–3 metre uzaklaş, sandalyeyle birlikte tüm vücudun görünsün.",
+      "en": "Place the camera level with the chair at your side, step back 2–3 meters so you and the chair are fully visible."
+    }
+  },
+  "metrics": {
+    "elbow": {
+      "angle2d": [
+        "near_shoulder",
+        "near_elbow",
+        "near_wrist"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "elbow",
+    "start": {
+      "enter": 155,
+      "exit": 145
+    },
+    "target": {
+      "enter": 100,
+      "exit": 110
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 700,
+    "maxDurationMs": 8000
+  },
+  "readyPose": "elbow > 160 for 1500ms",
+  "faults": [
+    {
+      "id": "partial_range",
+      "name": {
+        "tr": "Yarım iniş",
+        "en": "Partial range"
+      },
+      "severity": "minor",
+      "check": "at_turn: elbow > 100",
+      "cue": {
+        "tr": "Dirseklerin 90 dereceye yaklaşsın",
+        "en": "Bring your elbows close to 90 degrees"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "too_deep",
+      "name": {
+        "tr": "Çok derin",
+        "en": "Too deep"
+      },
+      "severity": "minor",
+      "check": "at_turn: elbow < 70",
+      "cue": {
+        "tr": "Bu kadar derin inme, omzunu zorlama",
+        "en": "Don't go this deep, go easy on your shoulders"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

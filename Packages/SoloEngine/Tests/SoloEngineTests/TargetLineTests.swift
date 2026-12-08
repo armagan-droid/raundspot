@@ -41,8 +41,11 @@ private func pack(_ id: String) throws -> LoadedRulePack {
     }
 
     @Test func conditioningTemplatesCarryOneAndEskivsDoNot() throws {
-        for id in ["squat", "pushup", "reverse_lunge", "jumping_jack"] {
+        for id in ["squat", "pushup", "reverse_lunge", "jumping_jack", "jump_squat", "forward_lunge", "knee_pushup"] {
             #expect(try TargetLineTracker(pack(id).pack, nearSide: .left) != nil, "\(id)")
+        }
+        for id in ["side_lunge", "pike_pushup", "chair_dips", "skater", "butt_kick"] {
+            #expect(try TargetLineTracker(pack(id).pack, nearSide: .left) == nil, "\(id)")
         }
         for id in ["slip_left", "slip", "duck", "bob_weave_left", "lean_back"] {
             #expect(try TargetLineTracker(pack(id).pack, nearSide: .left) == nil, "\(id)")
@@ -101,6 +104,20 @@ private func agreement(_ id: String, _ seq: LandmarkSequence, view: View, beyond
             let seq = lungeSequence(reps: reps, options: SequenceOptions(facing: facing))
             let r = try agreement("reverse_lunge", seq, view: .side, beyondIsBelow: true)
             #expect(r.frames > 100 && r.agree > 0.9 && r.reached, "\(facing) \(r)")
+        }
+    }
+
+    /// T8.21: the templates that share a parent's geometry share its line.
+    @Test func jumpSquatForwardLungeAndKneePushup() throws {
+        let stand = Lifted(SquatParams(kneeAngle: 172, torsoLean: 5))
+        let jumps = buildSequence(exerciseId: "jump_squat", view: .side, start: stand,
+                                  reps: [100.0, 135].map { SyntheticRep(Lifted(SquatParams(kneeAngle: $0, torsoLean: 30)), durationMs: 1500) })
+        let lunges = lungeSequence(exerciseId: "forward_lunge", reps: [LungeParams(kneeAngle: 90, backLeg: .left), LungeParams(kneeAngle: 90, backLeg: .right)]
+            .map { SyntheticRep($0, durationMs: 2000) })
+        let knees = kneePushupSequence(reps: [KneePushupParams(elbowAngle: 80), KneePushupParams(elbowAngle: 120)].map { SyntheticRep($0, durationMs: 1500) })
+        for (id, seq) in [("jump_squat", jumps), ("forward_lunge", lunges), ("knee_pushup", knees)] {
+            let r = try agreement(id, seq, view: .side, beyondIsBelow: true)
+            #expect(r.frames > 100 && r.agree > 0.9 && r.reached, "\(id) \(r)")
         }
     }
 
