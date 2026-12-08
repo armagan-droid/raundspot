@@ -61,6 +61,19 @@ enum ProgressStats {
         }
     }
 
+    /// The latest reflex set's median reaction time and hit rate (H1 reflex card, G1 tiles); sessions newest first.
+    static func lastReflex(_ sessions: [StoredSession]) -> (medianMs: Int?, hitRate: Double?)? {
+        for s in sessions {
+            for b in s.blocks.sorted(by: { $0.position > $1.position }) where b.kind == "reflex" {
+                guard let set = b.sets.max(by: { $0.setIndex < $1.setIndex }), !set.trials.isEmpty else { continue }
+                let m = median(set.trials.compactMap { $0.reactionMs.map(Double.init) })
+                let hit = set.trials.filter { hits.contains($0.result) }.count
+                return (m.map { Int($0.rounded()) }, Double(hit) / Double(set.trials.count))
+            }
+        }
+        return nil
+    }
+
     /// G3: per eskiv template over the last `days` days.
     static func eskivs(_ sessions: [StoredSession], now: Date, days: Int = 30, eskivIds: Set<String>) -> [EskivDetail] {
         let from = now.addingTimeInterval(-Double(days) * 86_400)

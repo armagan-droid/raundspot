@@ -32,58 +32,78 @@ struct RootView: SwiftUI.View {
     var body: some SwiftUI.View {
         let byId = Dictionary(uniqueKeysWithValues: packs.map { ($0.pack.id, $0) })
         NavigationStack {
-            List {
+            ScrollView {
                 let workouts = ExerciseCatalog.workouts(packs)
-                // H1: today's suggestion (MVP: from the last workout), then the four cards (specs/12)
-                if let today = HomeSuggestion.pick(last: sessions.first?.workoutId, workouts: workouts, packs: byId) {
-                    Section("home.today") {
-                        Button { start(today, byId) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(today.title).font(.title3.bold())
-                                Text(sessions.isEmpty ? "home.today.first" : "home.today.again").font(.caption).foregroundStyle(.secondary)
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    // H1 (specs/12 "Görsel dil"): today, technique, reflex, conditioning, ready-made workouts
+                    if let today = HomeSuggestion.pick(last: sessions.first?.workoutId, workouts: workouts, packs: byId) {
+                        todayCard(today, byId)
+                    }
+                    VStack(alignment: .leading, spacing: 12) {
+                        SectionTitle(title: "home.technique", symbol: "figure.boxing")
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            LazyHStack(spacing: 12) {
+                                ForEach(packs.filter { ExerciseCatalog.eskivIds.contains($0.pack.id) }, id: \.pack.id) { loaded in
+                                    Button { startSingle(loaded) } label: { MoveCard(loaded: loaded, width: 168) }.buttonStyle(.plain)
+                                }
                             }
-                            .frame(minHeight: 44)
+                            .padding(.horizontal, 20)
                         }
-                        .foregroundStyle(.primary)
+                        .padding(.horizontal, -20)
                     }
-                }
-                Section("home.technique") {
-                    ForEach(packs.filter { ExerciseCatalog.eskivIds.contains($0.pack.id) }, id: \.pack.id) { loaded in
-                        Button { startSingle(loaded) } label: { row(loaded) }.foregroundStyle(.primary)
+                    if let reflex = workouts.first(where: { $0.id == "refleks" }) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            SectionTitle(title: "home.reflex", symbol: "bolt.fill")
+                            reflexCard(reflex, byId)
+                        }
                     }
-                }
-                if let reflex = workouts.first(where: { $0.id == "refleks" }) {
-                    Section("home.reflex") {
-                        Button { prepare(reflex, packs: byId) } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(Lang.text(reflex.name)).font(.headline)
-                                if let rt = lastReflexMedianMs { Text("home.reflex.last_rt \(rt)").font(.caption).foregroundStyle(.secondary) }
+                    VStack(alignment: .leading, spacing: 12) {
+                        SectionTitle(title: "home.conditioning", symbol: "flame.fill")
+                        ForEach(workouts.filter { $0.id == "kondisyon" }, id: \.id) { w in
+                            Button { prepare(w, packs: byId) } label: { WorkoutCard(workout: w, wide: true) }.buttonStyle(.plain)
+                        }
+                        ForEach(ExerciseCatalog.grouped(packs.filter { !ExerciseCatalog.eskivIds.contains($0.pack.id) }), id: \.group) { g in
+                            Label { Text(g.group.title).font(.headline) } icon: {
+                                Image(systemName: g.group.symbol).foregroundStyle(Theme.accent).accessibilityHidden(true)
                             }
-                            .frame(minHeight: 44)
+                            .padding(.top, 6)
+                            .accessibilityAddTraits(.isHeader)
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                                ForEach(g.packs, id: \.pack.id) { loaded in
+                                    Button { startSingle(loaded) } label: { MoveCard(loaded: loaded, width: nil) }.buttonStyle(.plain)
+                                }
+                            }
                         }
-                        .foregroundStyle(.primary)
                     }
-                }
-                Section("home.conditioning") {
-                    ForEach(workouts.filter { $0.id == "kondisyon" }, id: \.id) { w in workoutRow(w, byId) }
-                    ForEach(packs.filter { !ExerciseCatalog.eskivIds.contains($0.pack.id) }, id: \.pack.id) { loaded in
-                        Button { startSingle(loaded) } label: { row(loaded) }.foregroundStyle(.primary)
+                    VStack(alignment: .leading, spacing: 12) {
+                        SectionTitle(title: "list.workouts", symbol: "list.bullet.rectangle.portrait")
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            LazyHStack(spacing: 12) {
+                                ForEach(workouts, id: \.id) { w in
+                                    Button { prepare(w, packs: byId) } label: { WorkoutCard(workout: w, wide: false) }.buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                        .padding(.horizontal, -20)
                     }
-                }
-                Section("list.workouts") {
-                    ForEach(workouts, id: \.id) { w in workoutRow(w, byId) }
-                }
-                #if DEBUG
-                Section("debug.section") {
-                    Button(fakeSequence == nil ? "debug.fake_camera.pick" : "debug.fake_camera.off") {
-                        if fakeSequence == nil { pickingSequence = true } else { fakeSequence = nil }
+                    #if DEBUG
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("debug.section").font(.caption.bold()).foregroundStyle(.secondary)
+                        Button(fakeSequence == nil ? "debug.fake_camera.pick" : "debug.fake_camera.off") {
+                            if fakeSequence == nil { pickingSequence = true } else { fakeSequence = nil }
+                        }
+                        if let seq = fakeSequence {
+                            Text("debug.fake_camera.on \(seq.exerciseId) \(seq.frames.count)").font(.caption)
+                        }
                     }
-                    if let seq = fakeSequence {
-                        Text("debug.fake_camera.on \(seq.exerciseId) \(seq.frames.count)").font(.caption)
-                    }
+                    .card()
+                    #endif
                 }
-                #endif
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
             }
+            .background(Theme.pageBackground)
             .fileImporter(isPresented: $pickingSequence, allowedContentTypes: [.json]) { result in
                 guard case .success(let url) = result else { return }
                 let scoped = url.startAccessingSecurityScopedResource()
@@ -123,15 +143,48 @@ struct RootView: SwiftUI.View {
         }
     }
 
-    private func workoutRow(_ w: Workout, _ byId: [String: LoadedRulePack]) -> some SwiftUI.View {
-        Button { prepare(w, packs: byId) } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(Lang.text(w.name)).font(.headline)
-                Text("list.workout.minutes \(w.estimatedMinutes)").font(.caption).foregroundStyle(.secondary)
+    /// H1 (1): today's suggestion, large, with its start button.
+    private func todayCard(_ today: HomeSuggestion, _ byId: [String: LoadedRulePack]) -> some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("home.today", systemImage: "sun.max.fill").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
+            Text(today.title).font(.largeTitle.bold()).foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                Text(sessions.isEmpty ? "home.today.first" : "home.today.again").font(.callout).foregroundStyle(.white.opacity(0.85))
+                if let minutes = today.minutes {
+                    Label("list.workout.minutes \(minutes)", systemImage: "clock").font(.callout).foregroundStyle(.white.opacity(0.85))
+                }
             }
-            .frame(minHeight: 44)
+            Button { start(today, byId) } label: { Label("home.start", systemImage: "play.fill") }
+                .buttonStyle(TodayButtonStyle())
+                .padding(.top, 4)
         }
-        .foregroundStyle(.primary)
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LinearGradient(colors: [Theme.accent, Theme.accentDeep], startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: .rect(cornerRadius: Theme.cornerRadius))
+    }
+
+    /// H1 (3): the last median RT large, then the start (the level picker, H3).
+    private func reflexCard(_ reflex: Workout, _ byId: [String: LoadedRulePack]) -> some SwiftUI.View {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Lang.text(reflex.name)).font(.headline)
+                if let rt = lastReflexMedianMs {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("\(rt)").font(.system(.largeTitle, design: .rounded).weight(.bold)).foregroundStyle(Theme.accent).monospacedDigit()
+                        Text("home.reflex.ms").font(.callout).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                    Text("home.reflex.last").font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text("list.workout.minutes \(reflex.estimatedMinutes)").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+            Button { prepare(reflex, packs: byId) } label: { Label("home.start", systemImage: "play.fill") }
+                .buttonStyle(AccentButtonStyle())
+        }
+        .card()
     }
 
     private func startSingle(_ loaded: LoadedRulePack) {
@@ -147,36 +200,7 @@ struct RootView: SwiftUI.View {
     }
 
     /// The last reflex set's median reaction time (H1 reflex card).
-    private var lastReflexMedianMs: Int? {
-        for s in sessions {
-            for b in s.blocks where b.kind == "reflex" {
-                let rts = b.sets.flatMap(\.trials).compactMap { $0.reactionMs.map(Double.init) }
-                if let m = ProgressStats.median(rts) { return Int(m.rounded()) }
-            }
-        }
-        return nil
-    }
-
-    private func row(_ loaded: LoadedRulePack) -> some SwiftUI.View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: loaded.pack.camera.views.contains(.front) ? "person.fill" : "figure.walk")
-                .font(.title2).frame(width: 32)
-                .accessibilityLabel(Text(loaded.pack.camera.views.contains(.front) ? "list.view.front" : "list.view.side"))
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text(Lang.text(loaded.pack.name)).font(.headline)
-                    if loaded.pack.status == .draft {
-                        Text("list.draft").font(.caption2.bold()).padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(.yellow.opacity(0.3), in: .capsule)
-                    }
-                }
-                if let how = loaded.pack.howTo {
-                    Text(Lang.text(how)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                }
-            }
-        }
-        .frame(minHeight: 44)
-    }
+    private var lastReflexMedianMs: Int? { ProgressStats.lastReflex(sessions)?.medianMs }
 
     /// H3: the start's questions in order (eskivs, then the reflex level), then the workout.
     private func prepare(_ w: Workout, packs: [String: LoadedRulePack]) {
@@ -250,6 +274,11 @@ enum HomeSuggestion {
     case workout(Workout)
     case single(LoadedRulePack)
 
+    /// A ready-made workout's estimate; nil for a single move.
+    var minutes: Int? {
+        if case .workout(let w) = self { w.estimatedMinutes } else { nil }
+    }
+
     var title: String {
         switch self {
         case .workout(let w): Lang.text(w.name)
@@ -263,5 +292,102 @@ enum HomeSuggestion {
             if let w = workouts.first(where: { $0.id == last }) { return .workout(w) }
         }
         return workouts.first { $0.id == "eskiv_temeli" }.map { .workout($0) } ?? workouts.first.map { .workout($0) }
+    }
+}
+
+/// White capsule on the today card's accent background.
+private struct TodayButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some SwiftUI.View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(Theme.accentDeep)
+            .padding(.horizontal, 22)
+            .frame(minHeight: 44)
+            .background(.white.opacity(configuration.isPressed ? 0.8 : 1), in: .capsule)
+    }
+}
+
+/// A move's card (specs/12 H1): its looping demo, name, view and draft mark; one VoiceOver element.
+struct MoveCard: SwiftUI.View {
+    let loaded: LoadedRulePack
+    /// Fixed for the horizontal row; nil fills a grid column.
+    let width: CGFloat?
+
+    private var front: Bool { loaded.pack.camera.views.contains(.front) }
+
+    var body: some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 8) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 14).fill(Theme.accent.opacity(0.10))
+                if let demo = ExerciseCatalog.demo(for: loaded.pack.id) {
+                    DemoPanel(demo: demo, guides: [], mirrored: false, showsExtra: false, ink: .primary, stillWhenReduced: true)
+                        .padding(8)
+                } else {
+                    Image(systemName: "figure.mixed.cardio").font(.largeTitle).foregroundStyle(Theme.accent)
+                }
+            }
+            .frame(height: 104)
+            .accessibilityHidden(true)
+            Text(Lang.text(loaded.pack.name)).font(.headline).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 6) {
+                Label(front ? "list.view.front" : "list.view.side", systemImage: front ? "person.fill" : "figure.walk")
+                    .font(.caption).foregroundStyle(.secondary).labelStyle(.titleAndIcon)
+                if loaded.pack.status == .draft { Pill(text: "list.draft") }
+            }
+        }
+        .padding(12)
+        .frame(width: width, alignment: .leading)
+        .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
+        .background(Theme.cardSurface, in: .rect(cornerRadius: Theme.cornerRadius))
+        .contentShape(.rect(cornerRadius: Theme.cornerRadius))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(MoveCard.spoken(loaded)))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// Name, view and draft, in one sentence for VoiceOver.
+    static func spoken(_ loaded: LoadedRulePack) -> String {
+        let view = loaded.pack.camera.views.contains(.front) ? String(localized: "list.view.front") : String(localized: "list.view.side")
+        var parts = [Lang.text(loaded.pack.name), view]
+        if loaded.pack.status == .draft { parts.append(String(localized: "list.draft")) }
+        return parts.joined(separator: ", ")
+    }
+}
+
+/// A ready-made workout's card: name, minutes and blocks.
+struct WorkoutCard: SwiftUI.View {
+    let workout: Workout
+    /// Full width in a section; otherwise a fixed card in the horizontal row.
+    let wide: Bool
+
+    var body: some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: Self.symbol(workout.id)).font(.title2).foregroundStyle(Theme.accent).accessibilityHidden(true)
+            Text(Lang.text(workout.name)).font(.headline).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            HStack(spacing: 10) {
+                Label("list.workout.minutes \(workout.estimatedMinutes)", systemImage: "clock")
+                Label("home.blocks \(workout.blocks.count)", systemImage: "square.stack")
+            }
+            .font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(14)
+        .frame(width: wide ? nil : 200, alignment: .leading)
+        .frame(maxWidth: wide ? .infinity : nil, minHeight: 130, alignment: .leading)
+        .background(Theme.cardSurface, in: .rect(cornerRadius: Theme.cornerRadius))
+        .contentShape(.rect(cornerRadius: Theme.cornerRadius))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    static func symbol(_ id: String) -> String {
+        switch id {
+        case "eskiv_temeli": "figure.boxing"
+        case "refleks": "bolt.fill"
+        case "yorgun_refleks": "bolt.heart.fill"
+        case "kondisyon": "flame.fill"
+        case "hizli_karma": "shuffle"
+        default: "figure.mixed.cardio"
+        }
     }
 }

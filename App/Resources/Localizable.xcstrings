@@ -380,6 +380,23 @@
         }
       }
     },
+    "home.blocks %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld blocks"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld blok"
+          }
+        }
+      }
+    },
     "home.conditioning": {
       "extractionState": "manual",
       "localizations": {
@@ -393,6 +410,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kondisyon"
+          }
+        }
+      }
+    },
+    "home.group.cardio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kardiyo"
+          }
+        }
+      }
+    },
+    "home.group.core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Core"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çekirdek"
+          }
+        }
+      }
+    },
+    "home.group.legs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legs"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacak"
+          }
+        }
+      }
+    },
+    "home.group.push": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İtme"
           }
         }
       }
@@ -414,19 +499,53 @@
         }
       }
     },
-    "home.reflex.last_rt %lld": {
+    "home.reflex.last": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last median reaction: %lld ms"
+            "value": "Last median reaction time"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son medyan tepki: %lld ms"
+            "value": "Son medyan tepki süresi"
+          }
+        }
+      }
+    },
+    "home.reflex.ms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ms"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ms"
+          }
+        }
+      }
+    },
+    "home.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başla"
           }
         }
       }
@@ -1498,6 +1617,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Refleks: medyan tepki süresi (ms)"
+          }
+        }
+      }
+    },
+    "progress.stat.hits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last hit rate"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son isabet oranı"
+          }
+        }
+      }
+    },
+    "progress.stat.rt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last median reaction (ms)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son medyan tepki (ms)"
+          }
+        }
+      }
+    },
+    "progress.stat.week": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts this week"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hafta antrenman"
           }
         }
       }
