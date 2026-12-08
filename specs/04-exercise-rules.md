@@ -258,6 +258,43 @@ Metrikler taslaktır ve sentetik vücutla başlar; eşikler kayıtlarla kalibre 
 - "Önce rehberli" hareketin şablon dosyası `draft` olarak yazılabilir ve kayıt modunda denenir. Ancak AC-4.11 sağlanmadan hiçbir sete şablon olarak girmez; setlerde yerine rehberli adımı bulunur.
 - Bu listede olmayan bir temel vücut ağırlığı hareketi istenirse aynı kurallarla (tablo satırı, görünüm, metrik, risk, veriliş) eklenir.
 
+**Sayımlı şablonların tanımları (T8.21, 2026-12-08):** hepsi `version: 1`, `draft`. Ortak başlangıç değerleri (yukarıda) geçerlidir. `smoothing` için önden hareketler `one_euro` 2.0 / 0.7, yandan hareketler 1.0 / 0.05 kullanır. Eşikler sentetik vücutlardan çıkarılır ve kayıtlarla kalibre edilir.
+- **`jump_squat`** (side, `standing`): metrikler `squat` ile aynıdır (`knee_angle_near`, `torso_lean`). Sıçramalı squatta iniş paralelden yüksektir:
+  - bölgeler `start: { enter: 160, exit: 150 }`, `target: { enter: 110, exit: 120 }`, `attemptMinExcursion: 20`, `minDurationMs: 500`, `maxDurationMs: 4000`;
+  - hatalar: `insufficient_depth` (`at_turn: knee_angle_near > 110`, `affectsValidity: true`, "Biraz daha aşağı in") ve `excessive_forward_lean` (`squat` ile aynı);
+  - `readyPose: knee_angle_near > 165 for 1500ms`; `overlay.targetLine` vardır.
+- **`forward_lunge`** (side, `standing`): metrikler, bölgeler, hatalar, `readyPose` ve `overlay` `reverse_lunge` ile aynıdır; yalnız `howTo` ve kurulum metni farklıdır.
+- **`side_lunge`** (front, `standing`):
+  - metrikler `knee_l`, `knee_r` (`angle2d`), `knee = min(knee_l, knee_r)`;
+  - bölgeler `start: { enter: 160, exit: 150 }`, `target: { enter: 115, exit: 125 }`, `attemptMinExcursion: 20`, `minDurationMs: 800`, `maxDurationMs: 6000`;
+  - hata: `insufficient_depth` (`at_turn: knee > 115`, `affectsValidity: true`, "Kalçanı geriye it, biraz daha in");
+  - `readyPose: knee > 165 for 1500ms`;
+  - `minVisibleLandmarks`: iki kalça, iki diz, iki ayak bileği. Hedef çizgisi yoktur.
+- **`knee_pushup`** (side, `horizontal`):
+  - metrikler `elbow_angle` (`pushup` ile aynı), `body_line = angle2d(near_shoulder, near_hip, near_knee)`, `hip_offset = signedOffset(near_shoulder, near_hip, near_knee)`, `knee_bend = angle2d(near_hip, near_knee, near_ankle)`;
+  - bölgeler ve `partial_range` `pushup` ile aynıdır; `hip_sag` ve `hip_pike` `pushup` ile aynıdır, omuz–diz çizgisine göre;
+  - `readyPose: elbow_angle > 160 and body_line > 160 and knee_bend < 140 for 1500ms`; `overlay.targetLine` vardır.
+- **`pike_pushup`** (side, `horizontal`):
+  - metrikler `elbow_angle` ve `pike = angle2d(near_shoulder, near_hip, near_ankle)`;
+  - bölgeler `start: { enter: 155, exit: 145 }`, `target: { enter: 105, exit: 115 }`, `attemptMinExcursion: 20`, `minDurationMs: 700`, `maxDurationMs: 8000`;
+  - hatalar:
+    - `partial_range` (`at_turn: elbow_angle > 105`, `affectsValidity: true`, "Başını ellerinin arasına doğru indir");
+    - `hips_dropped` (`during_rep: pike > 130`, minor, `minConsecutiveReps: 2`, "Kalçanı yukarıda tut");
+  - `readyPose: elbow_angle > 160 and pike < 120 for 1500ms`. Hedef çizgisi yoktur: kol dikeye yakındır, çizgi baş hizasına düşer.
+- **`chair_dips`** (side, `horizontal`; mesafe tahmini yapılmaz, 12 S1):
+  - metrik `elbow = angle2d(near_shoulder, near_elbow, near_wrist)`;
+  - bölgeler `start: { enter: 155, exit: 145 }`, `target: { enter: 100, exit: 110 }`, `attemptMinExcursion: 20`, `minDurationMs: 700`, `maxDurationMs: 8000`;
+  - hatalar:
+    - `partial_range` (`at_turn: elbow > 100`, `affectsValidity: true`, "Dirseklerin 90 dereceye yaklaşsın");
+    - `too_deep` (`at_turn: elbow < 70`, minor, "Bu kadar derin inme, omzunu zorlama");
+  - `readyPose: elbow > 160 for 1500ms`. Hedef çizgisi yoktur.
+- **`skater`** ve **`butt_kick`** (front, `standing`):
+  - metrik `foot_up = max(diffY(left_ankle, right_ankle), diffY(right_ankle, left_ankle))` (artan);
+  - bölgeler `start: { enter: 0.10, exit: 0.15 }`, `target: { enter: 0.35, exit: 0.30 }`, `attemptMinExcursion: 0.15`, `minDurationMs: 250`, `maxDurationMs: 2500`;
+  - hata yoktur, yalnız sayılır (`jumping_jack` gibi); `readyPose: foot_up < 0.08 for 800ms`;
+  - `minVisibleLandmarks`: iki kalça, iki diz, iki ayak bileği. Hedef çizgisi yoktur.
+- Uyarı metinleri TR/EN şablonun `cue` alanındadır. Her şablonun bir gösterimi vardır (`exercises/demos/<id>.json`, AC-4.10).
+
 ### Kapsam dışı hareketler
 Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerine (00) aykırı oldukları için şablon olmazlar ve sete girmezler.
 
@@ -280,7 +317,7 @@ Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerin
 - AC-4.6: (v1.0) `sequence:` hatası: diz önce kalkarsa tetiklenmez, bacak önce düzleşirse tetiklenir, iki koşul hiç sağlanmazsa tetiklenmez (sentetik test).
 - AC-4.7: (v1.0) `lead_`/`rear_`: aynı fixture orthodox'ta ve aynalanmış southpaw'da aynı sonucu verir.
 - AC-4.8: `exercises/` altındaki her şablonda `howTo` vardır; eksikse test hatası.
-- AC-4.9: `overlay.targetLine`: kurallara uymayan şablon reddedilir. `squat`, `pushup`, `reverse_lunge` ve `jumping_jack` sentetik dizilerinde hareketli nokta, karelerin en az %90'ında, rep metriği eşiğin ötesindeyken ve yalnız o zaman çizginin ötesindedir (test).
+- AC-4.9: `overlay.targetLine`: kurallara uymayan şablon reddedilir. `squat`, `pushup`, `reverse_lunge`, `jumping_jack`, `jump_squat`, `forward_lunge` ve `knee_pushup` sentetik dizilerinde hareketli nokta, karelerin en az %90'ında, rep metriği eşiğin ötesindeyken ve yalnız o zaman çizginin ötesindedir (test).
 - AC-4.10: Her gösterim, `vision19` 2B karelerine çevrilip kendi şablonuyla motordan geçirildiğinde (görünürlük 1, iki döngü) döngü başına beklenen sayıda `valid` tekrar verir ve hata vermez. Yani gösterim doğru bir tekrardır. Dosyalar üreticinin çıktısıyla aynıdır (test).
 - AC-4.11: (v1.0) "Dövüş destek şablonları" ve "Temel vücut ağırlığı hareketleri" tablolarındaki her yeni şablon (ör. `knee_drive`, `burpee`, `plank`, `jump_squat`, `crunch`) tablodaki görünüm ve metrikle `vision19` 2B'de yüklenir. Sentetik dizide (iki tohum, gürültülü) beklenen sayıda `valid` tekrar verir; `hold` şablonlarında beklenen tutuş süresini ±1 kare içinde verir (SoloEngine testi). Bir şablon kayıt modu (09) etiketli kayıtlarında pilot ölçütlerini (sayım ≥ %95, yanlış uyarı ≤ %10) sağlamadan `calibrated` olmaz (`solo-calibrate report`). "Yüksek" riskli şablon (`burpee`, `jump_rope` ve "Önce rehberli" olanlar) bu sağlanmadan hiçbir sete şablon olarak girmez.
 - AC-4.13: Sentetik dizide 25°'lik kaçışlar `too_wide` uyarısı almaz; art arda iki 50°'lik kaçış uyarı alır ve tekrarlar geçerli sayılır. `slip_left`, `slip_right` ve `slip` için (SoloEngine testi).

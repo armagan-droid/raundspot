@@ -69,9 +69,9 @@ public struct LungeParams: SyntheticPose, Equatable {
 
 public func lungeFrame(_ p: LungeParams, _ o: FrameOptions) -> Frame { toFrame(p.body, o) }
 
-public func lungeSequence(reps: [SyntheticRep<LungeParams>], start: LungeParams = LungeParams(),
+public func lungeSequence(exerciseId: String = "reverse_lunge", reps: [SyntheticRep<LungeParams>], start: LungeParams = LungeParams(),
                           options: SequenceOptions = .init()) -> LandmarkSequence {
-    buildSequence(exerciseId: "reverse_lunge", view: .side, start: start, reps: reps, options: options)
+    buildSequence(exerciseId: exerciseId, view: .side, start: start, reps: reps, options: options)
 }
 
 // MARK: - Jumping jack
