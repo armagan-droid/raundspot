@@ -22,6 +22,7 @@ struct GymSpotSoloApp: App {
     var body: some Scene {
         WindowGroup {
             AppRoot()
+                .tint(Theme.accent)
         }
         .modelContainer(store)
     }

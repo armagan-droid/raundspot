@@ -1,5 +1,6 @@
 import Foundation
 import SoloEngine
+import SwiftUI
 
 /// The templates in the bundle's `exercises/` (copied at build time, specs/02),
 /// loaded for Vision 2D (H2). Templates the pose pipeline cannot serve are
@@ -68,6 +69,41 @@ enum ExerciseCatalog {
         guard let url = Bundle.main.url(forResource: key, withExtension: "json", subdirectory: "exercises/demos/steps"),
               let json = try? JSONValue.parse(contentsOf: url) else { return nil }
         return try? ExerciseDemo.parse(json)
+    }
+
+    /// H1's conditioning groups (specs/12 AC-12.8), from specs/04's tables: legs, push, core, cardio.
+    enum Group: String, CaseIterable {
+        case legs, push, core, cardio
+
+        var title: LocalizedStringKey { LocalizedStringKey("home.group." + rawValue) }
+
+        var symbol: String {
+            switch self {
+            case .legs: "figure.strengthtraining.functional"
+            case .push: "figure.core.training"
+            case .core: "figure.pilates"
+            case .cardio: "figure.run"
+            }
+        }
+
+        static let members: [Group: [String]] = [
+            .legs: ["squat", "jump_squat", "reverse_lunge", "forward_lunge", "side_lunge", "wall_sit", "glute_bridge", "calf_raise"],
+            .push: ["pushup", "knee_pushup", "pike_pushup", "chair_dips"],
+            .core: ["plank", "side_plank", "crunch", "situp", "leg_raise", "bicycle_crunch", "superman", "mountain_climber",
+                    "single_leg_balance", "guard_hold"],
+            .cardio: ["jumping_jack", "knee_drive", "burpee", "jump_rope", "skater", "butt_kick"],
+        ]
+
+        static func of(_ id: String) -> Group? { allCases.first { members[$0]!.contains(id) } }
+    }
+
+    /// The conditioning templates by group, in the table's order; empty groups left out.
+    static func grouped(_ packs: [LoadedRulePack]) -> [(group: Group, packs: [LoadedRulePack])] {
+        let byId = Dictionary(uniqueKeysWithValues: packs.map { ($0.pack.id, $0) })
+        return Group.allCases.compactMap { g in
+            let members = Group.members[g]!.compactMap { byId[$0] }
+            return members.isEmpty ? nil : (g, members)
+        }
     }
 
     /// Eskivs first, then conditioning (specs/04 "Şablon seti").

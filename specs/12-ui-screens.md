@@ -10,6 +10,19 @@ SwiftUI, iPhone. Koyu tema varsayılan, açık tema seçilebilir. TR/EN (String 
 - **Erişilebilirlik:** Dynamic Type (antrenman dışı ekranlarda), VoiceOver etiketleri, "Hareketi azalt" ayarında yanıp sönme yerine sabit vurgu.
 - "Tıbbi tavsiye değildir" ibaresi 10'daki yerlerde.
 
+### Görsel dil (2026-12-08)
+Antrenman dışındaki ekranlar (H, G) kartlı, modern bir düzen kullanır. Vurgu rengi bütün uygulamanın rengidir (O, A dahil). Antrenman ekranlarının (S, T, R) okunabilirlik kuralları değişmez; yalnız düğmeleri aynı biçimi alır.
+- **Tek vurgu rengi:** kırmızı–turuncu (`Theme.accent`), düğmelerde, seçili öğede ve sayılarda kullanılır. Anlamsal renkler sürer: yeşil başarı, sarı uyarı ve taslak, kırmızı güvenlik. Renk tek başına bilgi taşımaz (yukarıdaki ilke).
+- **Kartlar:** liste satırları yerine yuvarlak köşeli (20 pt) kartlar. Kart, sistemin gruplu arka planının ikincil yüzeyindedir; koyu ve açık temada aynı yapı kullanılır.
+- **Sayılar:** istatistikler (RT, isabet, antrenman sayısı) yuvarlatılmış (SF Rounded) büyük rakamlarla gösterilir. Sayının altında birimi ve açıklaması yazar.
+- **Gösterim figürü kartta:** hareket kartları hareketin gösterimini (04) küçük ve döngüyle oynatır. "Hareketi azalt" açıksa ilk kare sabit kalır.
+- **İkonlar:** her bölüm başlığı ve kart bir SF Symbol taşır. İkonların VoiceOver etiketi vardır ya da süs olarak gizlenir.
+- **Erişilebilirlik:**
+  - kartlar tek VoiceOver öğesidir: ad, görünüm (önden/yandan), varsa "taslak" ve "sayılmıyor";
+  - dokunma hedefi ≥ 44 pt;
+  - Dynamic Type'ta kartlar uzar, metin kesilmez (en çok 2 satırlık `howTo` dışında).
+- Oyun öğesi yoktur (00): rozet, seri ateşi, konfeti, övgü metni yok. Kartlar bilgi verir, kutlamaz.
+
 ## Gezinme
 Alt sekme çubuğu (antrenman dışında): **Antrenman** · **İlerleme** · **Ayarlar**. Antrenman akışı tam ekran modal olarak açılır, sekme çubuğu gizlenir.
 
@@ -29,7 +42,7 @@ Alt sekme çubuğu (antrenman dışında): **Antrenman** · **İlerleme** · **A
 ## H) Ana sayfa (Antrenman sekmesi)
 | # | Ekran | İçerik |
 |---|---|---|
-| H1 | Antrenman | Üstte: bugünün önerisi (v1.0: haftalık plandan; MVP: son yapılana göre). Kartlar: **Teknik** (eskiv seçimi), **Refleks** (seviye seçimi, son medyan RT), **Kondisyon** (04 "Temel vücut ağırlığı hareketleri"; rehberli hareketler "sayılmıyor" etiketiyle, 06), **Hazır antrenmanlar**. Kilitli içerik kilit ikonuyla (v1.0) |
+| H1 | Antrenman | Kaydırılan kart düzeni ("Görsel dil"). Sıra: (1) **Bugün** kartı, bugünün önerisi (v1.0: haftalık plandan; MVP: son yapılana göre). Büyük ad, süre ve "Başla" düğmesi. (2) **Teknik**: eskiv kartları yatay kaydırılır; her kartta gösterim figürü, ad, görünüm ikonu, "taslak" etiketi (TestFlight). (3) **Refleks** kartı: son medyan RT büyük rakamla (yoksa yazılmaz), "Başla" seviye seçimine götürür. (4) **Kondisyon**: hareketler 04 "Temel vücut ağırlığı hareketleri" tablosunun gruplarıyla (Bacak, İtme, Çekirdek, Kardiyo) iki sütunlu karolarda; boş grup gösterilmez; rehberli hareketler "sayılmıyor" etiketiyle (06). "Kondisyon" hazır antrenmanı grubun üstünde bir karttır. (5) **Hazır antrenmanlar**: yatay kartlar, süre ve blok sayısıyla. Kilitli içerik kilit ikonuyla (v1.0) |
 | H2 | Eskiv seçimi | Şablon listesi: ad, kısa `howTo`, kamera yönü (önden/yandan) ikonu, "taslak" etiketi (`draft`) TestFlight'ta |
 | H3 | Refleks seviyesi ve antrenman başı seçimleri | Seviye kartları (05 tablosu sade dille: "Tek işaret, yavaş", "2'li kombinasyon" …), önerilen seviye vurgulu. Antrenmanda eskiv seçimi varsa (06 "Seçim") önce o sorulur: listeden tam sayıda eskiv işaretlenir, sonra "Devam" |
 | H4 | Haftalık plan (v1.0) | 7 gün şeridi, gün türü (teknik / kondisyon / mobilite / dinlenme), bugünün antrenmanı |
@@ -76,7 +89,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 ## G) İlerleme sekmesi
 | # | Ekran | İçerik |
 |---|---|---|
-| G1 | Genel | Son 8 hafta: haftalık antrenman sayısı, refleks medyan RT eğilimi (seviye bazında; ekran kanalının RT'si ayrı, kesikli seridir, 05 "İşaret kanalı"), isabet oranı; MVP'de basit çubuk/çizgi (Swift Charts) |
+| G1 | Genel | Üstte üç sayı kartı ("Görsel dil"): bu hafta antrenman sayısı, son medyan RT, son isabet oranı (veri yoksa "—"). Altında grafikler kart içinde. Son 8 hafta: haftalık antrenman sayısı, refleks medyan RT eğilimi (seviye bazında; ekran kanalının RT'si ayrı, kesikli seridir, 05 "İşaret kanalı"), isabet oranı; MVP'de basit çubuk/çizgi (Swift Charts) |
 | G2 | Geçmiş | Antrenman listesi → detay (bloklar, setler, denemeler, hatalar); silme (08 Sağlık sorusuyla) |
 | G3 | Eskiv detayı | Şablon bazında temiz tekrar oranı, en sık hatalar (son 30 gün) |
 
@@ -130,6 +143,7 @@ Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarıs�
 - AC-12.5: TR/EN, koyu/açık tema geçişi tüm ekranlarda çalışır; String Catalog'da eksik çeviri yok (test).
 - AC-12.6: VoiceOver ile O1–O7, O9 (MVP), O8 (v1.0) ve A tamamlanabilir.
 - AC-12.7: R2'de hedef balonu çizilmez; T2'de eskiv şablonlarında çizilir; `overlay.targetLine` taşıyan kondisyon şablonlarında hedef çizgisi çizilir.
+- AC-12.8: H1'de her kondisyon şablonu 04 tablosundaki grubunda tam bir kez yer alır; grupsuz şablon yoktur; grup sırası Bacak, İtme, Çekirdek, Kardiyo'dur. Eskiv şablonları Teknik bölümündedir (uygulama testi). Kart metinleri yasaklı ifade testinden geçer.
 
 ## Açık sorular
 1. Arka kamera öntanımlı olmalı mı? Daha geniş görüş ve daha iyi kalite, ama kullanıcı ekranı göremez (ses yeterli olabilir).

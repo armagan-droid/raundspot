@@ -170,6 +170,9 @@ Onay kapısı yok (00 açık soru 1). Sıra: önce `hold` gerektirmeyen sayıml�
 - [ ] T8.23 "Önce rehberli" hareketlerin `draft` şablonları ve kayıt modunda ölçülebilirlik denemesi; ölçütü sağlayanların sayımlı sürüme geçişi — 04 (AC-4.11). **Bağımlılık:** T8.22, T5.2 deneme işaretleme. `superman` ayrıca T8.4.
 - [ ] T8.24 `hold`'lu temel hareketler: `wall_sit`, `side_plank` — 04. **Bağımlılık:** T8.4.
 
+### Görsel dil (2026-12-08)
+- [x] T8.25 Modern görsel dil: tek vurgu rengi, kartlar, H1 kart düzeni (bugün, eskiv kartlarında gösterim figürü, refleks kartında son RT, gruplu kondisyon karoları, hazır antrenman kartları), G1 sayı kartları — 12 "Görsel dil" (AC-12.8). *Durum (2026-12-08):* `App/Design/Theme.swift`; `ExerciseCatalog.Group` (04 tablolarının grupları); `HomeLayoutTests` (gruplar, TR/EN metinler). Tam sayfanın metin tanıma testi CI simülatöründe kararsız çıktığı için eklenmedi. Antrenman ekranları değişmedi.
+
 ## Sonrası (sıra belirlenmedi)
 - Apple Watch uygulaması: canlı nabız (antrenman yansıtma) ve bilekte titreşimli işaret — 08
 - Kickboks ve boks spor paketleri (şablonlar, kataloglar, programlar) — 00, 11

@@ -9,17 +9,21 @@ struct DemoPanel: SwiftUI.View {
     let demo: ExerciseDemo
     let guides: [(head: HeadGuide?, line: TargetLineGuide?)]
     let mirrored: Bool
+    /// Cards (specs/12 "Görsel dil") draw the main figure only, in the text color, and hold still under "Reduce Motion".
+    var showsExtra = true
+    var ink: Color = .white
+    var stillWhenReduced = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some SwiftUI.View {
         // "Hareketi azalt": slower; the motion itself is the content
         TimelineView(.animation(minimumInterval: 1 / 30)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate * 1000 * (reduceMotion ? 0.6 : 1)
+            let t = stillWhenReduced && reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate * 1000 * (reduceMotion ? 0.6 : 1)
             let blink = GuideDrawing.blink(context.date, reduceMotion: reduceMotion)
             HStack(spacing: 8) {
                 figure(demo.frames, pose: demo.pose(atMs: t), marks: guides.isEmpty ? nil : guides[demo.position(atMs: t).index],
-                       blink: blink, label: demo.extra == nil ? nil : "demo.view.front")
-                if let extra = demo.extra, let pose = demo.extraPose(atMs: t) {
+                       blink: blink, label: demo.extra == nil || !showsExtra ? nil : "demo.view.front")
+                if showsExtra, let extra = demo.extra, let pose = demo.extraPose(atMs: t) {
                     // the side figure faces right; mirroring it would only swap the facing
                     figure(extra.frames, pose: pose, marks: nil, blink: blink, label: "demo.view.side", mirror: false)
                 }
@@ -46,8 +50,8 @@ struct DemoPanel: SwiftUI.View {
                 }
                 let unit: () -> CGFloat = { k }
                 let map = GuideDrawing.Map(mirrored: false, scale: 0.35, place: place, unit: unit)
-                Self.stick(frames[0], &ctx, map, color: .white.opacity(0.22), width: 4)
-                Self.stick(pose, &ctx, map, color: .white, width: 5)
+                Self.stick(frames[0], &ctx, map, color: ink.opacity(0.22), width: 4)
+                Self.stick(pose, &ctx, map, color: ink, width: 5)
                 if let marks {
                     if let h = marks.head { GuideDrawing.head(h, &ctx, map, blink: blink) }
                     if let l = marks.line { GuideDrawing.line(l, &ctx, map, blink: blink) }

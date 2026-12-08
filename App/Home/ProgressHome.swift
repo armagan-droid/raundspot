@@ -14,6 +14,7 @@ struct ProgressHome: SwiftUI.View {
                 if sessions.isEmpty {
                     Text("progress.empty").foregroundStyle(.secondary)
                 } else {
+                    tiles
                     overview
                     eskivSection
                     Section("progress.history") {
@@ -26,7 +27,23 @@ struct ProgressHome: SwiftUI.View {
                     }
                 }
             }
+            .listStyle(.insetGrouped)
             .navigationTitle(Text("tab.progress"))
+        }
+    }
+
+    // G1, top (specs/12 "Görsel dil"): three numbers
+    private var tiles: some SwiftUI.View {
+        let week = ProgressStats.weeks(sessions, now: Date(), weeks: 1).last?.workouts ?? 0
+        let last = ProgressStats.lastReflex(sessions)
+        return Section {
+            HStack(spacing: 10) {
+                StatTile(value: "\(week)", caption: "progress.stat.week", symbol: "calendar")
+                StatTile(value: last?.medianMs.map { "\($0)" } ?? "—", caption: "progress.stat.rt", symbol: "bolt.fill")
+                StatTile(value: last?.hitRate.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "—", caption: "progress.stat.hits", symbol: "scope")
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
         }
     }
 
