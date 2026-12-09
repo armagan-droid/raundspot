@@ -126,11 +126,11 @@ Yardımcı metrikler (`knee_l`, `knee_r` …) adayın tanımıyla birlikte tasla
 
 ### Taslak şablon
 - `id`, `name` (1. adım), `version: 1`, `status: "draft"`, `type: "reps"`.
-- `camera`: `views` tek açı, `minVisibleLandmarks` seçilen metriğin kullandığı noktalar (tanımdaki sırayla, tekrarsız), `minVisibility: 0.5`, `posture`.
+- `camera`: `views` tek açı, `minVisibleLandmarks` seçilen metriğin kullandığı noktalar (tanımdaki sırayla, tekrarsız), `minVisibility: 0.5`, `posture`, `setupHint` (şema zorunlu kılar; açıya göre sabit metin: "Kamerayı yanına / karşına, kalça hizasına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.", EN karşılığıyla).
 - `metrics`: seçilen aday ve yardımcıları.
 - `rep`: önce seçilen metrikle yönü doğru bir başlangıç (`start` = `R + 0,2·D`/`0,3·D`, `target` = `R + 0,8·D`/`0,7·D`, yönle çarpılmış), sonra 03 "Şablon önerisi" bu taslağa ve aynı dizilere uygulanır; önerinin `rep`'i taslağa girer, sürüm 1 kalır.
 - `readyPose`: `<metrik> < <start.enter> for 1000ms` (hedef büyükse) ya da `>` (hedef küçükse).
-- `faults: []`, `smoothing` `one_euro` (`minCutoff` 2,0, `beta` 0,7). `howTo`, `setupHint`, `overlay` yoktur.
+- `faults: []`, `smoothing` `one_euro` (`minCutoff` 2,0, `beta` 0,7). `howTo` ve `overlay` yoktur.
 - Taslak `RulePackLoader`'dan geçmelidir; geçmezse kaydedilmez.
 
 ### Depolama ve sınırlar
@@ -148,7 +148,7 @@ Yardımcı metrikler (`knee_l`, `knee_r` …) adayın tanımıyla birlikte tasla
 - AC-9.7: Rıza geri çekilince o katılımcının tüm kayıt paketleri silinir; dosya sisteminde kalıntı yoktur (test).
 - AC-9.8: Kayıt dosyaları yedekten hariçtir ve `NSFileProtectionComplete` sınıfındadır (test).
 - AC-9.9: Mikrofon izni istenmez; video dosyasında ses izi yoktur.
-- AC-9.10: Stüdyo metrik seçimi (sentetik, işaretli, gürültülü diziler, iki tohum): seçilen aday hareketin çalıştırdığı eklemdendir: yandan squat → `knee` ya da `hip`; yandan şınav → `elbow` ya da `shoulder`; önden yana lunge → `knee_min` ya da `hip_min`; önden jumping jack → `arm_up_min`, `arm_up_max`, `shoulder_min` ya da `shoulder_max`. Üretilen taslak `RulePackLoader`'dan geçer, aynı dizilerde ve başka tohumla üretilmiş dizilerde `valid` denemeleri %100 sayar (test).
+- AC-9.10: Stüdyo metrik seçimi (sentetik, işaretli, gürültülü diziler, iki tohum): seçilen aday hareketin çalıştırdığı eklemdendir: yandan squat → `knee` ya da `hip`; yandan şınav → `elbow`, `shoulder` ya da `wrist_up` (omzun ellere göre yüksekliği de şınavın derinliğidir); önden yana lunge → `knee_min` ya da `hip_min`; önden jumping jack → `arm_up_min`, `arm_up_max`, `shoulder_min` ya da `shoulder_max`. Üretilen taslak `RulePackLoader`'dan geçer, aynı dizilerde ve başka tohumla üretilmiş dizilerde `valid` denemeleri %100 sayar (test).
 - AC-9.11: 5'ten az `valid` işaretli deneme, `span`'sız etiketli dizi ya da hareketsiz (yalnız gürültü) dizi taslak üretmez; her biri kendi hatasını verir (test). Taslak kimliği kuralı (Türkçe harfler, boş ad, çakışma) testlidir.
 - AC-9.12: Stüdyo yalnız Beta'dadır ve kayıt modu kapalıyken görünmez; taslaklar `ExerciseCatalog`'a girmez; taslak paylaşımında yalnız şablon JSON'u ve landmark dosyaları vardır (uygulama testi).
 
