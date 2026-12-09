@@ -101,7 +101,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 | P3 | Sonuç | Ölçü başına bant + kısa metin + iskelet üstünde çizgi (fotoğraf yok); "Programına eklediklerimiz"; sağlık uyarısı; "Ayrıntılar" (sayılar) |
 
 ## A) Ayarlar
-Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarısı sesi ve sonuç tonları, işaret kanalı (ses ve ekran / yalnız ses / yalnız ekran; işaret kapatılamaz; arka kamerada "yalnız ekran" seçilemez, 05 "İşaret kanalı"), teknik tempo (yavaş/normal), Apple Sağlık (durum + sistem ayarlarına git), verilerimi dışa aktar, tüm verilerimi sil, satın alımları geri yükle (v1.0), gizlilik politikası, kullanım koşulları, tıbbi uyarı, sürüm. Beta: **Geliştirici** bölümü (tanı paneli, kayıt modu, Hareket Stüdyosu — kayıt modu açıkken, sahte kamera — Debug).
+Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarısı sesi ve sonuç tonları, işaret kanalı (ses ve ekran / yalnız ses / yalnız ekran; işaret kapatılamaz; arka kamerada "yalnız ekran" seçilemez, 05 "İşaret kanalı"), teknik tempo (yavaş/normal), Apple Sağlık (durum + sistem ayarlarına git), verilerimi dışa aktar, tüm verilerimi sil, satın alımları geri yükle (v1.0), gizlilik politikası, kullanım koşulları, tıbbi uyarı, sürüm. Beta: **Geliştirici** bölümü (tanı paneli, kayıt modu ve mod açıkken onun içinde Hareket Stüdyosu, sahte kamera — Debug).
 
 ## X) Kayıt modu (yalnız Beta, 09)
 | # | Ekran | İçerik |

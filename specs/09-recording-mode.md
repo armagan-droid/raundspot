@@ -84,7 +84,7 @@ Yeni bir hareketin taslak şablonunu telefonda, kayıttan üretmek için. Kayıt
 1. **Yeni hareket** (X8): ad (serbest metin; taslağın hem `tr` hem `en` adı olur), kamera açısı (`side`/`front`), duruş (`standing`/`horizontal`). Taslak kimliği `studio_<ad>`'dır: ad küçük harfe çevrilir, Türkçe harfler ASCII karşılığına (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u), harf ve rakam dışı her dizi `_` olur; boşsa `studio_move`. Aynı kimlik varsa `_2`, `_3` … eklenir.
 2. **Kayıt:** X4 ile aynı ekran, aynı kurulum (alan onayı, 2–3 m, tüm vücut; 00 kural 7). Kayıt şablonu **kayıt yer tutucusudur**: taslağın kimliği, adı, açısı ve duruşu, aday metriklerin hepsi; hiçbir zaman sayım yapmayan bir `rep` ve görünür olduğu sürece hemen tutulan bir hazır duruş. Böylece kayıt sırasında sayım ve form uyarısı çıkmaz; kişi hareketi 8–10 kez yapar, "Durdur" ile biter. Kaydın `meta.templates`'i yer tutucuyu taşır; kayıt taslağa bu kimlikle bağlıdır.
 3. **İşaretleme:** X5'te her deneme "Deneme işaretleme" ile işaretlenir (başlangıç, bitiş, sonuç). Taslak için yalnız işaretli denemeler sayılır.
-4. **Taslak oluştur** (X9): taslağın bütün kayıtları dışa aktarımdaki gibi diziye çevrilir (`RecordingExport.sequence`) ve aşağıdaki seçim ile öneri çalışır. Sonuç ekranı seçilen metriği, ilk üç adayı puanıyla, aynı kayıtlardaki sayım doğruluğunu ve 03'teki uyarıları gösterir. Taslak cihaza kaydedilir; yeni kayıt ekleyip yeniden oluşturmak taslağın yerine yenisini yazar.
+4. **Taslak oluştur** (X9): taslağın bütün kayıtları dışa aktarımdaki gibi diziye çevrilir (`RecordingExport.sequence`) ve aşağıdaki seçim ile öneri çalışır. Sonuç ekranı seçilen metriği, ilk üç adayı puanıyla, aynı kayıtlardaki sayım doğruluğunu ve 03'teki uyarıları gösterir. Metrik adları ve uyarılar TR/EN'dir; bunun için öneri, uyarılarının türünü de verir (`small_movement`, `no_return`, `incomplete_deeper`). Taslak cihaza kaydedilir; yeni kayıt ekleyip yeniden oluşturmak taslağın yerine yenisini yazar.
 5. **Dene:** taslak tek hareketlik antrenman olarak açılır (normal antrenman ekranı, kayıt yok). Sayım taslağın eşikleriyle yapılır.
 6. **Paylaş:** paylaşım sayfasıyla taslak JSON'u (`<kimlik>.json`) ve taslağın kayıtlarının landmark dosyaları (yukarıdaki "Dışa aktarma" kuralları, her biri dışa aktarım listesine yazılır). Video ve kare paylaşılamaz.
 7. **Sil:** taslak dosyası silinir. Kayıtlar kayıt kitaplığında kalır ve onun kurallarına (12 ay, rızanın geri çekilmesi) uyar.
@@ -135,7 +135,7 @@ Yardımcı metrikler (`knee_l`, `knee_r` …) adayın tanımıyla birlikte tasla
 
 ### Depolama ve sınırlar
 - Taslaklar uygulama kapsayıcısında, `Studio/` dizininde: taslak tanımı (ad, açı, duruş, oluşturma zamanı) ve varsa üretilen şablon. Kayıt kitaplığıyla aynı koruma (`NSFileProtectionComplete`, yedekten hariç).
-- Taslaklar **yalnız stüdyo ekranından** açılır: ana sayfa, programlar, istatistik ve HealthKit onları görmez; `ExerciseCatalog` yalnız uygulama paketindeki şablonları yükler. App Store derlemesinde stüdyo kodu yoktur (AC-2.3).
+- Taslaklar **yalnız stüdyo ekranından** açılır: ana sayfa, programlar, istatistik ve HealthKit onları görmez; `ExerciseCatalog` yalnız uygulama paketindeki şablonları yükler. Stüdyo ekranları ve taslak deposu `SoloRecording`'dedir; App Store derlemesinde yoktur (AC-2.3). Motordaki seçim ve öneri hesabı saf hesaptır, dosya ya da kamera kullanmaz.
 - "Dene" antrenmanı istatistiğe ve seans kaydına yazılmaz.
 
 ## Kabul kriterleri
