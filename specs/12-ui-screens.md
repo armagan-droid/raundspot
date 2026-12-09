@@ -101,7 +101,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 | P3 | Sonuç | Ölçü başına bant + kısa metin + iskelet üstünde çizgi (fotoğraf yok); "Programına eklediklerimiz"; sağlık uyarısı; "Ayrıntılar" (sayılar) |
 
 ## A) Ayarlar
-Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarısı sesi ve sonuç tonları, işaret kanalı (ses ve ekran / yalnız ses / yalnız ekran; işaret kapatılamaz; arka kamerada "yalnız ekran" seçilemez, 05 "İşaret kanalı"), teknik tempo (yavaş/normal), Apple Sağlık (durum + sistem ayarlarına git), verilerimi dışa aktar, tüm verilerimi sil, satın alımları geri yükle (v1.0), gizlilik politikası, kullanım koşulları, tıbbi uyarı, sürüm. Beta: **Geliştirici** bölümü (tanı paneli, kayıt modu, sahte kamera — Debug).
+Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarısı sesi ve sonuç tonları, işaret kanalı (ses ve ekran / yalnız ses / yalnız ekran; işaret kapatılamaz; arka kamerada "yalnız ekran" seçilemez, 05 "İşaret kanalı"), teknik tempo (yavaş/normal), Apple Sağlık (durum + sistem ayarlarına git), verilerimi dışa aktar, tüm verilerimi sil, satın alımları geri yükle (v1.0), gizlilik politikası, kullanım koşulları, tıbbi uyarı, sürüm. Beta: **Geliştirici** bölümü (tanı paneli, kayıt modu, Hareket Stüdyosu — kayıt modu açıkken, sahte kamera — Debug).
 
 ## X) Kayıt modu (yalnız Beta, 09)
 | # | Ekran | İçerik |
@@ -113,6 +113,8 @@ Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarıs�
 | X5 | Oynatma | Video + çizim katmanı, zaman çizelgesi ve olay işaretleri, kare kare kontrol, hız, not ekle/düzenle (metin + etiket) |
 | X6 | Yeniden oynat | Parametre/sürüm seçimi, değer taraması, sonuç tablosu ve eski/yeni olay şeritleri |
 | X7 | Dışa aktar | Seçili kayıtlar → landmark JSON (video yok), paylaşım sayfası |
+| X8 | Hareket Stüdyosu | Taslak listesi (ad, açı, kayıt ve işaretli deneme sayısı, taslak var/yok); "Yeni hareket": ad, açı, duruş (09 "Hareket Stüdyosu") |
+| X9 | Taslak | Kayıtları (X5'e gider), "Kaydet" (katılımcı seçimi, X4), "Taslak oluştur" ve sonucu (seçilen metrik, ilk üç aday ve puanı, sayım doğruluğu, uyarılar), "Dene", "Paylaş", "Sil" |
 
 ## E) Hata durumları
 | # | Durum | İçerik |

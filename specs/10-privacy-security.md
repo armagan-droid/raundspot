@@ -55,6 +55,7 @@ Kamera ve sağlık verisi kullanan bir uygulama olarak gizlilik hem güven hem m
 ## Güvenlik
 - Depolama: SwiftData deposu `NSFileProtectionCompleteUntilFirstUserAuthentication` (seans arka plana alındığında da yazılabilsin); kayıt modu `NSFileProtectionComplete`.
 - Kural paketleri ve katalog JSON'ları uygulamayla birlikte gelir; MVP ve v1.0'da ağdan şablon indirilmez (App Store 2.5.2 açısından da sorun yok: veridir, kod değil). Uzaktan şablon güncellemesi ileride eklenirse imzalı paket gerekir (açık soru).
+- Hareket Stüdyosu'nun taslakları (09, yalnız Beta) telefonda üretilir, ağdan gelmez ve yalnız stüdyo ekranından çalışır; paylaşımları yalnız şablon JSON'u ve landmark dosyasıdır (video yok).
 - İfade dili `eval` içermez; Swift ayrıştırıcısı ref AC-4.2'yi sağlar (AC-3.3).
 - Bağımlılık: yalnız Apple çerçeveleri ve Swift standart kütüphanesi; Swift Package bağımlılığı eklemek bu spec'te gerekçelendirilir.
 - Gizli anahtar yoktur (sunucu yok); StoreKit doğrulaması cihazdadır (11).
