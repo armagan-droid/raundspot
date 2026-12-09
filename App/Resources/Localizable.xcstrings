@@ -4847,6 +4847,1086 @@
         }
       }
     },
+    "studio.build": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build draft"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslak oluştur"
+          }
+        }
+      }
+    },
+    "studio.build.footer": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least 5 valid attempts are needed. Building again replaces the draft."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En az 5 doğru deneme gerekir. Yeniden oluşturmak taslağın yerine yenisini yazar."
+          }
+        }
+      }
+    },
+    "studio.counts %lld %lld": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld recordings, %2$lld valid attempts"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld kayıt, %2$lld doğru deneme"
+          }
+        }
+      }
+    },
+    "studio.create": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oluştur"
+          }
+        }
+      }
+    },
+    "studio.delete": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete movement"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareketi sil"
+          }
+        }
+      }
+    },
+    "studio.delete.footer": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft is deleted; the recordings stay in the recordings list."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslak silinir; kayıtlar kayıt listesinde kalır."
+          }
+        }
+      }
+    },
+    "studio.draft": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draft"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslak"
+          }
+        }
+      }
+    },
+    "studio.draft.none": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no draft"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taslak yok"
+          }
+        }
+      }
+    },
+    "studio.draft.ready": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "draft ready"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taslak hazır"
+          }
+        }
+      }
+    },
+    "studio.drafts": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movements"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareketler"
+          }
+        }
+      }
+    },
+    "studio.drafts.none": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No movements yet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz hareket yok"
+          }
+        }
+      }
+    },
+    "studio.error.indistinct": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The movement could not be told apart. Check the camera angle or the size of the movement."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareket ayırt edilemedi. Kamera açısını ya da hareketin büyüklüğünü kontrol et."
+          }
+        }
+      }
+    },
+    "studio.error.invalid": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft could not be built."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslak oluşturulamadı."
+          }
+        }
+      }
+    },
+    "studio.error.too_few %lld": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark at least 5 valid attempts (now %lld)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En az 5 doğru deneme işaretle (şu an %lld)."
+          }
+        }
+      }
+    },
+    "studio.error.unmarked": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark every attempt: start, end and result."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her denemeyi işaretle: başlangıç, bitiş ve sonuç."
+          }
+        }
+      }
+    },
+    "studio.footer": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build a new movement's draft template from marked recordings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni bir hareketin taslak şablonunu işaretli kayıtlardan oluştur."
+          }
+        }
+      }
+    },
+    "studio.marks %lld": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld marks"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld işaret"
+          }
+        }
+      }
+    },
+    "studio.metric.arm_up_max": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hand height over the head (the higher one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elin başa göre yüksekliği (yüksekteki)"
+          }
+        }
+      }
+    },
+    "studio.metric.arm_up_min": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hand height over the head (the lower one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elin başa göre yüksekliği (alçaktaki)"
+          }
+        }
+      }
+    },
+    "studio.metric.body_line": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body line"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vücut çizgisi"
+          }
+        }
+      }
+    },
+    "studio.metric.elbow": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elbow angle"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirsek açısı"
+          }
+        }
+      }
+    },
+    "studio.metric.elbow_max": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elbow angle (the straighter one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirsek açısı (daha düz olan)"
+          }
+        }
+      }
+    },
+    "studio.metric.elbow_min": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elbow angle (the more bent one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dirsek açısı (daha çok bükülen)"
+          }
+        }
+      }
+    },
+    "studio.metric.foot_up": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foot height over the other foot"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayağın diğer ayağa göre yüksekliği"
+          }
+        }
+      }
+    },
+    "studio.metric.hip": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip angle"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalça açısı"
+          }
+        }
+      }
+    },
+    "studio.metric.hip_max": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip angle (the straighter one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalça açısı (daha düz olan)"
+          }
+        }
+      }
+    },
+    "studio.metric.hip_min": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip angle (the more bent one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalça açısı (daha çok bükülen)"
+          }
+        }
+      }
+    },
+    "studio.metric.knee": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knee angle"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diz açısı"
+          }
+        }
+      }
+    },
+    "studio.metric.knee_max": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knee angle (the straighter one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diz açısı (daha düz olan)"
+          }
+        }
+      }
+    },
+    "studio.metric.knee_min": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knee angle (the more bent one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diz açısı (daha çok bükülen)"
+          }
+        }
+      }
+    },
+    "studio.metric.knee_up": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knee height over the hip"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dizin kalçaya göre yüksekliği"
+          }
+        }
+      }
+    },
+    "studio.metric.shoulder": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoulder angle"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omuz açısı"
+          }
+        }
+      }
+    },
+    "studio.metric.shoulder_max": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoulder angle (the more open one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omuz açısı (daha açık olan)"
+          }
+        }
+      }
+    },
+    "studio.metric.shoulder_min": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoulder angle (the more closed one)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omuz açısı (daha kapalı olan)"
+          }
+        }
+      }
+    },
+    "studio.metric.torso_lean": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torso lean"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gövde eğimi"
+          }
+        }
+      }
+    },
+    "studio.metric.wrist_up": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hand height over the shoulder"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elin omza göre yüksekliği"
+          }
+        }
+      }
+    },
+    "studio.name": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad"
+          }
+        }
+      }
+    },
+    "studio.new": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New movement"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni hareket"
+          }
+        }
+      }
+    },
+    "studio.new.footer": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name becomes the draft's name. Pick the camera angle the movement shows best from."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad taslağın adı olur. Kamera açısını hareketin en iyi göründüğü yöne göre seç."
+          }
+        }
+      }
+    },
+    "studio.posture": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posture"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duruş"
+          }
+        }
+      }
+    },
+    "studio.posture.horizontal": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the floor"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerde"
+          }
+        }
+      }
+    },
+    "studio.posture.standing": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standing"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayakta"
+          }
+        }
+      }
+    },
+    "studio.record": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydet"
+          }
+        }
+      }
+    },
+    "studio.record.footer": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do the movement 8–10 times. There is no counting or cue while recording; tap Stop when done."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareketi 8–10 kez yap. Kayıt sırasında sayım ve uyarı yoktur; bitince Durdur'a dokun."
+          }
+        }
+      }
+    },
+    "studio.recordings": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordings"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıtlar"
+          }
+        }
+      }
+    },
+    "studio.recordings.footer": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a recording and mark every attempt with its start and end."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kayda dokun ve her denemeyi başlangıç ve bitişiyle işaretle."
+          }
+        }
+      }
+    },
+    "studio.recordings.none": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No recordings yet"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz kayıt yok"
+          }
+        }
+      }
+    },
+    "studio.result.accuracy": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count accuracy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayım doğruluğu"
+          }
+        }
+      }
+    },
+    "studio.result.metric": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ölçü"
+          }
+        }
+      }
+    },
+    "studio.share": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaş"
+          }
+        }
+      }
+    },
+    "studio.share.footer": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft template and the recordings' joint data are shared; video never is."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslak şablon ve kayıtların eklem verisi paylaşılır; video paylaşılmaz."
+          }
+        }
+      }
+    },
+    "studio.share.make": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepare files to share"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşım dosyalarını hazırla"
+          }
+        }
+      }
+    },
+    "studio.title": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movement Studio"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareket Stüdyosu"
+          }
+        }
+      }
+    },
+    "studio.try": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dene"
+          }
+        }
+      }
+    },
+    "studio.view": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera angle"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera açısı"
+          }
+        }
+      }
+    },
+    "studio.view.front": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Front"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önden"
+          }
+        }
+      }
+    },
+    "studio.view.side": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yandan"
+          }
+        }
+      }
+    },
+    "studio.warning.incomplete_deeper": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An incomplete attempt goes deeper than a valid one; this measure cannot tell them apart."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksik bir deneme doğru olandan derin; bu ölçü ikisini ayıramıyor."
+          }
+        }
+      }
+    },
+    "studio.warning.no_return": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Between attempts the start position is not fully reached."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denemeler arasında başlangıç duruşuna tam dönülmüyor."
+          }
+        }
+      }
+    },
+    "studio.warning.small_movement": {
+      "comment": "Movement Studio, Beta only (specs/09).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The movement is small for its noise; counting may be unsteady."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareket gürültüye göre küçük; sayım kararsız olabilir."
+          }
+        }
+      }
+    },
     "tab.progress": {
       "extractionState": "manual",
       "localizations": {

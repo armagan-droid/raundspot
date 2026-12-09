@@ -177,7 +177,8 @@ Onay kapısı yok (00 açık soru 1). Sıra: önce `hold` gerektirmeyen sayıml�
 Yeni hareketin taslağı telefonda, kayıttan üretilir (09 "Hareket Stüdyosu"). Yalnız Beta.
 - [x] T9.2 Motor: öneri hesabının `SoloEngine`'e taşınması (`solo-calibrate suggest` değişmeden), aday metrikler, metrik seçimi, taslak şablon üretimi, taslak kimliği — 09 (AC-9.10, AC-9.11), 03 (AC-3.8 yeşil kalır). **Bağımlılık:** yok.
   - *Durum (2026-12-09):* `SoloEngine/Calibration/Suggest.swift` (öneri hesabı; rapor ve komut `SoloCalibrateKit`'te kaldı, AC-3.8 testleri değişmeden yeşil) ve `Studio.swift` (adaylar, seçim, taslak, kimlik, kayıt yer tutucusu). `StudioTests`: yandan squat ve şınav, önden yana lunge ve jumping jack (iki tohum + başka tohumla sayım %100), az deneme, işaretsiz dizi, hareketsiz dizi, yer tutucunun hiç saymaması, kimlik kuralı.
-- [ ] T9.3 Uygulama: X8 ve X9, kayıt yer tutucusuyla kayıt, `Studio/` depolama, "Taslak oluştur", "Dene", "Paylaş", "Sil"; TR/EN metinler — 09 (AC-9.12), 12. **Bağımlılık:** T9.2, T5.2 deneme işaretleme.
+- [x] T9.3 Uygulama: X8 ve X9, kayıt yer tutucusuyla kayıt, `Studio/` depolama, "Taslak oluştur", "Dene", "Paylaş", "Sil"; TR/EN metinler — 09 (AC-9.12), 12. **Bağımlılık:** T9.2, T5.2 deneme işaretleme.
+  - *Durum (2026-12-09):* `SoloRecording/StudioStore.swift` (tanım, taslak, kayıtlar, işaret sayısı, paylaşım dosyaları; kayıt kitaplığıyla aynı koruma) ve `App/Recording/StudioViews.swift` (X8, X9; kayıt modu ekranından açılır). Kayıt başlatma `RecordingFeature.technique`'e taşındı (X4 ve stüdyo aynı yoldan kaydeder). `StudioStoreTests`: sentetik squat kaydı → işaretler → taslak (sayım %100) → paylaşım (yalnız `.json` ve `.json.gz`) → silme (kayıtlar kalır). `StudioTextsTests`: taslaklar katalogda yok, aday ve uyarı adları TR/EN. Kalan: cihazda gerçek kayıtla deneme.
 
 ## Sonrası (sıra belirlenmedi)
 - Apple Watch uygulaması: canlı nabız (antrenman yansıtma) ve bilekte titreşimli işaret — 08

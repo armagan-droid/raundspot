@@ -26,8 +26,35 @@ enum RecordingFeature {
 
     static func link() { _ = SoloRecording.moduleName }
 
+    /// The meta of a new recording for a participant with an active consent (specs/09 "Ne kaydedilir").
+    @MainActor static func meta(_ lib: RecordingLibrary, participant: String, mode: String, stance: String,
+                                templates: [String: String], reflexCatalog: String? = nil, reflexLevel: Int? = nil) -> RecordingMeta? {
+        guard let consent = lib.activeConsent(participant) else { return nil }
+        return RecordingMeta(participant: participant, consentId: consent.id, createdAt: Date(), device: UIDevice.current.model,
+                             osVersion: UIDevice.current.systemVersion,
+                             appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+                             mode: mode, stance: stance, camera: "front", pose3D: false, templates: templates,
+                             reflexCatalog: reflexCatalog, reflexLevel: reflexLevel)
+    }
+
+    static var freeBytes: Int64 {
+        (try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
+            .volumeAvailableCapacityForImportantUsage ?? 0
+    }
+
+    /// A technique recording of one template (X4): the template's text goes into the meta.
+    @MainActor static func technique(_ lib: RecordingLibrary, participant: String, pack: LoadedRulePack, templateText: String) -> TrainingModel? {
+        guard let meta = meta(lib, participant: participant, mode: "technique", stance: "orthodox", templates: [pack.pack.id: templateText]),
+              let writer = try? lib.newPackage(meta, freeBytes: freeBytes) else { return nil }
+        let source = CameraFrameSource()
+        source.record = { pb, pts, poses in writer.frame(pb, pts: pts, pose: RecordingFeature.poseLine(poses)) }
+        let model = TrainingModel(single: pack, source: source)
+        model.recording = RecordingSinkAdapter(writer)
+        return model
+    }
+
     /// Vision's poses as a pose line: the most confident person's 2D joints (selection happens later, on the main actor).
-    static func poseLine(_ poses: [DetectedPose]) -> PoseLine {
+    nonisolated static func poseLine(_ poses: [DetectedPose]) -> PoseLine {
         guard let best = poses.max(by: { $0.confidence < $1.confidence }) else { return PoseLine(joints: nil, people: 0, selected: nil) }
         var joints: [String: [Double]] = [:]
         for (j, p) in best.joints { joints[j.rawValue] = [p.x, p.y, p.confidence] }
@@ -68,6 +95,7 @@ struct RecordingHome: SwiftUI.View {
                     participantsSection(lib)
                     startSection(lib)
                     recordingsSection(lib)
+                    Section { NavigationLink("studio.title") { StudioHome(lib: lib) } } footer: { Text("studio.footer") }
                     Section { Button("rec.disable", role: .destructive) { try? lib.setEnabled(false); refresh += 1 } }
                 }
             }
@@ -157,33 +185,25 @@ struct RecordingHome: SwiftUI.View {
     }
 
     private func start(_ lib: RecordingLibrary) {
-        guard let consent = lib.activeConsent(participant) else { return }
-        let reflex = reflexLevel > 0 ? reflexCatalog : nil
-        // a technique set records its template; a reflex set every response template of the catalog
-        let ids = reflex?.responses ?? [template]
-        guard reflex != nil || ExerciseCatalog.pack(template) != nil else { return }
+        guard let reflex = reflexLevel > 0 ? reflexCatalog : nil else {
+            // a technique set records its template
+            guard let pack = ExerciseCatalog.pack(template) else { return }
+            running = RecordingFeature.technique(lib, participant: participant, pack: pack, templateText: Self.templateText(template))
+            return
+        }
+        // a reflex set records every response template of the catalog
         let stance = profiles.first?.stance ?? "orthodox"
-        let free = (try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?
-            .volumeAvailableCapacityForImportantUsage ?? 0
-        let meta = RecordingMeta(participant: participant, consentId: consent.id, createdAt: Date(), device: UIDevice.current.model,
-                                 osVersion: UIDevice.current.systemVersion,
-                                 appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
-                                 mode: reflex == nil ? "technique" : "reflex", stance: reflex == nil ? "orthodox" : stance, camera: "front",
-                                 pose3D: false, templates: Dictionary(uniqueKeysWithValues: ids.map { ($0, Self.templateText($0)) }),
-                                 reflexCatalog: reflex?.id, reflexLevel: reflex == nil ? nil : reflexLevel)
-        guard let writer = try? lib.newPackage(meta, freeBytes: free) else { return }
+        guard let meta = RecordingFeature.meta(lib, participant: participant, mode: "reflex", stance: stance,
+                                               templates: Dictionary(uniqueKeysWithValues: reflex.responses.map { ($0, Self.templateText($0)) }),
+                                               reflexCatalog: reflex.id, reflexLevel: reflexLevel),
+              let writer = try? lib.newPackage(meta, freeBytes: RecordingFeature.freeBytes) else { return }
         let source = CameraFrameSource()
         source.record = { pb, pts, poses in writer.frame(pb, pts: pts, pose: RecordingFeature.poseLine(poses)) }
-        let model: TrainingModel
-        if let reflex {
-            let w = Workout(id: "rec_reflex", name: ExerciseCatalog.workouts(ExerciseCatalog.load()).first { $0.id == "refleks" }?.name
-                                ?? LocalizedText(tr: reflex.id, en: reflex.id),
-                            estimatedMinutes: 3, blocks: [.reflex(catalogId: reflex.id, level: .fixed(reflexLevel), cues: nil, restSec: 0, sets: 1)])
-            model = TrainingModel(workout: w, packs: [:], source: source, reflexCatalog: reflex, stance: Stance(rawValue: stance) ?? .orthodox,
+        let w = Workout(id: "rec_reflex", name: ExerciseCatalog.workouts(ExerciseCatalog.load()).first { $0.id == "refleks" }?.name
+                            ?? LocalizedText(tr: reflex.id, en: reflex.id),
+                        estimatedMinutes: 3, blocks: [.reflex(catalogId: reflex.id, level: .fixed(reflexLevel), cues: nil, restSec: 0, sets: 1)])
+        let model = TrainingModel(workout: w, packs: [:], source: source, reflexCatalog: reflex, stance: Stance(rawValue: stance) ?? .orthodox,
                                   reflexLevel: reflexLevel)
-        } else if let pack = ExerciseCatalog.pack(template) {
-            model = TrainingModel(single: pack, source: source)
-        } else { return }
         model.recording = RecordingSinkAdapter(writer)
         running = model
     }
