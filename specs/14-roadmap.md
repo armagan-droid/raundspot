@@ -173,6 +173,11 @@ Onay kapısı yok (00 açık soru 1). Sıra: önce `hold` gerektirmeyen sayıml�
 ### Görsel dil (2026-12-08)
 - [x] T8.25 Modern görsel dil: tek vurgu rengi, kartlar, H1 kart düzeni (bugün, eskiv kartlarında gösterim figürü, refleks kartında son RT, gruplu kondisyon karoları, hazır antrenman kartları), G1 sayı kartları — 12 "Görsel dil" (AC-12.8). *Durum (2026-12-08):* `App/Design/Theme.swift`; `ExerciseCatalog.Group` (04 tablolarının grupları); `HomeLayoutTests` (gruplar, TR/EN metinler). Tam sayfanın metin tanıma testi CI simülatöründe kararsız çıktığı için eklenmedi. Antrenman ekranları değişmedi.
 
+### Hareket Stüdyosu (2026-12-09)
+Yeni hareketin taslağı telefonda, kayıttan üretilir (09 "Hareket Stüdyosu"). Yalnız Beta.
+- [ ] T9.2 Motor: öneri hesabının `SoloEngine`'e taşınması (`solo-calibrate suggest` değişmeden), aday metrikler, metrik seçimi, taslak şablon üretimi, taslak kimliği — 09 (AC-9.10, AC-9.11), 03 (AC-3.8 yeşil kalır). **Bağımlılık:** yok.
+- [ ] T9.3 Uygulama: X8 ve X9, kayıt yer tutucusuyla kayıt, `Studio/` depolama, "Taslak oluştur", "Dene", "Paylaş", "Sil"; TR/EN metinler — 09 (AC-9.12), 12. **Bağımlılık:** T9.2, T5.2 deneme işaretleme.
+
 ## Sonrası (sıra belirlenmedi)
 - Apple Watch uygulaması: canlı nabız (antrenman yansıtma) ve bilekte titreşimli işaret — 08
 - Kickboks ve boks spor paketleri (şablonlar, kataloglar, programlar) — 00, 11

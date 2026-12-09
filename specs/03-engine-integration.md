@@ -214,6 +214,7 @@ Yeni bir hareketin ya da yeniden kalibre edilen bir şablonun **tekrar eşikleri
   - Önerilen şablon ve taslak aynı dizilerle `Calibration` ölçütlerinden geçirilir (sayım doğruluğu, yanlış alarm); ikisi yan yana Markdown raporda gösterilir.
   - Rapor ayrıca dizi ve deneme sayılarını, `R`, `σ` ve `D` değerlerini, önerilen `rep` bloğunu JSON olarak ve uyarıları içerir.
   - `--out` verilirse şablonun önerilen `rep` ile kopyası yazılır: `version` bir artar, `status` `draft` kalır.
+- **Yeri (2026-12-09):** öneri hesabı `SoloEngine`'dedir (`Suggest`), çünkü Hareket Stüdyosu (09) onu telefonda da çalıştırır. `solo-calibrate suggest` aynı hesabı çağırır; komut, girdi, rapor ve `--out` değişmez.
 - **Kapsam dışı:** hata eşikleri. Onlar için `report --sweep faults.<id>.threshold=…` kullanılır.
 - **İşaretli denemeler (2026-11-27):** etiketler `span` taşıyorsa tepe aranmaz. Her denemenin tepesi kendi aralığındaki en derin karedir ve dizi her zaman eşleşir. Hoca denemeleri oynatmada elle işaretlediğinde (09 "Deneme işaretleme") taslak eşikler yanlış olsa da öneri çıkar. `span` yoksa yukarıdaki tepe arama kullanılır; o zaman dışa aktarımın `labels.reps` taşıması için taslağın her denemeyi bulması gerekir.
 

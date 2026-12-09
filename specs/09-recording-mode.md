@@ -77,6 +77,67 @@ Bir kayıt, kamera akışının tek bir kesintisiz parçasıdır (bir set, bir r
 4. Kayıtlar dışa aktarılır, kalibrasyon raporu çalıştırılır, eşikler ve spec (04, 05) güncellenir.
 5. Notlardaki ürün geri bildirimleri (ekran, ses, akış) 13'teki pilot geri bildirim listesine aktarılır.
 
+## Hareket Stüdyosu (2026-12-09)
+Yeni bir hareketin taslak şablonunu telefonda, kayıttan üretmek için. Kayıt modunun üstüne kurulur ve onunla aynı kurallara uyar: yalnız Beta'da derlenir (`RECORDING_MODE`), kayıt modu açık olmadan görünmez, her kayıt rızası olan bir katılımcıyla yapılır, video telefondan çıkmaz. Stüdyo hareket tasarımının **yerini almaz**: form hataları, metinler (`howTo`, `cue`) ve gösterim yine elle yazılır (04). Stüdyo yalnız tekrar ölçüsünü seçer ve eşikleri önerir; taslak repoya insan onayıyla girer (03 "Şablon önerisi").
+
+### Akış
+1. **Yeni hareket** (X8): ad (serbest metin; taslağın hem `tr` hem `en` adı olur), kamera açısı (`side`/`front`), duruş (`standing`/`horizontal`). Taslak kimliği `studio_<ad>`'dır: ad küçük harfe çevrilir, Türkçe harfler ASCII karşılığına (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u), harf ve rakam dışı her dizi `_` olur; boşsa `studio_move`. Aynı kimlik varsa `_2`, `_3` … eklenir.
+2. **Kayıt:** X4 ile aynı ekran, aynı kurulum (alan onayı, 2–3 m, tüm vücut; 00 kural 7). Kayıt şablonu **kayıt yer tutucusudur**: taslağın kimliği, adı, açısı ve duruşu, aday metriklerin hepsi; hiçbir zaman sayım yapmayan bir `rep` ve görünür olduğu sürece hemen tutulan bir hazır duruş. Böylece kayıt sırasında sayım ve form uyarısı çıkmaz; kişi hareketi 8–10 kez yapar, "Durdur" ile biter. Kaydın `meta.templates`'i yer tutucuyu taşır; kayıt taslağa bu kimlikle bağlıdır.
+3. **İşaretleme:** X5'te her deneme "Deneme işaretleme" ile işaretlenir (başlangıç, bitiş, sonuç). Taslak için yalnız işaretli denemeler sayılır.
+4. **Taslak oluştur** (X9): taslağın bütün kayıtları dışa aktarımdaki gibi diziye çevrilir (`RecordingExport.sequence`) ve aşağıdaki seçim ile öneri çalışır. Sonuç ekranı seçilen metriği, ilk üç adayı puanıyla, aynı kayıtlardaki sayım doğruluğunu ve 03'teki uyarıları gösterir. Metrik adları ve uyarılar TR/EN'dir; bunun için öneri, uyarılarının türünü de verir (`small_movement`, `no_return`, `incomplete_deeper`). Taslak cihaza kaydedilir; yeni kayıt ekleyip yeniden oluşturmak taslağın yerine yenisini yazar.
+5. **Dene:** taslak tek hareketlik antrenman olarak açılır (normal antrenman ekranı, kayıt yok). Sayım taslağın eşikleriyle yapılır.
+6. **Paylaş:** paylaşım sayfasıyla taslak JSON'u (`<kimlik>.json`) ve taslağın kayıtlarının landmark dosyaları (yukarıdaki "Dışa aktarma" kuralları, her biri dışa aktarım listesine yazılır). Video ve kare paylaşılamaz.
+7. **Sil:** taslak dosyası silinir. Kayıtlar kayıt kitaplığında kalır ve onun kurallarına (12 ay, rızanın geri çekilmesi) uyar.
+
+### Aday metrikler
+Açıya göre sabit bir liste; her aday 04'teki metrik türleriyle yazılır, yeni metrik türü yoktur.
+
+| Açı | Aday | Tanım |
+|---|---|---|
+| side | `knee` | `angle2d(near_hip, near_knee, near_ankle)` |
+| side | `hip` | `angle2d(near_shoulder, near_hip, near_knee)` |
+| side | `elbow` | `angle2d(near_shoulder, near_elbow, near_wrist)` |
+| side | `shoulder` | `angle2d(near_hip, near_shoulder, near_elbow)` |
+| side | `body_line` | `angle2d(near_shoulder, near_hip, near_ankle)` |
+| side | `torso_lean` | `angleFromVertical(near_hip, near_shoulder)` |
+| side | `wrist_up` | `diffY(near_wrist, near_shoulder)` |
+| side | `knee_up` | `diffY(near_knee, near_hip)` |
+| front | `knee_min`, `knee_max` | iki dizin `angle2d(hip, knee, ankle)` değerinin `min`/`max`'ı |
+| front | `hip_min`, `hip_max` | iki taraf `angle2d(shoulder, hip, knee)` |
+| front | `elbow_min`, `elbow_max` | iki taraf `angle2d(shoulder, elbow, wrist)` |
+| front | `shoulder_min`, `shoulder_max` | iki taraf `angle2d(hip, shoulder, elbow)` |
+| front | `arm_up_min`, `arm_up_max` | iki taraf `diffY(wrist, nose)` |
+| front | `foot_up` | `max(diffY(left_ankle, right_ankle), diffY(right_ankle, left_ankle))` |
+| front | `knee_up` | iki taraf `diffY(knee, hip)`'in `max`'ı |
+
+Yardımcı metrikler (`knee_l`, `knee_r` …) adayın tanımıyla birlikte taslağa girer.
+
+### Metrik seçimi
+- **Girdi:** taslağın dizileri. Her dizide etiket olmalı ve **her etiket `span` taşımalı** (işaretli denemeler). Toplam en az **5 `valid`** deneme gerekir; yoksa "En az 5 doğru deneme işaretle" hatası.
+- **Seri:** her dizi, aday metriklerin hepsini taşıyan yer tutucuyla motordan geçirilir; her adayın motorun gördüğü (yumuşatılmış) değeri kare kare alınır, `NaN` kareler atlanır.
+- **Her aday için** (bütün dizilerin kareleri birlikte):
+  - Dinlenme `R`: hiçbir işaretin içinde olmayan karelerin ortancası. Dinlenme yayılımı `S`: aynı karelerin ortanca mutlak sapması × 1,4826. Gürültü `σ`: 03'teki gibi.
+  - Her `valid` denemenin sapması `e`: aralığındaki karelerden `R`'den en uzak olanın `değer − R`'si.
+  - Yön: `e` değerlerinin ortancasının işareti. Bir `valid` denemenin `e`'si sıfır ya da ters işaretliyse aday elenir (hareketi tutarlı göstermiyor).
+  - `D`: en küçük `|e|` (en zayıf doğru deneme).
+  - Yanlış alarm: işaret dışı karelerin %5'inden fazlası yön doğrultusunda `0,5·D`'ye ulaşıyorsa aday elenir.
+  - Puan: `D / max(S, 3σ, 10⁻⁶)`.
+- En yüksek puanlı aday seçilir; eşitlikte tablodaki sıra. Hiçbir aday kalmazsa ya da en iyi puan 4'ten küçükse "Hareket ayırt edilemedi" hatası (kamera açısı yanlış ya da hareket küçük).
+
+### Taslak şablon
+- `id`, `name` (1. adım), `version: 1`, `status: "draft"`, `type: "reps"`.
+- `camera`: `views` tek açı, `minVisibleLandmarks` seçilen metriğin kullandığı noktalar (tanımdaki sırayla, tekrarsız), `minVisibility: 0.5`, `posture`, `setupHint` (şema zorunlu kılar; açıya göre sabit metin: "Kamerayı yanına / karşına, kalça hizasına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.", EN karşılığıyla).
+- `metrics`: seçilen aday ve yardımcıları.
+- `rep`: önce seçilen metrikle yönü doğru bir başlangıç (`start` = `R + 0,2·D`/`0,3·D`, `target` = `R + 0,8·D`/`0,7·D`, yönle çarpılmış), sonra 03 "Şablon önerisi" bu taslağa ve aynı dizilere uygulanır; önerinin `rep`'i taslağa girer, sürüm 1 kalır.
+- `readyPose`: `<metrik> < <start.enter> for 1000ms` (hedef büyükse) ya da `>` (hedef küçükse).
+- `faults: []`, `smoothing` `one_euro` (`minCutoff` 2,0, `beta` 0,7). `howTo` ve `overlay` yoktur.
+- Taslak `RulePackLoader`'dan geçmelidir; geçmezse kaydedilmez.
+
+### Depolama ve sınırlar
+- Taslaklar uygulama kapsayıcısında, `Studio/` dizininde: taslak tanımı (ad, açı, duruş, oluşturma zamanı) ve varsa üretilen şablon. Kayıt kitaplığıyla aynı koruma (`NSFileProtectionComplete`, yedekten hariç).
+- Taslaklar **yalnız stüdyo ekranından** açılır: ana sayfa, programlar, istatistik ve HealthKit onları görmez; `ExerciseCatalog` yalnız uygulama paketindeki şablonları yükler. Stüdyo ekranları ve taslak deposu `SoloRecording`'dedir; App Store derlemesinde yoktur (AC-2.3). Motordaki seçim ve öneri hesabı saf hesaptır, dosya ya da kamera kullanmaz.
+- "Dene" antrenmanı istatistiğe ve seans kaydına yazılmaz.
+
 ## Kabul kriterleri
 - AC-9.1: Release derlemesinde kayıt modu yoktur (AC-2.3); Beta'da ayardan açılmadan kayıt başlatılamaz.
 - AC-9.2: Rıza kaydı olmayan ya da rızası geri çekilmiş katılımcıyla kayıt başlatılamaz; 18 yaş kutusu işaretlenmeden rıza tamamlanamaz (UI testi).
@@ -87,6 +148,9 @@ Bir kayıt, kamera akışının tek bir kesintisiz parçasıdır (bir set, bir r
 - AC-9.7: Rıza geri çekilince o katılımcının tüm kayıt paketleri silinir; dosya sisteminde kalıntı yoktur (test).
 - AC-9.8: Kayıt dosyaları yedekten hariçtir ve `NSFileProtectionComplete` sınıfındadır (test).
 - AC-9.9: Mikrofon izni istenmez; video dosyasında ses izi yoktur.
+- AC-9.10: Stüdyo metrik seçimi (sentetik, işaretli, gürültülü diziler, iki tohum): seçilen aday hareketin çalıştırdığı eklemdendir: yandan squat → `knee` ya da `hip`; yandan şınav → `elbow`, `shoulder` ya da `wrist_up` (omzun ellere göre yüksekliği de şınavın derinliğidir); önden yana lunge → `knee_min` ya da `hip_min`; önden jumping jack → `arm_up_min`, `arm_up_max`, `shoulder_min` ya da `shoulder_max`. Üretilen taslak `RulePackLoader`'dan geçer, aynı dizilerde ve başka tohumla üretilmiş dizilerde `valid` denemeleri %100 sayar (test).
+- AC-9.11: 5'ten az `valid` işaretli deneme, `span`'sız etiketli dizi ya da hareketsiz (yalnız gürültü) dizi taslak üretmez; her biri kendi hatasını verir (test). Taslak kimliği kuralı (Türkçe harfler, boş ad, çakışma) testlidir.
+- AC-9.12: Stüdyo yalnız Beta'dadır ve kayıt modu kapalıyken görünmez; taslaklar `ExerciseCatalog`'a girmez; taslak paylaşımında yalnız şablon JSON'u ve landmark dosyaları vardır (uygulama testi).
 
 ## Açık sorular
 1. **Hukuki metin:** KVKK aydınlatma ve açık rıza metni bir hukukçuya okutulmalı. Bireysel geliştirici olarak veri sorumlusu kimdir, VERBİS kaydı gerekir mi?
