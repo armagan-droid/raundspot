@@ -81,6 +81,7 @@ private func tempDirectory(_ files: [String: String]) throws -> URL {
         seq.labels = seq.labels!.map { RepLabel(outcome: $0.outcome, faults: $0.faults) }
         let searched = try Suggest.suggest(pack: draft(), sequences: [seq])
         #expect(!searched.warnings.isEmpty)
+        #expect(searched.warningKinds.contains(.incompleteDeeper) && searched.warningKinds.count == searched.warnings.count)
     }
 
     @Test func withoutValidAttemptsThereIsNoSuggestion() throws {
