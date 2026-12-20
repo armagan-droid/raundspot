@@ -114,7 +114,8 @@ Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarıs�
 | X6 | Yeniden oynat | Parametre/sürüm seçimi, değer taraması, sonuç tablosu ve eski/yeni olay şeritleri |
 | X7 | Dışa aktar | Seçili kayıtlar → landmark JSON (video yok), paylaşım sayfası |
 | X8 | Hareket Stüdyosu | Taslak listesi (ad, açı, kayıt ve işaretli deneme sayısı, taslak var/yok); "Yeni hareket": ad, açı, duruş (09 "Hareket Stüdyosu") |
-| X9 | Taslak | Kayıtları (X5'e gider), "Kaydet" (katılımcı seçimi, X4), "Taslak oluştur" ve sonucu (seçilen metrik, ilk üç aday ve puanı, sayım doğruluğu, uyarılar), "Dene", "Paylaş", "Sil" |
+| X9 | Taslak | Kayıtları (X5'e gider), "Kaydet" (katılımcı seçimi, X4), "Taslak oluştur" ve sonucu (seçilen metrik, ilk üç aday ve puanı, sayım doğruluğu, uyarılar), gösterim (taslak varsa: döngülü önizleme, "Gösterim çıkar" / "Düzenle" (X10), taslağın gösterimi sayıp saymadığı), "Dene", "Paylaş", "Sil" |
+| X10 | Poz düzenleyici | Büyük çöp adam (seçili kare, ilk kare soluk), sürüklenebilir eklemler, zaman çubuğu, oynat/duraklat, yayılım seçimi (bu kare / yakın kareler / tüm döngü), hız, geri al, "Kayıttan yeniden çıkar", sayım durumu, "Kaydet" (09 "Gösterim") |
 
 ## E) Hata durumları
 | # | Durum | İçerik |

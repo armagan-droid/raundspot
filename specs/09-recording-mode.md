@@ -78,7 +78,7 @@ Bir kayıt, kamera akışının tek bir kesintisiz parçasıdır (bir set, bir r
 5. Notlardaki ürün geri bildirimleri (ekran, ses, akış) 13'teki pilot geri bildirim listesine aktarılır.
 
 ## Hareket Stüdyosu (2026-12-09)
-Yeni bir hareketin taslak şablonunu telefonda, kayıttan üretmek için. Kayıt modunun üstüne kurulur ve onunla aynı kurallara uyar: yalnız Beta'da derlenir (`RECORDING_MODE`), kayıt modu açık olmadan görünmez, her kayıt rızası olan bir katılımcıyla yapılır, video telefondan çıkmaz. Stüdyo hareket tasarımının **yerini almaz**: form hataları, metinler (`howTo`, `cue`) ve gösterim yine elle yazılır (04). Stüdyo yalnız tekrar ölçüsünü seçer ve eşikleri önerir; taslak repoya insan onayıyla girer (03 "Şablon önerisi").
+Yeni bir hareketin taslak şablonunu telefonda, kayıttan üretmek için. Kayıt modunun üstüne kurulur ve onunla aynı kurallara uyar: yalnız Beta'da derlenir (`RECORDING_MODE`), kayıt modu açık olmadan görünmez, her kayıt rızası olan bir katılımcıyla yapılır, video telefondan çıkmaz. Stüdyo hareket tasarımının **yerini almaz**: form hataları ve metinler (`howTo`, `cue`) yine elle yazılır (04). Stüdyo tekrar ölçüsünü seçer, eşikleri önerir ve gösterim animasyonunun ilk hâlini kayıttan çıkarır (aşağıda "Gösterim"); taslak ve gösterim repoya insan onayıyla girer (03 "Şablon önerisi").
 
 ### Akış
 1. **Yeni hareket** (X8): ad (serbest metin; taslağın hem `tr` hem `en` adı olur), kamera açısı (`side`/`front`), duruş (`standing`/`horizontal`). Taslak kimliği `studio_<ad>`'dır: ad küçük harfe çevrilir, Türkçe harfler ASCII karşılığına (ç→c, ğ→g, ı→i, ö→o, ş→s, ü→u), harf ve rakam dışı her dizi `_` olur; boşsa `studio_move`. Aynı kimlik varsa `_2`, `_3` … eklenir.
@@ -86,8 +86,8 @@ Yeni bir hareketin taslak şablonunu telefonda, kayıttan üretmek için. Kayıt
 3. **İşaretleme:** X5'te her deneme "Deneme işaretleme" ile işaretlenir (başlangıç, bitiş, sonuç). Taslak için yalnız işaretli denemeler sayılır.
 4. **Taslak oluştur** (X9): taslağın bütün kayıtları dışa aktarımdaki gibi diziye çevrilir (`RecordingExport.sequence`) ve aşağıdaki seçim ile öneri çalışır. Sonuç ekranı seçilen metriği, ilk üç adayı puanıyla, aynı kayıtlardaki sayım doğruluğunu ve 03'teki uyarıları gösterir. Metrik adları ve uyarılar TR/EN'dir; bunun için öneri, uyarılarının türünü de verir (`small_movement`, `no_return`, `incomplete_deeper`). Taslak cihaza kaydedilir; yeni kayıt ekleyip yeniden oluşturmak taslağın yerine yenisini yazar.
 5. **Dene:** taslak tek hareketlik antrenman olarak açılır (normal antrenman ekranı, kayıt yok). Sayım taslağın eşikleriyle yapılır.
-6. **Paylaş:** paylaşım sayfasıyla taslak JSON'u (`<kimlik>.json`) ve taslağın kayıtlarının landmark dosyaları (yukarıdaki "Dışa aktarma" kuralları, her biri dışa aktarım listesine yazılır). Video ve kare paylaşılamaz.
-7. **Sil:** taslak dosyası silinir. Kayıtlar kayıt kitaplığında kalır ve onun kurallarına (12 ay, rızanın geri çekilmesi) uyar.
+6. **Paylaş:** paylaşım sayfasıyla taslak JSON'u (`<kimlik>.json`), varsa gösterimi (`<kimlik>.demo.json`) ve taslağın kayıtlarının landmark dosyaları (yukarıdaki "Dışa aktarma" kuralları, her biri dışa aktarım listesine yazılır). Video ve kare paylaşılamaz.
+7. **Sil:** taslak dosyası ve gösterimi silinir. Kayıtlar kayıt kitaplığında kalır ve onun kurallarına (12 ay, rızanın geri çekilmesi) uyar.
 
 ### Aday metrikler
 Açıya göre sabit bir liste; her aday 04'teki metrik türleriyle yazılır, yeni metrik türü yoktur.
@@ -133,9 +133,34 @@ Yardımcı metrikler (`knee_l`, `knee_r` …) adayın tanımıyla birlikte tasla
 - `faults: []`, `smoothing` `one_euro` (`minCutoff` 2,0, `beta` 0,7). `howTo` ve `overlay` yoktur.
 - Taslak `RulePackLoader`'dan geçmelidir; geçmezse kaydedilmez.
 
+### Gösterim (2026-12-20)
+Taslağın gösterim animasyonu (04 "Gösterim animasyonu", S1 ve T1'deki döngülü çöp adam) önce kayıttan otomatik çıkarılır, sonra poz düzenleyicide (X10) elle düzeltilir. Yalnız landmark noktaları kullanılır, video kullanılmaz. Gösterim taslaktan sonra yapılır: çıkarma ve kontrol taslağın `rep` metriğini kullanır.
+
+**Otomatik çıkarma:**
+1. **Adaylar:** bütün `valid` işaretli denemeler. Her dizi taslakla motordan geçirilir; denemenin sapması `e`, aralığındaki rep metriği değerlerinden dinlenmeye (işaret dışı karelerin ortancası) en uzak olanın farkıdır ("Metrik seçimi"ndeki gibi). Adaylar `|e − ortanca(e)|` küçükten büyüğe sıralanır (en tipik deneme önce); eşitlikte kayıt ve zaman sırası.
+2. **Pencere:** denemenin işaret aralığı `[başlangıç, bitiş]`. 500 ms'den kısa pencere atlanır.
+3. **Eksik noktalar:** görünürlüğü 0,5'ten düşük nokta o karede eksiktir ve zamanda komşu karelerden doğrusal doldurulur (pencerenin başında ve sonunda en yakın değer). Bir eklemi pencerenin karelerinin %20'sinden fazlasında eksik olan deneme atlanır.
+4. **Yandan:** uzak tarafın eklemleri yakın tarafınkine eşitlenir (yakın taraf `chooseNearSide`); mevcut yan gösterimler gibi tek çizgi çizilir.
+5. **Örnekleme:** pencere 100 ms aralıkla doğrusal ara değerle örneklenir (`frameMs: 100`).
+6. **Dikiş:** son kareyle ilk kare arasındaki fark `d = f₀ − fₙ₋₁` kareler boyunca doğrusal dağıtılır (`fᵢ += d · i/(n−1)`); son kare ilk kareye eşit olur ve atılır. Sonra her koordinat dairesel 3 karelik ortalamayla yumuşatılır.
+7. **Koordinat:** `x` görüntü oranıyla (`imageAspect`) çarpılır, `aspect: 1` yazılır. Döngünün bütün karelerini kapsayan kutu ortalanır (merkez 0,5; 0,5) ve uzun kenarı 0,8 olacak biçimde tek ölçekle büyütülür ya da küçültülür. Açılar ve oranlar değişmez.
+8. **Kontrol:** gösterim, AC-4.10'daki gibi iki döngü taslakla motordan geçirilir. Döngü başına tam 1 `valid` tekrar ve hiç hata varsa kabul edilir; yoksa sıradaki aday denenir. Hiçbiri tutmazsa "Gösterim çıkarılamadı" hatası.
+
+Sonuç `exercise` olarak taslağın kimliğini, `view` olarak taslağın açısını taşır; `extra` yoktur.
+
+**Poz düzenleyici (X10):**
+- Gösterim döngüyle oynar; zaman çubuğuyla kare seçilir, oynat/duraklat vardır. Seçili kare büyük çizilir, eklemler tutulabilir noktalardır; ilk kare soluk arka plan olarak görünür.
+- Seçili karede bir eklem sürüklenir. **Yayılım** seçilir: "Bu kare" (yalnız o kare), "Yakın kareler" (`k` kare uzaklıktaki kareye farkın `½(1 + cos(πk/4))` katı, `|k| ≤ 3`, döngü dairesel) ve "Tüm döngü" (aynı fark her kareye).
+- Yandan gösterimde bir eklem ikiziyle (sol/sağ) birlikte taşınır; tek çizgi bozulmaz.
+- **Hız:** `frameMs` 50–200 ms arasında, 10 ms adımla.
+- **Geri al** (son 20 düzenleme) ve **"Kayıttan yeniden çıkar"** (onayla; düzenlemeler gider).
+- Her düzenlemeden sonra kontrol (8. madde) yeniden çalışır ve sonuç görünür: "Taslak bunu 1 doğru tekrar sayıyor" ya da "Taslak bunu saymıyor". Sayılmayan gösterim de kaydedilebilir; X9 durumu gösterir. Repoya girmesi için AC-4.10 geçmelidir.
+- **Kaydet:** `Studio/<kimlik>.demo.json`. Taslak yeniden oluşturulunca gösterim kalır, kontrol yeni taslakla yeniden çalışır.
+- **Dene:** taslak denenirken S1 ve T1'de bu gösterim, taslağın izleriyle oynar.
+
 ### Depolama ve sınırlar
-- Taslaklar uygulama kapsayıcısında, `Studio/` dizininde: taslak tanımı (ad, açı, duruş, oluşturma zamanı) ve varsa üretilen şablon. Kayıt kitaplığıyla aynı koruma (`NSFileProtectionComplete`, yedekten hariç).
-- Taslaklar **yalnız stüdyo ekranından** açılır: ana sayfa, programlar, istatistik ve HealthKit onları görmez; `ExerciseCatalog` yalnız uygulama paketindeki şablonları yükler. Stüdyo ekranları ve taslak deposu `SoloRecording`'dedir; App Store derlemesinde yoktur (AC-2.3). Motordaki seçim ve öneri hesabı saf hesaptır, dosya ya da kamera kullanmaz.
+- Taslaklar uygulama kapsayıcısında, `Studio/` dizininde: taslak tanımı (ad, açı, duruş, oluşturma zamanı), varsa üretilen şablon ve gösterim. Kayıt kitaplığıyla aynı koruma (`NSFileProtectionComplete`, yedekten hariç).
+- Taslaklar **yalnız stüdyo ekranından** açılır: ana sayfa, programlar, istatistik ve HealthKit onları görmez; `ExerciseCatalog` yalnız uygulama paketindeki şablonları yükler. Stüdyo ekranları ve taslak deposu `SoloRecording`'dedir; App Store derlemesinde yoktur (AC-2.3). Motordaki seçim, öneri, gösterim çıkarma ve düzenleme hesabı saf hesaptır, dosya ya da kamera kullanmaz.
 - "Dene" antrenmanı istatistiğe ve seans kaydına yazılmaz.
 
 ## Kabul kriterleri
@@ -150,7 +175,9 @@ Yardımcı metrikler (`knee_l`, `knee_r` …) adayın tanımıyla birlikte tasla
 - AC-9.9: Mikrofon izni istenmez; video dosyasında ses izi yoktur.
 - AC-9.10: Stüdyo metrik seçimi (sentetik, işaretli, gürültülü diziler, iki tohum): seçilen aday hareketin çalıştırdığı eklemdendir: yandan squat → `knee` ya da `hip`; yandan şınav → `elbow`, `shoulder` ya da `wrist_up` (omzun ellere göre yüksekliği de şınavın derinliğidir); önden yana lunge → `knee_min` ya da `hip_min`; önden jumping jack → `arm_up_min`, `arm_up_max`, `shoulder_min` ya da `shoulder_max`. Üretilen taslak `RulePackLoader`'dan geçer, aynı dizilerde ve başka tohumla üretilmiş dizilerde `valid` denemeleri %100 sayar (test).
 - AC-9.11: 5'ten az `valid` işaretli deneme, `span`'sız etiketli dizi ya da hareketsiz (yalnız gürültü) dizi taslak üretmez; her biri kendi hatasını verir (test). Taslak kimliği kuralı (Türkçe harfler, boş ad, çakışma) testlidir.
-- AC-9.12: Stüdyo yalnız Beta'dadır ve kayıt modu kapalıyken görünmez; taslaklar `ExerciseCatalog`'a girmez; taslak paylaşımında yalnız şablon JSON'u ve landmark dosyaları vardır (uygulama testi).
+- AC-9.12: Stüdyo yalnız Beta'dadır ve kayıt modu kapalıyken görünmez; taslaklar `ExerciseCatalog`'a girmez; taslak paylaşımında yalnız şablon JSON'u, gösterim ve landmark dosyaları vardır (uygulama testi).
+- AC-9.13: Gösterim çıkarma (sentetik, işaretli diziler): yandan squat ve önden jumping jack taslağından çıkan gösterim `ExerciseDemo.parse`'tan geçer, taslakla iki döngüde döngü başına 1 `valid` tekrar verir ve hata vermez; `aspect` 1, kutu merkezi (0,5; 0,5), uzun kenarı 0,8; yandan sol ve sağ eklemler eşit; ilk kareyle son kare arasındaki atlama, komşu kareler arasındaki en büyük atlamadan büyük değildir. Bir eklemi %20'den fazla eksik deneme atlanır; tipik deneme önce seçilir; hiçbir aday tutmazsa hata (test).
+- AC-9.14: Poz düzenleyici: "Bu kare" yalnız o kareyi, "Yakın kareler" yalnız ±3 kareyi ağırlıklarla (döngü sınırında sarılarak), "Tüm döngü" her kareyi aynı farkla değiştirir; yandan ikiz eklem birlikte taşınır; hız 50–200 ms'ye sınırlanır; geri al önceki hâle döner. Gösterim taslakla kaydedilir, yüklenir, silinir ve paylaşıma girer (test).
 
 ## Açık sorular
 1. **Hukuki metin:** KVKK aydınlatma ve açık rıza metni bir hukukçuya okutulmalı. Bireysel geliştirici olarak veri sorumlusu kimdir, VERBİS kaydı gerekir mi?
