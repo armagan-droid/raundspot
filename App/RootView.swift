@@ -80,17 +80,38 @@ struct RootView: SwiftUI.View {
                             Button { prepare(w, packs: byId) } label: { WorkoutCard(workout: w, wide: true) }.buttonStyle(.plain)
                         }
                         ForEach(ExerciseCatalog.grouped(packs.filter { !ExerciseCatalog.techniqueIds.contains($0.pack.id) }), id: \.group) { g in
-                            Label { Text(g.group.title).font(.headline) } icon: {
-                                Image(systemName: g.group.symbol).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                            HStack {
+                                Label { Text(g.group.title).font(.headline) } icon: {
+                                    Image(systemName: g.group.symbol).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                                }
+                                .accessibilityAddTraits(.isHeader)
+                                Spacer()
+                                if g.packs.count > ExerciseCatalog.tilesPerGroup {
+                                    NavigationLink {
+                                        MoveLibrary(packs: packs, start: startSingle, group: LibraryGroup(g.group))
+                                    } label: {
+                                        Text("home.all \(g.packs.count)").font(.subheadline)
+                                    }
+                                }
                             }
                             .padding(.top, 6)
-                            .accessibilityAddTraits(.isHeader)
                             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                                ForEach(g.packs, id: \.pack.id) { loaded in
+                                ForEach(g.packs.prefix(ExerciseCatalog.tilesPerGroup), id: \.pack.id) { loaded in
                                     Button { startSingle(loaded) } label: { MoveCard(loaded: loaded, width: nil) }.buttonStyle(.plain)
                                 }
                             }
                         }
+                        NavigationLink {
+                            MoveLibrary(packs: packs, start: startSingle)
+                        } label: {
+                            Label("library.title", systemImage: "square.grid.2x2")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(Theme.cardSurface, in: .rect(cornerRadius: Theme.cornerRadius))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 6)
                     }
                     VStack(alignment: .leading, spacing: 12) {
                         SectionTitle(title: "list.workouts", symbol: "list.bullet.rectangle.portrait")
@@ -350,6 +371,7 @@ struct MoveCard: SwiftUI.View {
                 Label(front ? "list.view.front" : "list.view.side", systemImage: front ? "person.fill" : "figure.walk")
                     .font(.caption).foregroundStyle(.secondary).labelStyle(.titleAndIcon)
                 if loaded.pack.status == .draft { Pill(text: "list.draft") }
+                if ExerciseCatalog.trial.contains(loaded.pack.id) { Pill(text: "list.trial", color: .orange) }
             }
         }
         .padding(12)
@@ -367,6 +389,7 @@ struct MoveCard: SwiftUI.View {
         let view = loaded.pack.camera.views.contains(.front) ? String(localized: "list.view.front") : String(localized: "list.view.side")
         var parts = [Lang.text(loaded.pack.name), view]
         if loaded.pack.status == .draft { parts.append(String(localized: "list.draft")) }
+        if ExerciseCatalog.trial.contains(loaded.pack.id) { parts.append(String(localized: "list.trial")) }
         return parts.joined(separator: ", ")
     }
 }

@@ -1,0 +1,69 @@
+import Foundation
+import SoloEngine
+import Testing
+@testable import GymSpotSolo
+
+/// AC-12.9: the movement library (H5) and H1's tiles per group.
+@MainActor @Suite("Movement library (AC-12.9)") struct MoveLibraryTests {
+    private let packs = ExerciseCatalog.load()
+
+    @Test func everyTemplateIsListedOnceInExactlyOneGroup() {
+        let all = MoveLibraryFilter.filter(packs, group: .all, view: .all, query: "")
+        #expect(all.map(\.pack.id) == packs.map(\.pack.id))
+        var seen: [String] = []
+        for g in LibraryGroup.allCases where g != .all {
+            seen += MoveLibraryFilter.filter(packs, group: g, view: .all, query: "").map(\.pack.id)
+        }
+        #expect(seen.sorted() == packs.map(\.pack.id).sorted(), "a template in no group or in two")
+        for p in packs { #expect(LibraryGroup.of(p.pack.id) != nil, "\(p.pack.id)") }
+    }
+
+    @Test func theViewFilterSplitsFrontAndSide() {
+        let front = MoveLibraryFilter.filter(packs, group: .all, view: .front, query: "")
+        let side = MoveLibraryFilter.filter(packs, group: .all, view: .side, query: "")
+        #expect(front.allSatisfy { $0.pack.camera.views.contains(.front) } && side.allSatisfy { $0.pack.camera.views.contains(.side) })
+        #expect(front.count + side.count == packs.count)
+        #expect(front.contains { $0.pack.id == "sumo_squat" } && side.contains { $0.pack.id == "teep" })
+    }
+
+    @Test func searchMatchesBothLanguagesIgnoringCaseAndTurkishLetters() {
+        func ids(_ q: String, _ g: LibraryGroup = .all) -> [String] { MoveLibraryFilter.filter(packs, group: g, view: .all, query: q).map(\.pack.id) }
+        #expect(ids("ÇAPRAZ") == ["curtsy_lunge"])
+        #expect(ids("capraz") == ["curtsy_lunge"])
+        #expect(ids("curtsy") == ["curtsy_lunge"])
+        #expect(ids("  şınav ").contains("incline_pushup") && ids("push-up").contains("decline_pushup"))
+        #expect(ids("teep", .legs).isEmpty && ids("teep", .strikes) == ["teep"])
+        #expect(ids("zzz").isEmpty)
+    }
+
+    @Test func groupsHoldTheirMoves() {
+        func ids(_ g: LibraryGroup) -> Set<String> { Set(MoveLibraryFilter.filter(packs, group: g, view: .all, query: "").map(\.pack.id)) }
+        #expect(ids(.eskiv) == Set(ExerciseCatalog.eskivIds))
+        #expect(ids(.strikes) == ["teep", "knee_strike", "check"])
+        #expect(ids(.cardio).isSuperset(of: ["knee_drive", "tuck_jump", "burpee"]))
+        #expect(ids(.push).isSuperset(of: ["incline_pushup", "decline_pushup"]))
+    }
+
+    @Test func trialTemplatesAreLabelled() throws {
+        let burpee = try #require(packs.first { $0.pack.id == "burpee" })
+        #expect(MoveCard.spoken(burpee).contains(String(localized: "list.trial")))
+        let squat = try #require(packs.first { $0.pack.id == "squat" })
+        #expect(!MoveCard.spoken(squat).contains(String(localized: "list.trial")))
+    }
+
+    @Test func homeShowsAtMostFourTilesAGroupAndBigGroupsLinkToTheLibrary() {
+        #expect(ExerciseCatalog.tilesPerGroup == 4)
+        let groups = ExerciseCatalog.grouped(packs.filter { !ExerciseCatalog.techniqueIds.contains($0.pack.id) })
+        #expect(groups.contains { $0.packs.count > ExerciseCatalog.tilesPerGroup }, "some group needs the library link")
+    }
+
+    @Test func libraryTextsAreTranslated() throws {
+        let keys = ["home.all %lld", "library.title", "library.search", "library.empty", "library.all", "library.group.eskiv",
+                    "library.view", "list.trial", "home.strikes"]
+        for lang in ["tr", "en"] {
+            let path = try #require(Bundle.main.path(forResource: lang, ofType: "lproj"), "\(lang)")
+            let bundle = try #require(Bundle(path: path))
+            for k in keys { #expect(bundle.localizedString(forKey: k, value: "∅", table: nil) != "∅", "\(lang) \(k)") }
+        }
+    }
+}

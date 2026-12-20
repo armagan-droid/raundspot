@@ -380,6 +380,24 @@
         }
       }
     },
+    "home.all %lld": {
+      "comment": "Movement library and home groups (specs/12 H1, H5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All (%lld)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümü (%lld)"
+          }
+        }
+      }
+    },
     "home.blocks %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -687,6 +705,114 @@
         }
       }
     },
+    "library.all": {
+      "comment": "Movement library and home groups (specs/12 H1, H5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hepsi"
+          }
+        }
+      }
+    },
+    "library.empty": {
+      "comment": "Movement library and home groups (specs/12 H1, H5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No movements found"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareket bulunamadı"
+          }
+        }
+      }
+    },
+    "library.group.eskiv": {
+      "comment": "Movement library and home groups (specs/12 H1, H5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evasions"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eskiv"
+          }
+        }
+      }
+    },
+    "library.search": {
+      "comment": "Movement library and home groups (specs/12 H1, H5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search movements"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareket ara"
+          }
+        }
+      }
+    },
+    "library.title": {
+      "comment": "Movement library and home groups (specs/12 H1, H5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All movements"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm hareketler"
+          }
+        }
+      }
+    },
+    "library.view": {
+      "comment": "Movement library and home groups (specs/12 H1, H5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera"
+          }
+        }
+      }
+    },
     "list.draft": {
       "extractionState": "manual",
       "localizations": {
@@ -734,6 +860,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tek hareket"
+          }
+        }
+      }
+    },
+    "list.trial": {
+      "comment": "Movement library and home groups (specs/12 H1, H5).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measuring in trial"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ölçüm denemede"
           }
         }
       }
