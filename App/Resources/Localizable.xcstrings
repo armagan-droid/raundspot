@@ -4955,6 +4955,132 @@
         }
       }
     },
+    "studio.demo": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gösterim"
+          }
+        }
+      }
+    },
+    "studio.demo.counts": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft counts this as 1 correct rep."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslak bunu 1 doğru tekrar sayıyor."
+          }
+        }
+      }
+    },
+    "studio.demo.edit": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzenle"
+          }
+        }
+      }
+    },
+    "studio.demo.error": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't extract a demo: no marked correct attempt gives one the draft counts."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gösterim çıkarılamadı: işaretli doğru denemelerin hiçbiri taslağın saydığı bir gösterim vermiyor."
+          }
+        }
+      }
+    },
+    "studio.demo.footer": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extracted from the most typical marked correct attempt; only the joint points are used, never the video."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşaretli doğru denemelerin en tipik olanından çıkarılır; yalnız eklem noktaları kullanılır, video kullanılmaz."
+          }
+        }
+      }
+    },
+    "studio.demo.make": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extract demo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gösterim çıkar"
+          }
+        }
+      }
+    },
+    "studio.demo.not_counted": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The draft does not count this."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taslak bunu saymıyor."
+          }
+        }
+      }
+    },
     "studio.draft": {
       "comment": "Movement Studio, Beta only (specs/09).",
       "extractionState": "manual",
@@ -5041,6 +5167,258 @@
           "stringUnit": {
             "state": "translated",
             "value": "Henüz hareket yok"
+          }
+        }
+      }
+    },
+    "studio.editor.frame %lld %lld": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frame %1$lld of %2$lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kare %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "studio.editor.hint": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause, pick a frame and drag a joint. The faint figure is the first frame."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duraklat, bir kare seç ve bir eklemi sürükle. Soluk figür ilk karedir."
+          }
+        }
+      }
+    },
+    "studio.editor.pause": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duraklat"
+          }
+        }
+      }
+    },
+    "studio.editor.play": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oynat"
+          }
+        }
+      }
+    },
+    "studio.editor.reextract": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Re-extract from recordings"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıttan yeniden çıkar"
+          }
+        }
+      }
+    },
+    "studio.editor.reextract.footer": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your edits will be lost."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzenlemeler gider."
+          }
+        }
+      }
+    },
+    "studio.editor.save": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydet"
+          }
+        }
+      }
+    },
+    "studio.editor.speed %lld": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed: %lld ms per frame"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hız: kare başına %lld ms"
+          }
+        }
+      }
+    },
+    "studio.editor.spread": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spread"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yayılım"
+          }
+        }
+      }
+    },
+    "studio.editor.spread.frame": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This frame"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kare"
+          }
+        }
+      }
+    },
+    "studio.editor.spread.loop": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole loop"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm döngü"
+          }
+        }
+      }
+    },
+    "studio.editor.spread.near": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nearby frames"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yakın kareler"
+          }
+        }
+      }
+    },
+    "studio.editor.title": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pose editor"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poz düzenleyici"
+          }
+        }
+      }
+    },
+    "studio.editor.undo": {
+      "comment": "Movement Studio demo, Beta only (specs/09 \"Gösterim\").",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geri al"
           }
         }
       }

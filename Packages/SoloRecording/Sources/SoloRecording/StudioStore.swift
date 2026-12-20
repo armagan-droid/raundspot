@@ -27,6 +27,7 @@ public final class StudioStore {
 
     private func definitionURL(_ id: String) -> URL { root.appendingPathComponent("\(id).def.json") }
     private func draftURL(_ id: String) -> URL { root.appendingPathComponent("\(id).json") }
+    private func demoURL(_ id: String) -> URL { root.appendingPathComponent("\(id).demo.json") }
 
     public func definitions() -> [Definition] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
@@ -57,9 +58,20 @@ public final class StudioStore {
         try Data((pack.serialized(indent: 2) + "\n").utf8).write(to: draftURL(id), options: [.atomic, .completeFileProtection])
     }
 
-    /// Deletes the definition and the draft; recordings stay in the library under its rules (specs/09 "Akış" 7).
+    /// The draft's demo animation (specs/09 "Gösterim"), if made.
+    public func demo(_ id: String) -> ExerciseDemo? {
+        guard let json = try? JSONValue.parse(contentsOf: demoURL(id)) else { return nil }
+        return try? ExerciseDemo.parse(json)
+    }
+
+    /// Replaces the demo; rebuilding the draft keeps it.
+    public func saveDemo(_ demo: ExerciseDemo, for id: String) throws {
+        try Data((demo.json.serialized() + "\n").utf8).write(to: demoURL(id), options: [.atomic, .completeFileProtection])
+    }
+
+    /// Deletes the definition, the draft and its demo; recordings stay in the library under its rules (specs/09 "Akış" 7).
     public func delete(_ id: String) throws {
-        for url in [definitionURL(id), draftURL(id)] where FileManager.default.fileExists(atPath: url.path) {
+        for url in [definitionURL(id), draftURL(id), demoURL(id)] where FileManager.default.fileExists(atPath: url.path) {
             try FileManager.default.removeItem(at: url)
         }
     }
@@ -82,13 +94,18 @@ public final class StudioStore {
     }
 
     /// The draft and its recordings' landmark files, written to `outDir` for the share sheet (specs/09 "Akış" 6):
-    /// `<id>.json` and one `.json.gz` per recording; never a video. Each export goes into its recording's list.
+    /// `<id>.json`, `<id>.demo.json` if there is a demo, and one `.json.gz` per recording; never a video. Each export goes into its recording's list.
     public func shareFiles(_ id: String, in lib: RecordingLibrary, to outDir: URL) throws -> [URL] {
         guard let pack = draft(id) else { return [] }
         try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
         let draftOut = outDir.appendingPathComponent("\(id).json")
         try Data((pack.serialized(indent: 2) + "\n").utf8).write(to: draftOut, options: .atomic)
         var out = [draftOut]
+        if let demo = demo(id) {
+            let demoOut = outDir.appendingPathComponent("\(id).demo.json")
+            try Data((demo.json.serialized() + "\n").utf8).write(to: demoOut, options: .atomic)
+            out.append(demoOut)
+        }
         for r in recordings(id, in: lib) {
             out.append(try RecordingExport.export(package: r.url, consentVersion: RecordingLibrary.consentVersion,
                                                   templateVersions: [id: 1], to: outDir))

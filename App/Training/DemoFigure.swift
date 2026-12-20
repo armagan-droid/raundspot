@@ -62,13 +62,13 @@ struct DemoPanel: SwiftUI.View {
         }
     }
 
-    private static let bones: [(LandmarkName, LandmarkName)] = [
+    static let bones: [(LandmarkName, LandmarkName)] = [
         (.leftShoulder, .rightShoulder), (.leftShoulder, .leftElbow), (.leftElbow, .leftWrist),
         (.rightShoulder, .rightElbow), (.rightElbow, .rightWrist), (.leftShoulder, .leftHip), (.rightShoulder, .rightHip),
         (.leftHip, .rightHip), (.leftHip, .leftKnee), (.leftKnee, .leftAnkle), (.rightHip, .rightKnee), (.rightKnee, .rightAnkle),
     ]
 
-    private static func stick(_ pose: [LandmarkName: GuidePoint], _ ctx: inout GraphicsContext, _ m: GuideDrawing.Map,
+    static func stick(_ pose: [LandmarkName: GuidePoint], _ ctx: inout GraphicsContext, _ m: GuideDrawing.Map,
                               color: Color, width: CGFloat) {
         func pt(_ n: LandmarkName) -> CGPoint { m.pt(pose[n]!) }
         var path = Path()

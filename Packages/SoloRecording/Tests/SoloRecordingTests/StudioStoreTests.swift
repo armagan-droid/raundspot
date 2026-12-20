@@ -84,7 +84,7 @@ import SoloPose
         #expect(loaded.pack.id == d.id && loaded.pack.camera.views == [.front])
     }
 
-    /// Record → mark → build → save → share → delete (AC-9.12).
+    /// Record → mark → build → save → demo → share → delete (AC-9.12, AC-9.14).
     @Test func fromRecordingToSharedDraft() async throws {
         let (lib, store) = try setUp()
         let d = try store.create(name: "Squat", view: .side, posture: .standing, at: now)
@@ -102,16 +102,27 @@ import SoloPose
         try store.saveDraft(r.pack, for: d.id)
         #expect(store.draft(d.id) == r.pack)
 
-        // the share holds the draft and landmark files only
+        // the demo, from the same recordings (specs/09 "Gösterim")
+        #expect(store.demo(d.id) == nil)
+        let x = try StudioDemo.extract(pack: r.pack, sequences: seqs)
+        try store.saveDemo(x.demo, for: d.id)
+        #expect(store.demo(d.id) == x.demo)
+        var edited = DemoEditor(x.demo)
+        edited.setFrameMs(150)
+        try store.saveDemo(edited.demo, for: d.id)
+        #expect(store.demo(d.id)?.frameMs == 150)
+
+        // the share holds the draft, its demo and landmark files only
         let files = try store.shareFiles(d.id, in: lib, to: temp("share"))
-        #expect(files.first?.lastPathComponent == "\(d.id).json")
-        #expect(files.count == 2 && files[1].lastPathComponent.hasSuffix(".json.gz"))
+        #expect(files.map(\.lastPathComponent).prefix(2) == ["\(d.id).json", "\(d.id).demo.json"])
+        #expect(files.count == 3 && files[2].lastPathComponent.hasSuffix(".json.gz"))
+        #expect(try ExerciseDemo.parse(JSONValue.parse(contentsOf: files[1])) == edited.demo)
         for f in files { #expect(!["mov", "mp4", "jpg", "png", "heic"].contains(f.pathExtension)) }
-        #expect(store.recordings(d.id, in: lib).first?.meta.exports == [files[1].lastPathComponent])
+        #expect(store.recordings(d.id, in: lib).first?.meta.exports == [files[2].lastPathComponent])
 
         // deleting the draft keeps the recordings (their own retention and consent rules)
         try store.delete(d.id)
-        #expect(store.draft(d.id) == nil && !store.definitions().contains { $0.id == d.id })
+        #expect(store.draft(d.id) == nil && store.demo(d.id) == nil && !store.definitions().contains { $0.id == d.id })
         #expect(store.recordings(d.id, in: lib).count == 1)
     }
 }
