@@ -1,0 +1,58 @@
+{
+  "id": "guard_hold",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Gard tutma",
+    "en": "Guard hold"
+  },
+  "howTo": {
+    "tr": "Kameraya dön, gard al: ellerin yanaklarında, dirseklerin içeride. Ellerini düşürmeden gardını tut.",
+    "en": "Face the camera and take your guard: hands at your cheeks, elbows in. Hold your guard without dropping your hands."
+  },
+  "type": "hold",
+  "camera": {
+    "views": [
+      "front"
+    ],
+    "minVisibleLandmarks": [
+      "left_shoulder",
+      "right_shoulder",
+      "left_wrist",
+      "right_wrist"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı bel hizasına, karşına koy; 2–3 metre uzaklaş, gard al.",
+      "en": "Place the camera at waist height in front of you, step back 2–3 meters and take your guard."
+    }
+  },
+  "metrics": {
+    "guard_l": {
+      "diffY": [
+        "left_wrist",
+        "left_shoulder"
+      ]
+    },
+    "guard_r": {
+      "diffY": [
+        "right_wrist",
+        "right_shoulder"
+      ]
+    }
+  },
+  "hold": {
+    "condition": "guard_l > -0.3 and guard_r > -0.3",
+    "enterMs": 1000,
+    "graceMs": 500,
+    "targetMs": 60000
+  },
+  "readyPose": "guard_l > -0.3 and guard_r > -0.3 for 800ms",
+  "faults": [],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 2.0,
+    "beta": 0.7
+  }
+}

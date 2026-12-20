@@ -89,7 +89,7 @@ public enum Suggest {
         var s = Series()
         for f in seq.frames {
             _ = engine.push(f)
-            guard let v = engine.metrics[loaded.pack.rep.metric], !v.isNaN else { continue }
+            guard let metric = loaded.pack.rep?.metric, let v = engine.metrics[metric], !v.isNaN else { continue }
             s.t.append(f.t)
             s.x.append(orientation * v)
         }
@@ -150,7 +150,8 @@ public enum Suggest {
         case .success(let l): loaded = l
         case .failure(let issues): throw SuggestError.invalidRulePack(issues.description)
         }
-        let rep = loaded.pack.rep
+        // a hold template has no rep zones to suggest (specs/04 `hold`)
+        guard let rep = loaded.pack.rep else { throw SuggestError.invalidRulePack("hold templates have no rep to suggest") }
         // + when the metric grows toward the target
         let orientation: Double = rep.target.enter > rep.start.enter ? 1 : -1
 

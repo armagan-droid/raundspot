@@ -9,6 +9,10 @@ public enum EngineEvent: Sendable, Hashable {
     case trackingLost
     case trackingRestored
     case readyPoseHeld
+    /// specs/04 `hold`: the hold condition has held for `enterMs`; the held time starts.
+    case holdStarted
+    /// The hold broke for `graceMs`: its held time and the faults detected during it (pack order, no repeats).
+    case holdEnded(heldMs: Int, faults: [String])
 
     /// The source `type` discriminator (golden files use it).
     public var type: String {
@@ -20,6 +24,8 @@ public enum EngineEvent: Sendable, Hashable {
         case .trackingLost: "TRACKING_LOST"
         case .trackingRestored: "TRACKING_RESTORED"
         case .readyPoseHeld: "READY_POSE_HELD"
+        case .holdStarted: "HOLD_STARTED"
+        case .holdEnded: "HOLD_ENDED"
         }
     }
 }

@@ -48,7 +48,8 @@ public struct TargetLineTracker: Sendable {
             default: nil
             }
         }
-        let name = line.metric ?? pack.rep.metric
+        guard let repDefinition = pack.rep else { return nil }
+        let name = line.metric ?? repDefinition.metric
         switch byName[name] {
         case .min(let a, let b)?, .max(let a, let b)?, .avg(let a, let b)?:
             parts = [part(a), part(b)].compactMap { $0 }
@@ -56,7 +57,7 @@ public struct TargetLineTracker: Sendable {
             parts = [part(name)].compactMap { $0 }
         }
         guard !parts.isEmpty else { return nil }
-        rep = pack.rep
+        rep = repDefinition
         self.nearSide = nearSide
     }
 

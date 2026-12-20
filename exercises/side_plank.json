@@ -1,0 +1,104 @@
+{
+  "id": "side_plank",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Yan plank",
+    "en": "Side plank"
+  },
+  "howTo": {
+    "tr": "Kameraya dönük yan yat. Alttaki önkolunu omzunun altına koy, kalçanı kaldır; başından ayağına vücudun düz bir çizgi olsun.",
+    "en": "Lie on your side facing the camera. Put your lower forearm under your shoulder and lift your hips; keep a straight line from head to feet."
+  },
+  "type": "hold",
+  "camera": {
+    "views": [
+      "front"
+    ],
+    "minVisibleLandmarks": [
+      "left_shoulder",
+      "right_shoulder",
+      "left_hip",
+      "right_hip",
+      "left_ankle",
+      "right_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "horizontal",
+    "setupHint": {
+      "tr": "Kamerayı yere yakın, karşına koy; yan yattığında baştan ayağa tüm vücudun görünsün.",
+      "en": "Place the camera low in front of you so your whole body is visible when you lie on your side."
+    }
+  },
+  "metrics": {
+    "line_l": {
+      "angle2d": [
+        "left_shoulder",
+        "left_hip",
+        "left_ankle"
+      ]
+    },
+    "line_r": {
+      "angle2d": [
+        "right_shoulder",
+        "right_hip",
+        "right_ankle"
+      ]
+    },
+    "line": {
+      "max": [
+        "line_l",
+        "line_r"
+      ]
+    },
+    "tilt_l": {
+      "angleFromVertical": [
+        "left_hip",
+        "left_shoulder"
+      ]
+    },
+    "tilt_r": {
+      "angleFromVertical": [
+        "right_hip",
+        "right_shoulder"
+      ]
+    },
+    "tilt": {
+      "min": [
+        "tilt_l",
+        "tilt_r"
+      ]
+    }
+  },
+  "hold": {
+    "condition": "line > 150 and tilt > 45",
+    "enterMs": 1000,
+    "graceMs": 500,
+    "targetMs": 20000
+  },
+  "readyPose": "line > 150 and tilt > 45 for 800ms",
+  "faults": [
+    {
+      "id": "hip_drop",
+      "name": {
+        "tr": "Kalça hizada değil",
+        "en": "Hips out of line"
+      },
+      "severity": "minor",
+      "check": "during_hold: line < 162",
+      "cue": {
+        "tr": "Kalçanı hizada tut",
+        "en": "Keep your hips in line"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 5000,
+      "minConsecutiveReps": 1,
+      "holdMs": 600
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 2.0,
+    "beta": 0.7
+  }
+}

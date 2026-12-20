@@ -15,9 +15,9 @@ struct Driver {
     var log: [SessionCommand] = []
     var now = 0.0
 
-    init(_ w: Workout, versions: [String: Int] = [:]) {
+    init(_ w: Workout, versions: [String: Int] = [:], holds: [String: Int] = [:]) {
         let ids = Ids()
-        m = SessionMachine(workout: w, exerciseVersions: versions, makeId: ids.next)
+        m = SessionMachine(workout: w, exerciseVersions: versions, holdTargetsMs: holds, makeId: ids.next)
     }
 
     @discardableResult mutating func send(_ i: SessionInput) -> [SessionCommand] {

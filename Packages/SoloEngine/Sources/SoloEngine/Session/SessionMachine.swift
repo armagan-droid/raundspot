@@ -99,6 +99,11 @@ public struct SessionSnapshot: Sendable, Equatable, Codable {
     /// Speech that came with the bell, spoken from `deferredUntil`.
     public var deferredSpeech: [String]?
     public var deferredUntil: Double?
+    // hold sets (specs/06 "Tutuş seti"); optional so older snapshots still load
+    /// Held time of the set's finished holds.
+    public var heldMs: Double?
+    /// When the hold in progress started (machine clock).
+    public var holdingSince: Double?
 
     public struct PendingSkip: Sendable, Equatable, Codable {
         public var blockIndex: Int
@@ -114,12 +119,16 @@ public struct SessionMachine {
     public let workout: Workout
     /// Template versions fixed at the start (ref 03), by exercise id.
     public let exerciseVersions: [String: Int]
+    /// Hold templates (specs/04 `hold`) by exercise id: their `targetMs`.
+    public let holdTargetsMs: [String: Int]
     private let makeId: () -> String
     public private(set) var s: SessionSnapshot
 
-    public init(workout: Workout, exerciseVersions: [String: Int], snapshot: SessionSnapshot = .init(), makeId: @escaping () -> String) {
+    public init(workout: Workout, exerciseVersions: [String: Int], holdTargetsMs: [String: Int] = [:], snapshot: SessionSnapshot = .init(),
+                makeId: @escaping () -> String) {
         self.workout = workout
         self.exerciseVersions = exerciseVersions
+        self.holdTargetsMs = holdTargetsMs
         self.makeId = makeId
         s = snapshot
     }
@@ -135,9 +144,9 @@ public struct SessionMachine {
         return (try? e.encode(s)) ?? Data()
     }
 
-    public static func deserialize(_ data: Data, workout: Workout, exerciseVersions: [String: Int],
+    public static func deserialize(_ data: Data, workout: Workout, exerciseVersions: [String: Int], holdTargetsMs: [String: Int] = [:],
                                    makeId: @escaping () -> String) throws -> SessionMachine {
-        SessionMachine(workout: workout, exerciseVersions: exerciseVersions,
+        SessionMachine(workout: workout, exerciseVersions: exerciseVersions, holdTargetsMs: holdTargetsMs,
                        snapshot: try JSONDecoder().decode(SessionSnapshot.self, from: data), makeId: makeId)
     }
 
@@ -272,6 +281,10 @@ public struct SessionMachine {
         }
         guard s.state == .active || s.state == .confirm, let block else { return }
         if case .reflex = block { return }  // reflex attempts come as REFLEX_ATTEMPT_DONE
+        if isHoldSet {
+            holdEvent(e, &out)
+            return
+        }
         switch e {
         case .repStarted:
             s.lastActivityAt = s.now
@@ -304,6 +317,63 @@ public struct SessionMachine {
         default:
             break
         }
+    }
+
+    // MARK: hold sets (specs/06 "Tutuş seti")
+
+    /// A conditioning block of a hold template.
+    private var isHoldSet: Bool {
+        if case .conditioning(let id, _, _, _, _, _)? = block { return holdTargetsMs[id] != nil }
+        return false
+    }
+
+    /// The set's held-time target: the block's `durationSec`, else the template's `targetMs`.
+    private var holdTargetMs: Double {
+        guard case .conditioning(let id, _, _, let d, _, _)? = block else { return 0 }
+        return d.map { Double($0) * 1000 } ?? Double(holdTargetsMs[id] ?? 0)
+    }
+
+    /// Held time so far, the hold in progress included.
+    public var heldMs: Double { (s.heldMs ?? 0) + (s.holdingSince.map { max(0, s.now - $0) } ?? 0) }
+    public var isHolding: Bool { s.holdingSince != nil }
+
+    private mutating func holdEvent(_ e: EngineEvent, _ out: inout [SessionCommand]) {
+        switch e {
+        case .holdStarted:
+            guard s.holdingSince == nil else { return }
+            s.holdingSince = s.now
+            s.lastActivityAt = s.now
+            s.state = .active
+            if !s.audioMuted, s.now >= (s.cueQuietUntil ?? 0) { out.append(.speak("hold.started")) }
+            out.append(.show("hold.started"))
+        case .holdEnded(let held, let faults):
+            guard s.holdingSince != nil else { return }
+            recordHold(Double(held), faults: faults, &out)
+            s.lastActivityAt = s.now
+            if !s.audioMuted, s.now >= (s.cueQuietUntil ?? 0) { out.append(.speak("hold.broken")) }
+            out.append(.show("hold.broken"))
+        case .faultDetected(let faultId):
+            if s.state == .active, !s.audioMuted, s.now >= (s.cueQuietUntil ?? 0), let id = block?.exerciseId {
+                out.append(.speak("cue.\(id).\(faultId)"))
+                out.append(.show("cue.\(id).\(faultId)"))
+            }
+        default:
+            break
+        }
+    }
+
+    /// One hold as an attempt record (specs/11): valid, its held time.
+    private mutating func recordHold(_ held: Double, faults: [String], _ out: inout [SessionCommand]) {
+        s.heldMs = (s.heldMs ?? 0) + held
+        s.holdingSince = nil
+        out.append(.persist(.rep(id: makeId(), setId: s.setId ?? "", outcome: .valid, faults: faults,
+                                 durationMs: Int(held.rounded()), counted: true)))
+    }
+
+    /// The hold in progress ends with the set or a pause, at its time so far.
+    private mutating func flushHold(_ out: inout [SessionCommand]) {
+        guard let since = s.holdingSince else { return }
+        recordHold(max(0, s.now - since), faults: [], &out)
     }
 
     private mutating func reflexAttempt(_ out: inout [SessionCommand]) {
@@ -368,7 +438,11 @@ public struct SessionMachine {
             }
         case .active, .confirm:
             guard let block else { return }
-            if case .conditioning(_, _, _, let dur?, _, _) = block {
+            // a hold set ends on its held time; in a timed round the round's clock wins (specs/06 "Tutuş seti")
+            if isHoldSet, timedRound(s.blockIndex) == nil {
+                if heldMs >= holdTargetMs { endSet(belowTarget: false, &out); return }
+                if s.holdingSince != nil { return }
+            } else if case .conditioning(_, _, _, let dur?, _, _) = block {
                 if now - s.setStartedAt >= Double(dur) * 1000 { endSet(belowTarget: false, &out); return }
                 // "last ten seconds" once, when the round's time left first reaches 10 s
                 if let round = timedRound(s.blockIndex), s.roundLastTenSaid == false {
@@ -442,6 +516,7 @@ public struct SessionMachine {
     }
 
     private var belowTarget: Bool {
+        if isHoldSet, timedRound(s.blockIndex) == nil { return heldMs < holdTargetMs }
         if case .reflex(_, _, let c, _, _)? = block { return s.attempts < (c ?? Self.defaultReflexCues) }
         if case .conditioning(_, _, nil, _?, _, _)? = block { return s.now - s.setStartedAt < Double(durationSec ?? 0) * 1000 }
         return s.counted < (target ?? 0)
@@ -502,6 +577,8 @@ public struct SessionMachine {
             s.faultyReps = 0
             s.attempts = 0
             s.setStartedInBlock = true
+            s.heldMs = isHoldSet ? 0 : nil
+            s.holdingSince = nil
         }
         s.countdownResumes = false
         s.countdownSafety = false
@@ -510,9 +587,12 @@ public struct SessionMachine {
 
     private mutating func writeSet(belowTarget: Bool, _ out: inout [SessionCommand]) {
         guard let block, let setId = s.setId, let blockId = s.blockId else { return }
+        let hold = isHoldSet
+        if hold { flushHold(&out) }
         let target: Int? = { if case .conditioning(_, _, nil, _, _, _) = block { nil } else { self.target } }()
+        // a hold set has no reps (specs/11): its holds are the attempt records
         out.append(.persist(.set(id: setId, blockId: blockId, index: s.setIndex, validReps: s.validReps, faultyReps: s.faultyReps,
-                                 attempts: s.attempts, target: target, belowTarget: belowTarget, mode: mode)))
+                                 attempts: hold ? 0 : s.attempts, target: hold ? nil : target, belowTarget: belowTarget, mode: mode)))
         s.setId = nil
     }
 
@@ -568,6 +648,8 @@ public struct SessionMachine {
     private mutating func pause(_ reason: SessionSnapshot.PauseReason, _ out: inout [SessionCommand]) {
         guard s.state != .paused, s.state != .idle, !s.state.isTerminal else { return }
         if s.state == .rest { s.restRemainingMs = max(0, s.restRemainingMs - (s.now - s.phaseStartedAt)) }
+        // a pause ends the hold in progress (specs/06 "Tutuş seti"); after the countdown the engine starts a new one
+        if s.state == .active || s.state == .confirm, isHoldSet { flushHold(&out) }
         s.resumeTo = s.state
         s.pauseReason = reason
         s.state = .paused

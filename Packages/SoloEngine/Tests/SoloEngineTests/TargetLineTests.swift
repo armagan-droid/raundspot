@@ -64,7 +64,7 @@ private func agreement(_ id: String, _ seq: LandmarkSequence, view: View, beyond
     let seq = toVision19(seq, world: false)
     let near: PersonSide = view == .side ? chooseNearSide(seq.frames) : .left
     var tracker = try #require(TargetLineTracker(loaded.pack, nearSide: near))
-    let rep = loaded.pack.rep
+    let rep = try #require(loaded.pack.rep)
     let decreasing = rep.target.enter < rep.start.enter
     var agree = 0, total = 0
     var reached = false

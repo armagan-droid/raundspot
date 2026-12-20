@@ -44,11 +44,15 @@ public indirect enum Expr: Sendable, Equatable {
     case compare(CompareOp, ValueNode, ValueNode)
 }
 
-/// Fault check positions (ref 04 "Hata konumu"). `sequence:` is v1.0 (specs/04).
+/// Fault check positions (ref 04 "Hata konumu"); `during_hold` is specs/04's `hold` type. `sequence:` is v1.0 (specs/04).
 public enum CheckPosition: String, CaseIterable, Sendable, Equatable {
     case atTurn = "at_turn"
     case atStart = "at_start"
     case duringRep = "during_rep"
+    case duringHold = "during_hold"
+
+    /// The source's positions: its error message lists only these (source golden).
+    static let source: [CheckPosition] = [.atTurn, .atStart, .duringRep]
 }
 
 // MARK: - Tokens
@@ -166,13 +170,21 @@ public enum ExpressionParser {
         var p = Parser(tokens: try Tokenizer.tokenize(src), metrics: metrics)
         let head = p.next()
         guard case .ident(let name, _) = head, let position = CheckPosition(rawValue: name) else {
-            let names = CheckPosition.allCases.map(\.rawValue).joined(separator: ", ")
+            let names = CheckPosition.source.map(\.rawValue).joined(separator: ", ")
             throw ExpressionError("check must start with one of \(names)", column: head.column)
         }
         try p.expectColon()
         let expr = try p.expr()
         try p.expectEnd()
         return (position, expr)
+    }
+
+    /// A bare expression (specs/04 `hold.condition`).
+    public static func parseCondition(_ src: String, metrics: Set<String>? = nil) throws(ExpressionError) -> Expr {
+        var p = Parser(tokens: try Tokenizer.tokenize(src), metrics: metrics)
+        let expr = try p.expr()
+        try p.expectEnd()
+        return expr
     }
 
     public static func parseReadyPose(

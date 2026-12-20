@@ -73,7 +73,7 @@ private func near(_ a: Double?, _ b: Double?, digits: Int = 6) -> Bool {
             #expect(pack.camera.views == [.front], "\(id)")
             #expect(pack.howTo.map { !$0.tr.isEmpty && !$0.en.isEmpty } == true, "\(id)")
             let ht = try! #require(pack.overlay?.headTarget, "\(id)")
-            #expect((ht.lateral ?? ht.height) == pack.rep.target.enter, "\(id)")
+            #expect((ht.lateral ?? ht.height) == pack.rep!.target.enter, "\(id)")
         }
     }
 

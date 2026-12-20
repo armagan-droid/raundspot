@@ -254,7 +254,7 @@ public final class ReflexSet {
             engines[id] = e
         }
         self.engines = engines
-        maxDurationMs = Double(engines.values.map { $0.loaded.pack.rep.maxDurationMs }.max() ?? 3000)
+        maxDurationMs = Double(engines.values.map { $0.loaded.pack.rep?.maxDurationMs ?? 0 }.max() ?? 3000)
     }
 
     /// Every String Catalog key a set of this catalog can speak besides cue sounds and fault cues (specs/00 rule 8).

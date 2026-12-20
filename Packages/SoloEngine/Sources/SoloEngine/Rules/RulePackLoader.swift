@@ -16,6 +16,10 @@ public struct LoadedRulePack: Sendable, Equatable {
     public var pack: RulePack
     public var faults: [CompiledFault]
     public var readyPose: ReadyPose
+    /// The parsed `hold.condition` (hold packs only).
+    public var holdCondition: Expr? = nil
+
+    public var isHold: Bool { pack.type == .hold }
 }
 
 /// What the running pose pipeline can provide (specs/03). Without
@@ -66,12 +70,21 @@ public enum RulePackLoader {
             issues.append(SchemaIssue(path: "readyPose", message: error.description, code: .expression))
         }
 
+        var holdCondition: Expr?
+        if let hold = pack.hold {
+            do {
+                holdCondition = try ExpressionParser.parseCondition(hold.condition, metrics: metrics)
+            } catch {
+                issues.append(SchemaIssue(path: "hold.condition", message: error.description, code: .expression))
+            }
+        }
+
         if let capabilities {
             issues += capabilityIssues(pack, capabilities)
         }
 
         guard issues.isEmpty, let readyPose else { return .failure(RulePackIssues(issues: issues)) }
-        return .success(LoadedRulePack(pack: pack, faults: faults, readyPose: readyPose))
+        return .success(LoadedRulePack(pack: pack, faults: faults, readyPose: readyPose, holdCondition: holdCondition))
     }
 
     public static func load(data: Data, capabilities: PoseCapabilities? = nil) -> Result<LoadedRulePack, RulePackIssues> {

@@ -39,7 +39,7 @@ private func pow10(_ e: Int) -> Double { (0..<Swift.abs(e)).reduce(1.0) { a, _ i
 
 @Suite("RepCounter — decreasing movement (squat)") struct RepCounterSquatTests {
     @Test func countsCleanRepsThatReachTheTarget() {
-        let ev = run(squat.pack.rep, scalarSignal(fps: 30, from: 172, reps: reps(90, 90, 90)))
+        let ev = run(squat.pack.rep!, scalarSignal(fps: 30, from: 172, reps: reps(90, 90, 90)))
         #expect(starts(ev).count == 3)
         let a = attempts(ev)
         #expect(a.count == 3)
@@ -47,7 +47,7 @@ private func pow10(_ e: Int) -> Double { (0..<Swift.abs(e)).reduce(1.0) { a, _ i
     }
 
     @Test func repStartedPrecedesEachAttemptCompleted() {
-        let ev = run(squat.pack.rep, scalarSignal(fps: 30, from: 172, reps: reps(90, 90)))
+        let ev = run(squat.pack.rep!, scalarSignal(fps: 30, from: 172, reps: reps(90, 90)))
         let types = ev.map { if case .repStarted = $0 { "S" } else { "C" } }
         #expect(types == ["S", "C", "S", "C"])
     }
@@ -56,11 +56,11 @@ private func pow10(_ e: Int) -> Double { (0..<Swift.abs(e)).reduce(1.0) { a, _ i
         // starts half-way down (120), comes up to 172, then does one rep
         var sig = scalarSignal(fps: 30, from: 172, reps: reps(90), leadInMs: 1000)
         for i in 0..<10 { sig[i].value = 120 }
-        #expect(attempts(run(squat.pack.rep, sig)).count == 1)
+        #expect(attempts(run(squat.pack.rep!, sig)).count == 1)
     }
 
     @Test func aPartialRepIsAnAttemptThatDidNotReachTheTarget() {
-        let a = attempts(run(squat.pack.rep, scalarSignal(fps: 30, from: 172, reps: reps(125))))
+        let a = attempts(run(squat.pack.rep!, scalarSignal(fps: 30, from: 172, reps: reps(125))))
         #expect(a.count == 1)
         #expect(a[0].reachedTarget == false)
         #expect(near(a[0].turn.value, 125, digits: 0))
@@ -68,22 +68,22 @@ private func pow10(_ e: Int) -> Double { (0..<Swift.abs(e)).reduce(1.0) { a, _ i
 
     @Test func aWobbleSmallerThanAttemptMinExcursionIsNotAnAttempt() {
         // AC-4.4: start.exit 150, excursion 20 -> must go below 130 to count
-        #expect(attempts(run(squat.pack.rep, scalarSignal(fps: 30, from: 172, reps: reps(135)))).isEmpty)
+        #expect(attempts(run(squat.pack.rep!, scalarSignal(fps: 30, from: 172, reps: reps(135)))).isEmpty)
     }
 
     @Test func turnPointAndStartSnapshotsCarryAllMetricValuesFromThoseFrames() {
         let sig = scalarSignal(fps: 30, from: 172, reps: reps(90))
-        let a = attempts(run(squat.pack.rep, sig) { ["torso_lean": $0 / 100] })[0]
+        let a = attempts(run(squat.pack.rep!, sig) { ["torso_lean": $0 / 100] })[0]
         #expect(near(a.turn.value, 90))
         #expect(near(a.turn.values["torso_lean"]!, a.turn.t / 100))
-        #expect(a.turn.values[squat.pack.rep.metric] == a.turn.value)
+        #expect(a.turn.values[squat.pack.rep!.metric] == a.turn.value)
         #expect(near(a.start.values["torso_lean"]!, a.start.t / 100))
-        #expect(a.start.values[squat.pack.rep.metric]! < 150)
+        #expect(a.start.values[squat.pack.rep!.metric]! < 150)
     }
 
     @Test func durationRunsFromLeavingTheStartZoneToReEnteringIt() {
         let sig = scalarSignal(fps: 30, from: 172, reps: reps(90, durationMs: 2000))
-        let a = attempts(run(squat.pack.rep, sig))[0]
+        let a = attempts(run(squat.pack.rep!, sig))[0]
         let left = sig.first { $0.value < 150 }!.t
         let back = sig.first { $0.t > left && $0.value >= 160 }!.t
         #expect(a.start.t == left)
@@ -94,15 +94,15 @@ private func pow10(_ e: Int) -> Double { (0..<Swift.abs(e)).reduce(1.0) { a, _ i
     @Test func nanFramesAreIgnored() {
         var sig = scalarSignal(fps: 30, from: 172, reps: reps(90))
         for i in sig.indices where i % 7 == 3 { sig[i].value = .nan }
-        let a = attempts(run(squat.pack.rep, sig))
+        let a = attempts(run(squat.pack.rep!, sig))
         #expect(a.count == 1)
         #expect(a[0].reachedTarget)
     }
 
     @Test func resetReturnsToWaitingForTheStartZone() {
-        var c = RepCounter(squat.pack.rep)
-        _ = c.push(0, [squat.pack.rep.metric: 172])
-        _ = c.push(33, [squat.pack.rep.metric: 140])
+        var c = RepCounter(squat.pack.rep!)
+        _ = c.push(0, [squat.pack.rep!.metric: 172])
+        _ = c.push(33, [squat.pack.rep!.metric: 140])
         #expect(c.state == .inRep)
         c.reset()
         #expect(c.state == .waiting)
@@ -113,7 +113,7 @@ private func pow10(_ e: Int) -> Double { (0..<Swift.abs(e)).reduce(1.0) { a, _ i
     @Test(arguments: [1, 2, 3, 4, 5])
     func fiveRepsWithNoiseCountExactlyFive(seed: Int) {
         let sig = scalarSignal(fps: 30, from: 172, reps: Array(repeating: SignalRep(to: 92), count: 5), noise: 3, seed: seed)
-        let a = attempts(run(squat.pack.rep, sig))
+        let a = attempts(run(squat.pack.rep!, sig))
         #expect(a.count == 5)
         #expect(a.allSatisfy { $0.reachedTarget })
     }
@@ -123,14 +123,14 @@ private func pow10(_ e: Int) -> Double { (0..<Swift.abs(e)).reduce(1.0) { a, _ i
         let sig = scalarSignal(fps: 30, from: 156, reps: [], leadInMs: 10_000, noise: 4, seed: 11)
         #expect(sig.contains { $0.value < 150 } && sig.contains { $0.value >= 160 })
         let lead = SignalPoint(t: -100, repIndex: nil, progress: 0, value: 170)
-        #expect(run(squat.pack.rep, [lead] + sig).isEmpty)
+        #expect(run(squat.pack.rep!, [lead] + sig).isEmpty)
     }
 
     @Test func repStartedFiresOnceTheExcursionIsConfirmed() {
         let sig = scalarSignal(fps: 30, from: 172, reps: reps(90))
-        var c = RepCounter(squat.pack.rep)
+        var c = RepCounter(squat.pack.rep!)
         let first = sig.first { p in
-            c.push(p.t, [squat.pack.rep.metric: p.value]).contains { if case .repStarted = $0 { true } else { false } }
+            c.push(p.t, [squat.pack.rep!.metric: p.value]).contains { if case .repStarted = $0 { true } else { false } }
         }!
         #expect(first.value <= 130)
         #expect(first.value > 120)
@@ -139,13 +139,13 @@ private func pow10(_ e: Int) -> Double { (0..<Swift.abs(e)).reduce(1.0) { a, _ i
     @Test func hoveringAroundTheTargetThresholdStillCountsOneRepPerRep() {
         let sig = scalarSignal(fps: 30, from: 172, reps: Array(repeating: SignalRep(to: 100, durationMs: 3000), count: 4),
                                noise: 3, seed: 21)
-        #expect(attempts(run(squat.pack.rep, sig)).count == 4)
+        #expect(attempts(run(squat.pack.rep!, sig)).count == 4)
     }
 }
 
 @Suite("RepCounter — increasing movement (shoulder press)") struct RepCounterPressTests {
     @Test func countsPressesAndDetectsPartialLockouts() {
-        let a = attempts(run(press.pack.rep, scalarSignal(fps: 30, from: 85, reps: reps(172, 140, 170))))
+        let a = attempts(run(press.pack.rep!, scalarSignal(fps: 30, from: 85, reps: reps(172, 140, 170))))
         #expect(a.map(\.reachedTarget) == [true, false, true])
         #expect(near(a[1].turn.value, 140, digits: 0))
     }
@@ -176,14 +176,14 @@ private func pow10(_ e: Int) -> Double { (0..<Swift.abs(e)).reduce(1.0) { a, _ i
 @Suite("AC-4.5: partial reps trigger the depth fault at the turn point") struct DepthFaultTests {
     @Test func insufficientDepthIsTrueForAPartialSquatAndFalseForAFullOne() {
         let depth = squat.faults.first { $0.fault.id == "insufficient_depth" }!
-        let a = attempts(run(squat.pack.rep, scalarSignal(fps: 30, from: 172, reps: reps(90, 120))))
+        let a = attempts(run(squat.pack.rep!, scalarSignal(fps: 30, from: 172, reps: reps(90, 120))))
         #expect(depth.position == .atTurn)
         #expect(depth.expr.evaluate(a[0].turn.values) == false)
         #expect(depth.expr.evaluate(a[1].turn.values) == true)
         let outcomes = a.map {
             classifyAttempt(reachedTarget: $0.reachedTarget, durationMs: $0.durationMs,
                             hasValidityFault: depth.expr.evaluate($0.turn.values) == true,
-                            minDurationMs: squat.pack.rep.minDurationMs, maxDurationMs: squat.pack.rep.maxDurationMs)
+                            minDurationMs: squat.pack.rep!.minDurationMs, maxDurationMs: squat.pack.rep!.maxDurationMs)
         }
         #expect(outcomes == [.valid, .faulty])
     }
@@ -197,7 +197,7 @@ struct NearSideEquivalenceTests {
         let computer = try! MetricComputer(pack: pushup.pack)
         let near = chooseNearSide(Array(seq.frames.prefix(30)))
         var smoother = MetricSmoother(names: computer.order, params: OneEuroParams(pushup.pack.smoothing))
-        var counter = RepCounter(pushup.pack.rep)
+        var counter = RepCounter(pushup.pack.rep!)
         return attempts(playSequence(seq) { f in counter.push(f.t, smoother.smooth(computer.compute(f, near: near), tMs: f.t)) })
     }
 

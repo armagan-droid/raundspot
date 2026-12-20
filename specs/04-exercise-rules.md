@@ -70,7 +70,7 @@ check    = position ":" expr | "sequence" ":" expr "before" expr ;
 - **Motor (`HoldTracker`):** koşul her karede yumuşatılmış metriklerle değerlendirilir. Kullandığı noktalar görünmüyorsa koşul sağlanmamış sayılır.
   - Dışarıda → koşul doğru olunca giriş başlar. Koşul `enterMs` kesintisiz doğru kalırsa `HOLD_STARTED` olur. Süre bu andan sayılır.
   - Tutuşta koşul bozulursa bozulma anı tutulur. Koşul `graceMs` dolmadan düzelirse tutuş sürer (süre durmaz). Bozulma `graceMs`'e ulaşırsa `HOLD_ENDED { heldMs, faults }` olur. `heldMs` bozulmanın başladığı ana kadardır. `faults` bu tutuşta tespit edilen hataların kimlikleridir (şablon sırasıyla, tekrarsız).
-  - `during_hold` hatası yalnız tutuşta (`HOLD_STARTED` ile `HOLD_ENDED` arası) değerlendirilir. İfadesi `holdMs` kesintisiz doğru kalınca tespit edilir. Uyarı kuralları (`cooldownMs`, öncelik) aynen işler. İfade yanlışa dönünce hata yeniden tespit edilebilir.
+  - `during_hold` hatası yalnız tutuşta (`HOLD_STARTED` ile `HOLD_ENDED` arası) ve koşul sağlanırken değerlendirilir; tolerans süresindeki bozulma çıkış yoludur, form hatası sayılmaz. İfadesi `holdMs` kesintisiz doğru kalınca tespit edilir. Uyarı kuralları (`cooldownMs`, öncelik) aynen işler. İfade yanlışa dönünce hata yeniden tespit edilebilir.
   - `reset()` (yeni set) tutuşu sessizce bitirir: kullanıcı geri sayımda pozisyondaysa tutuş sette yeniden `enterMs` sonra başlar.
   - `readyPose` ve izleme kaybı `reps` şablonlarındaki gibidir. Yandan görünümde taraf değişimi tutuşta yapılmaz.
 - **Set (06):** tutuş setinde sayaç tutulan süredir. Set, tutulan sürelerin toplamı hedefe ulaşınca biter. Hedef bloğun `durationSec`'i, yoksa `targetMs`'tir (06 "Tutuş seti").

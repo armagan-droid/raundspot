@@ -16,6 +16,8 @@ public enum DemoGenerator {
         "teep": 1, "knee_strike": 1, "check": 1, "sumo_squat": 1, "curtsy_lunge": 2, "split_squat": 1, "good_morning": 1,
         "glute_bridge": 1, "donkey_kick": 1, "incline_pushup": 1, "decline_pushup": 1, "crunch": 1, "situp": 1, "leg_raise": 1,
         "mountain_climber": 2, "knee_drive": 2, "tuck_jump": 1, "burpee": 1,
+        // holds (specs/04 "Tutuş hareketleri"): into the pose, hold, out; no reps
+        "plank": 0, "side_plank": 0, "wall_sit": 0, "single_leg_balance": 0, "guard_hold": 0, "superman": 0,
     ]
 
     /// Demos made in the Movement Studio (specs/04, 09 "Gösterim"): the file is the source, one valid rep per loop.
@@ -118,6 +120,23 @@ public enum DemoGenerator {
             return keyframes(id, view: .front, [(stand, 600), (dip, 300), (Lifted(TuckParams(thigh: 85, kneeBend: 110), lift: 0.35), 300),
                                                 (dip, 300), (stand, 400), (stand, 300)])
         case "burpee": return buildSequence(exerciseId: id, view: .side, start: BurpeeParams(), reps: [SyntheticRep(BurpeeParams(phase: 1), durationMs: 2600)], options: o)
+        case "plank":
+            return keyframes(id, view: .side, [(PlankParams.floor, 600), (PlankParams(), 600), (PlankParams(), 3600), (.floor, 600), (.floor, 600)])
+        case "side_plank":
+            return keyframes(id, view: .front, [(SidePlankParams.floor, 600), (SidePlankParams(), 700), (SidePlankParams(), 3600), (.floor, 700),
+                                                (.floor, 600)])
+        case "wall_sit":
+            let stand = SquatParams.wallSit(176), sit = SquatParams.wallSit(90)
+            return keyframes(id, view: .side, [(stand, 600), (sit, 800), (sit, 3600), (stand, 800), (stand, 600)])
+        case "single_leg_balance":
+            let stand = OneLegParams(), up = OneLegParams.balance(.left)
+            return keyframes(id, view: .front, [(stand, 600), (up, 500), (up, 3600), (stand, 500), (stand, 600)])
+        case "guard_hold":
+            return keyframes(id, view: .front, [(GuardParams(up: 0), 600), (GuardParams(), 500), (GuardParams(), 3600), (GuardParams(up: 0), 500),
+                                                (GuardParams(up: 0), 600)])
+        case "superman":
+            return keyframes(id, view: .side, [(SupermanParams(), 600), (SupermanParams(lift: 1), 700), (SupermanParams(lift: 1), 3600),
+                                               (SupermanParams(), 700), (SupermanParams(), 600)])
         default: return nil
         }
     }

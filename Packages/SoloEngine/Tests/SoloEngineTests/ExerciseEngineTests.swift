@@ -428,7 +428,7 @@ private func modifiedSquat(_ change: (inout JSONValue) -> Void) throws -> Loaded
         // the raw metric crosses the confirmation threshold no later than the smoothed one
         let frames = squatFrames(.front, [RepSpec()])
         let engine = ExerciseEngine(squat, setup: front)
-        let rep = squat.pack.rep
+        let rep = squat.pack.rep!
         let confirmAt = rep.start.exit - rep.attemptMinExcursion
         var startedAt: Double?
         var attemptStart: Double?
@@ -463,6 +463,6 @@ private func modifiedSquat(_ change: (inout JSONValue) -> Void) throws -> Loaded
 
     @Test func retentionCoversTheLongestRep() {
         let engine = ExerciseEngine(squat, setup: front)
-        #expect(engine.rawHistory.retentionMs >= Double(squat.pack.rep.maxDurationMs))
+        #expect(engine.rawHistory.retentionMs >= Double(squat.pack.rep!.maxDurationMs))
     }
 }

@@ -152,6 +152,7 @@ extension EngineEvent {
         case .repCompleted(let outcome, let faults, let durationMs):
             [("outcome", .string(outcome.rawValue)), ("faults", .array(faults.map { .string($0) })), ("durationMs", .number(Double(durationMs)))]
         case .faultDetected(let id), .safetyPause(let id): [("faultId", .string(id))]
+        case .holdEnded(let held, let faults): [("heldMs", .number(Double(held))), ("faults", .array(faults.map { .string($0) }))]
         default: []
         }
     }
@@ -162,6 +163,11 @@ extension EngineEvent {
         case "TRACKING_LOST": self = .trackingLost
         case "TRACKING_RESTORED": self = .trackingRestored
         case "READY_POSE_HELD": self = .readyPoseHeld
+        case "HOLD_STARTED": self = .holdStarted
+        case "HOLD_ENDED":
+            guard let faults = o["faults"]?.arrayValue?.compactMap(\.stringValue),
+                  let d = o["heldMs"]?.numberValue, d == d.rounded() else { return nil }
+            self = .holdEnded(heldMs: Int(d), faults: faults)
         case "FAULT_DETECTED", "SAFETY_PAUSE":
             guard let id = o["faultId"]?.stringValue else { return nil }
             self = type == "FAULT_DETECTED" ? .faultDetected(faultId: id) : .safetyPause(faultId: id)

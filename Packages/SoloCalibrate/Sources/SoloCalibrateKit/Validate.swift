@@ -129,8 +129,8 @@ public enum Validator {
         for r in catalog.responses {
             guard let data = try? Data(contentsOf: root.appendingPathComponent("\(r).json")),
                   case .success(let loaded) = RulePackLoader.load(data: data),
-                  loaded.pack.camera.views.contains(.front) else { continue }
-            minDuration[r] = Int(loaded.pack.rep.minDurationMs)
+                  loaded.pack.camera.views.contains(.front), let rep = loaded.pack.rep else { continue }
+            minDuration[r] = Int(rep.minDurationMs)
         }
         errors += catalog.templateIssues(minDurationMs: minDuration).map { "\(relative): \($0)" }
         return errors

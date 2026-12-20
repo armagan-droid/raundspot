@@ -68,9 +68,9 @@ public struct HeadGuideTracker: Sendable {
     }
 
     public init?(_ pack: RulePack, nearSide: PersonSide) {
-        guard let t = pack.overlay?.headTarget, t.lateral != nil || t.height != nil || t.back != nil else { return nil }
+        guard let t = pack.overlay?.headTarget, t.lateral != nil || t.height != nil || t.back != nil, let r = pack.rep else { return nil }
         target = t
-        rep = pack.rep
+        rep = r
         self.nearSide = nearSide
         // the first target is the person's left (ref 08)
         sides = t.lateral == nil ? [] : (t.sides ?? [.left, .right])

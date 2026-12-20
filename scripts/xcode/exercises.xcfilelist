@@ -88,3 +88,15 @@ $(SRCROOT)/exercises/demos/split_squat.json
 $(SRCROOT)/exercises/demos/sumo_squat.json
 $(SRCROOT)/exercises/demos/teep.json
 $(SRCROOT)/exercises/demos/tuck_jump.json
+$(SRCROOT)/exercises/plank.json
+$(SRCROOT)/exercises/demos/plank.json
+$(SRCROOT)/exercises/side_plank.json
+$(SRCROOT)/exercises/demos/side_plank.json
+$(SRCROOT)/exercises/wall_sit.json
+$(SRCROOT)/exercises/demos/wall_sit.json
+$(SRCROOT)/exercises/single_leg_balance.json
+$(SRCROOT)/exercises/demos/single_leg_balance.json
+$(SRCROOT)/exercises/guard_hold.json
+$(SRCROOT)/exercises/demos/guard_hold.json
+$(SRCROOT)/exercises/superman.json
+$(SRCROOT)/exercises/demos/superman.json
