@@ -83,15 +83,15 @@ Hatalar `during_hold:` konumuyla yazılır (koşulun alt bozulmaları, ör. kal�
 | `reverse_lunge` | **yeni** | side | kondisyon | **MVP** | aşağıda |
 | `jumping_jack` | **yeni** | front | kondisyon | **MVP** | aşağıda; ısınmada kamerasız rehberli adım olarak da geçer (06), orada sayılmaz |
 | `check` | **yeni** | front | teknik, refleks | v1.0 | aşağıda |
-| `teep` | kaynaktan türetilmiş + yeni hata (`sequence`) | side | teknik | v1.0 | aşağıda |
-| `knee_strike` | kaynaktan türetilmiş | side | teknik, kondisyon | v1.0 | |
+| `teep` | kaynaktan türetilmiş + yeni hata (`sequence`) | side | teknik | v1.0 | şablon 2026-12-20 ("Ek hareketler"); `sequence` hatası motor desteğini bekler |
+| `knee_strike` | kaynaktan türetilmiş | side | teknik, kondisyon | v1.0 | şablon 2026-12-20 ("Ek hareketler") |
 | `plank`, `single_leg_balance` | **yeni** (`hold`) | side / front | kondisyon, mobilite | v1.0 | |
-| `knee_drive` | **yeni** | front | kondisyon | v1.0 | tanım bekliyor; aşağıda "Dövüş destek şablonları" |
+| `knee_drive` | **yeni** | front | kondisyon | v1.0 | tanım: "Ek hareketler" |
 | `jump_rope` | **yeni** (`riseFromBaseline`) | front | kondisyon | v1.0 | açık soru |
 | `guard_hold` | **yeni** (`hold`) | front | kondisyon | v1.0 | tanım bekliyor; tutuş koşulu gard tanımıyla aynı (`guard_l > -0.3 and guard_r > -0.3`, 05) |
 | `glute_bridge` | **yeni** | side | kondisyon | v1.0 | aşağıda "Temel vücut ağırlığı hareketleri" |
 | `superman` | **yeni** (`hold`) | side | kondisyon | v1.0 | aşağıda "Temel vücut ağırlığı hareketleri" |
-| `burpee` | **yeni** | side | kondisyon | v1.0 | tanım bekliyor |
+| `burpee` | **yeni** | side | kondisyon | v1.0 | tanım: "Ek hareketler" (önce rehberli) |
 | `standing_rotation` | **yeni** (yeni metrik gerekir) | front | kondisyon | v1.0, koşullu | tanım bekliyor; 06 açık soru 2, metrik kabul edilmezse rehberli kalır |
 | `straight_punch`, `mae_geri`, `shoulder_press` | yalnız `exercises/source/` | — | — | kapsam dışı | Muay Thai programına girmez (mae geri karate) ya da sonraki spor paketi |
 
@@ -295,6 +295,51 @@ Metrikler taslaktır ve sentetik vücutla başlar; eşikler kayıtlarla kalibre 
   - `minVisibleLandmarks`: iki kalça, iki diz, iki ayak bileği. Hedef çizgisi yoktur.
 - Uyarı metinleri TR/EN şablonun `cue` alanındadır. Her şablonun bir gösterimi vardır (`exercises/demos/<id>.json`, AC-4.10).
 
+### Ek hareketler (2026-12-20)
+**Karar (kullanıcı, 2026-12-20):** "eklenebilecek bütün hareketler" eklenir. Liste, yaygın ekipmansız vücut ağırlığı listeleri ve evde Muay Thai antrenmanı kaynaklarından (teep ve diz drilleri, burpee, sıçramalı kondisyon) derlendi ve ölçülebilirlik kuralıyla süzüldü: tek kamera, tek açı, `vision19` 2B, mevcut metrik türleri. Yeni metrik türü (`riseFromBaseline`: `calf_raise`, `jump_rope`), dönüş ölçümü (`standing_rotation`, `bicycle_crunch`, Russian twist) ve kadrajdan çıkan hareketler (bear crawl, inchworm) eklenmez. Elin genişliğinden başka farkı olmayan şınav türleri (geniş, elmas) yandan ayırt edilemediği için ayrı şablon olmaz. `hold` gerektirenler (`plank`, `side_plank`, `wall_sit`, `single_leg_balance`, `guard_hold`, `superman`) T8.4 ile gelir.
+
+Yeni şablonların hepsi `draft`'tır; eşikler aşağıdaki sentetik vücutlardan çıkarıldı ve kayıtlarla kalibre edilir. `smoothing` önden `one_euro` 2.0 / 0.7, yandan 1.0 / 0.05; kaynaktan türetilen vuruşlar kaynağın 3.0 / 1.0'ını korur. Her şablonun bir gösterimi vardır (AC-4.10). Bir tekrarı onaylayıp hedefe ulaşmayan deneme her şablonda `insufficient_depth` (minor, `affectsValidity: true`, eşik `target.enter`) ile `faulty` olur; teep, diz vuruşu ve check kendi hatalarını taşır.
+
+| Grup | Hareket | `id` | Görünüm | Tekrar metriği | Risk | Veriliş |
+|---|---|---|---|---|---|---|
+| Teknik (vuruş ve blok) | Teep | `teep` | side | kaynaktaki `kick_height = max(diffY(ankle, hip))` (artan) | Orta: hızlı vuruşta bulanıklık | Sayımlı |
+| | Diz vuruşu | `knee_strike` | side | kaynaktaki `knee_height = max(diffY(knee, hip))` (artan) | Orta | Sayımlı |
+| | Check | `check` | front | `knee_lift` (yukarıda "Check") | Orta | Sayımlı |
+| Bacak | Sumo squat | `sumo_squat` | front | `knee = min(angle2d(hip, knee, ankle))` (azalan) | Orta: önden dizler dışa açıldığı için açı görünür | Sayımlı |
+| | Çapraz lunge | `curtsy_lunge` | front | `hip_height = avg(diffY(left_hip, left_ankle), diffY(right_hip, right_ankle))` (azalan) | Orta: önden diz bükümü görünmez, kalça yüksekliği ölçülür; bacak/gövde oranı kişiye göre değişir | Sayımlı |
+| | Split squat | `split_squat` | side | `reverse_lunge` ile aynı metrik, bölgeler ve hatalar | Düşük–orta | Sayımlı |
+| | Good morning | `good_morning` | side | `hip_angle = angle2d(near_shoulder, near_hip, near_knee)` (azalan) | Düşük | Sayımlı |
+| | Köprü | `glute_bridge` | side | `hip_ext` (yukarıdaki tablo; artan) | **Yüksek:** sırtüstü | Önce rehberli |
+| | Donkey kick | `donkey_kick` | side | `kick = max(diffY(knee, hip))` (artan: diz kalça hizasına) | **Yüksek:** dört ayak, yatay gövde | Önce rehberli |
+| İtme | Eğimli şınav | `incline_pushup` | side | `pushup`'ın dirsek açısı | Orta: sandalye eli örtebilir | Sayımlı |
+| | Ayaklar yüksekte şınav | `decline_pushup` | side | `pushup`'ın dirsek açısı | Orta | Sayımlı |
+| Çekirdek | Crunch, mekik, bacak kaldırma, mountain climber | `crunch`, `situp`, `leg_raise`, `mountain_climber` | side | yukarıdaki tablo | **Yüksek** | Önce rehberli |
+| Kardiyo | Yüksek diz | `knee_drive` | front | `knee_lift = max(diffY(knee, hip))` (artan) | Orta | Sayımlı |
+| | Diz çekerek sıçrama | `tuck_jump` | front | `tuck = min(diffY(left_knee, left_hip), diffY(right_knee, right_hip))` (artan: iki diz birden) | Orta: havadaki an kısa | Sayımlı |
+| | Burpee | `burpee` | side | `stand = diffY(nose, near_ankle)` (azalan; hedef şınav duruşu) | **Yüksek** | Önce rehberli |
+
+**Önce rehberli şablonlar (`ExerciseCatalog.trial`):** `glute_bridge`, `donkey_kick`, `crunch`, `situp`, `leg_raise`, `mountain_climber`, `burpee`. Şablon dosyası vardır ve kayıt modunda denenir (T8.23). AC-4.11 sağlanana dek hiçbir hazır antrenmana ya da sete girmez. Tek hareket olarak açılabilir; kartta ve listede "ölçüm denemede" etiketi taşır (12).
+
+**Tanımlar** (hepsi `reps`, `minVisibility: 0.5`; bölgeler `start: {enter, exit}`, `target: {enter, exit}`, sonra `attemptMinExcursion`, `minDurationMs`–`maxDurationMs`):
+- **`teep`** (version 2, `derivedFrom` teep v1): kaynak metrikleri, bölgeleri (`-1.4/-1.2`, `-0.3/-0.5`), `readyPose` (`guard_near > -0.3 for 1000ms`) ve hataları (`guard_dropped`, `excessive_lean`) aynen kalır; ad, `howTo` ve `posture: standing` eklenir. "Teep sıralama hatası" `sequence:` konumunu gerektirir; motorda yoktur, o hata eklenince sürüm 3 olur.
+- **`knee_strike`** (version 2, `derivedFrom` knee_strike v1): teep gibi; bölgeler `-0.7/-0.6`, `0.0/-0.1`.
+- **`check`** (front): metrikler ve hatalar yukarıdaki "Check"teki gibi; bölgeler `-0.70/-0.60`, `-0.20/-0.30`, 0,15, 200–3000; `readyPose: guard_l > -0.3 and guard_r > -0.3 and knee_lift < -0.7 for 1000ms`. Yalnız teknik şablonudur; refleks kataloğuna girişi ayrı karardır (05).
+- **`sumo_squat`** (front): `knee_l`, `knee_r`, `knee = min(…)`; `160/150`, `115/125`, 20, 800–6000; `readyPose: knee > 165 for 1500ms`.
+- **`curtsy_lunge`** (front): `hip_h_l`, `hip_h_r`, `hip_height = avg(…)`; `1.55/1.45`, `1.20/1.30`, 0,15, 800–6000; `readyPose: hip_height > 1.55 for 1500ms`. Ayakta değer sentetik vücutta 1,69'dur; kalibrasyon kişiler arası farkı ölçer (gerekirse set başı ayakta değere göre oran, `duck` riski gibi).
+- **`split_squat`** (side): `reverse_lunge`'ın metrikleri, bölgeleri, hataları, `readyPose`'u ve `overlay`'i; ad ve `howTo` farklı.
+- **`good_morning`** (side): `hip_angle`, `knee_angle = angle2d(near_hip, near_knee, near_ankle)`; `165/155`, `110/120`, 20, 800–6000; hata `knees_bent` (minor, `at_turn: knee_angle < 140`, `minConsecutiveReps: 2`, "Dizlerin hafif bükük kalsın, eğilmeyi kalçadan yap"); `readyPose: hip_angle > 165 and knee_angle > 155 for 1500ms`.
+- **`glute_bridge`** (side, `horizontal`): `hip_ext`; `135/140`, `165/160`, 10, 600–6000; `readyPose: hip_ext < 135 for 1000ms`.
+- **`donkey_kick`** (side, `horizontal`): `knee_lift_l/r`, `kick = max(…)`; `-0.70/-0.60`, `-0.20/-0.30`, 0,15, 400–5000; `readyPose: kick < -0.7 for 1000ms`.
+- **`incline_pushup`**, **`decline_pushup`** (side, `horizontal`): `pushup`'ın metrikleri, bölgeleri, hataları ve `overlay`'i, ek olarak `slope = angleFromVertical(near_ankle, near_shoulder)`. Eğim hazır duruşta ayırt edilir: incline `slope < 58` (eller yüksekte, sentetik 48°), decline `slope > 80` (ayaklar yüksekte, sentetik 87°); normal şınav 70° ile ikisine de hazır sayılmaz. `readyPose: elbow_angle > 160 and body_line_angle > 160 and slope … for 1500ms`.
+- **`crunch`** (side, `horizontal`): `trunk = angle2d(near_shoulder, near_hip, near_knee)`; `130/125`, `115/120`, 6, 500–5000; `readyPose: trunk > 130 for 1000ms`.
+- **`situp`** (side, `horizontal`): aynı `trunk`; `130/120`, `80/90`, 20, 700–6000; `readyPose: trunk > 130 for 1000ms`.
+- **`leg_raise`** (side, `horizontal`): `hip`; `165/155`, `110/120`, 20, 700–6000; `readyPose: hip > 165 for 1000ms`.
+- **`mountain_climber`** (side, `horizontal`): `knee_in_l/r`, `knee_in = min(…)`; `165/155`, `115/125`, 20, 250–3000; `readyPose: knee_in > 165 for 1000ms`. Her diz bir tekrardır.
+- **`knee_drive`** (front): `knee_lift_l/r`, `knee_lift = max(…)`; `-0.70/-0.60`, `-0.20/-0.30`, 0,15, 200–2500; `readyPose: knee_lift < -0.7 for 800ms`. Her diz bir tekrardır.
+- **`tuck_jump`** (front): `tuck = min(knee_lift_l, knee_lift_r)`; `-0.70/-0.60`, `-0.30/-0.40`, 0,15, 250–2500; `readyPose: tuck < -0.7 for 800ms`.
+- **`burpee`** (side, `standing`): `stand`; `2.8/2.6`, `1.3/1.5`, 0,3, 800–6000; `readyPose: stand > 2.8 for 1000ms`. Şınav duruşuna inmeyen squat thrust (yalnız çömelme) onaylanır ama hedefe ulaşmaz.
+- Kurulum metinleri mevcut şablonlarınkiyle aynıdır (yandan ayakta, yandan yerde, sandalyeli, önden, gardlı).
+
 ### Kapsam dışı hareketler
 Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerine (00) aykırı oldukları için şablon olmazlar ve sete girmezler.
 
@@ -320,6 +365,8 @@ Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerin
 - AC-4.9: `overlay.targetLine`: kurallara uymayan şablon reddedilir. `squat`, `pushup`, `reverse_lunge`, `jumping_jack`, `jump_squat`, `forward_lunge` ve `knee_pushup` sentetik dizilerinde hareketli nokta, karelerin en az %90'ında, rep metriği eşiğin ötesindeyken ve yalnız o zaman çizginin ötesindedir (test).
 - AC-4.10: Her gösterim, `vision19` 2B karelerine çevrilip kendi şablonuyla motordan geçirildiğinde (görünürlük 1, iki döngü) döngü başına beklenen sayıda `valid` tekrar verir ve hata vermez. Yani gösterim doğru bir tekrardır. Dosyalar üreticinin çıktısıyla aynıdır; `DemoGenerator.recorded`'dakiler hariç (test).
 - AC-4.11: (v1.0) "Dövüş destek şablonları" ve "Temel vücut ağırlığı hareketleri" tablolarındaki her yeni şablon (ör. `knee_drive`, `burpee`, `plank`, `jump_squat`, `crunch`) tablodaki görünüm ve metrikle `vision19` 2B'de yüklenir. Sentetik dizide (iki tohum, gürültülü) beklenen sayıda `valid` tekrar verir; `hold` şablonlarında beklenen tutuş süresini ±1 kare içinde verir (SoloEngine testi). Bir şablon kayıt modu (09) etiketli kayıtlarında pilot ölçütlerini (sayım ≥ %95, yanlış uyarı ≤ %10) sağlamadan `calibrated` olmaz (`solo-calibrate report`). "Yüksek" riskli şablon (`burpee`, `jump_rope` ve "Önce rehberli" olanlar) bu sağlanmadan hiçbir sete şablon olarak girmez.
+- AC-4.15: "Ek hareketler" tablosundaki her şablon tablodaki görünümle `vision19` 2B'de yüklenir ve sentetik vücudunda (iki tohum, gürültülü): tam tekrarlar `valid`, hedefe ulaşmayan ama onaylanan tekrar `faulty` + kendi hatası, hareketsiz duruş hiçbir şey saymaz ve hazır duruşu tutar. Teep tam uzanmayı sayar, diz çekmeyi (chamber) saymaz; check dışa açılmayan dizi `knee_not_out` ile uyarır; incline ve decline hazır duruşu normal şınavda tutmaz; burpee yalnız çömelmeyi `valid` saymaz (SoloEngine testi).
+- AC-4.16: `ExerciseCatalog.trial`'daki şablonlar hiçbir hazır antrenman dosyasında geçmez (test).
 - AC-4.13: Sentetik dizide 25°'lik kaçışlar `too_wide` uyarısı almaz; art arda iki 50°'lik kaçış uyarı alır ve tekrarlar geçerli sayılır. `slip_left`, `slip_right` ve `slip` için (SoloEngine testi).
 - AC-4.12: (v1.0) `exercises/` altındaki her v1.0 kondisyon şablonunun `camera.views` alanı bu dosyadaki tablodaki görünümle aynıdır. Tabloda olmayan bir kondisyon şablonu ve "Kapsam dışı hareketler" tablosundaki bir hareketin şablonu bulunmaz (şablon listesini tabloya karşı denetleyen birim testi, `ProjectTemplateTests`).
 - AC-4.14: (v1.0) "Temel vücut ağırlığı hareketleri" tablosundaki her hareketin, verilişine göre şablonu ya da rehberli adımı vardır: "Sayımlı" olanın şablonu; "Önce rehberli" ve "Yalnız rehberli" olanın `guided.<id>` adımı (TR/EN metin ve adım gösterimi). Koşu ve barfiks için şablon ya da adım yoktur (`ProjectTemplateTests`).
