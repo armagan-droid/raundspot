@@ -8,6 +8,7 @@ import SoloEngineTesting
 
 private let demosDir = Repo.exercises.appendingPathComponent("demos", isDirectory: true)
 private let ids = DemoGenerator.repsPerLoop.keys.sorted()
+private let allIds = (Set(ids).union(DemoGenerator.recorded)).sorted()
 
 @Suite("Demo animations (AC-4.10)") struct DemoTests {
     @Test(arguments: ids) func fileMatchesTheGenerator(_ id: String) throws {
@@ -21,7 +22,7 @@ private let ids = DemoGenerator.repsPerLoop.keys.sorted()
         #expect(stored == generated)
     }
 
-    @Test(arguments: ids) func oneLoopIsCorrectReps(_ id: String) throws {
+    @Test(arguments: allIds) func oneLoopIsCorrectReps(_ id: String) throws {
         let demo = try ExerciseDemo.parse(JSONValue.parse(contentsOf: demosDir.appendingPathComponent("\(id).json")))
         #expect(demo.exercise == id && demo.step == nil)
         let loaded = try RulePackLoader.load(Repo.read(Repo.exercises.appendingPathComponent("\(id).json")), capabilities: .vision19TwoD).get()
@@ -41,7 +42,7 @@ private let ids = DemoGenerator.repsPerLoop.keys.sorted()
                 }
             }
         }
-        #expect(outcomes == Array(repeating: .valid, count: 2 * DemoGenerator.repsPerLoop[id]!), "\(id)")
+        #expect(outcomes == Array(repeating: .valid, count: 2 * (DemoGenerator.repsPerLoop[id] ?? 1)), "\(id)")
         #expect(faults.isEmpty, "\(id): \(faults)")
     }
 
@@ -49,7 +50,8 @@ private let ids = DemoGenerator.repsPerLoop.keys.sorted()
         let templates = try FileManager.default.contentsOfDirectory(atPath: Repo.exercises.path).filter { $0.hasSuffix(".json") }
         let demos = try FileManager.default.contentsOfDirectory(atPath: demosDir.path).filter { $0.hasSuffix(".json") }
         #expect(Set(templates) == Set(demos))
-        #expect(Set(ids.map { "\($0).json" }) == Set(templates))
+        #expect(Set(allIds.map { "\($0).json" }) == Set(templates))
+        #expect(DemoGenerator.recorded.isDisjoint(with: ids))
     }
 
     @Test func depthMovesHaveASideViewWithTheSameTiming() throws {

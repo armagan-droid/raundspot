@@ -14,6 +14,9 @@ public enum DemoGenerator {
         "skater": 2, "butt_kick": 2,
     ]
 
+    /// Demos made in the Movement Studio (specs/04, 09 "Gösterim"): the file is the source, one valid rep per loop.
+    public static let recorded: Set<String> = []
+
     private static var options: SequenceOptions {
         SequenceOptions(fps: 1000 / Double(frameMs), leadInMs: 600, restMs: 500, leadOutMs: 500, farSideVisibility: 1)
     }
