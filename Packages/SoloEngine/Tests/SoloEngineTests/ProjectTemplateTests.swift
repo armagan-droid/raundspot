@@ -14,7 +14,9 @@ private let projectIds = ["slip_left", "slip_right", "slip", "duck", "bob_weave_
                           // specs/04 "Ek hareketler" (T8.26)
                           "teep", "knee_strike", "check", "sumo_squat", "curtsy_lunge", "split_squat", "good_morning", "glute_bridge",
                           "donkey_kick", "incline_pushup", "decline_pushup", "crunch", "situp", "leg_raise", "mountain_climber",
-                          "knee_drive", "tuck_jump", "burpee"]
+                          "knee_drive", "tuck_jump", "burpee",
+                          // specs/04 "Tutuş hareketleri" (T8.4)
+                          "plank", "side_plank", "wall_sit", "single_leg_balance", "guard_hold", "superman"]
 
 private func projectJSON(_ id: String) throws -> JSONValue {
     try Repo.read(Repo.exercises.appendingPathComponent("\(id).json"))
@@ -103,7 +105,7 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
             let side = ["lean_back", "squat", "pushup", "reverse_lunge",
                         "jump_squat", "forward_lunge", "knee_pushup", "pike_pushup", "chair_dips",
                         "teep", "knee_strike", "split_squat", "good_morning", "glute_bridge", "donkey_kick", "incline_pushup", "decline_pushup",
-                        "crunch", "situp", "leg_raise", "mountain_climber", "burpee"].contains(id)
+                        "crunch", "situp", "leg_raise", "mountain_climber", "burpee", "plank", "wall_sit", "superman"].contains(id)
             #expect(project[id]!.pack.camera.views == [side ? .side : .front], "\(id)")
         }
     }
@@ -114,7 +116,7 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
             let p = project[id]!.pack
             let ht = try #require(p.overlay?.headTarget, "\(id)")
             let drawn = id.hasPrefix("bob_weave") || id == "duck" ? ht.height : id == "lean_back" ? ht.back : ht.lateral
-            #expect(drawn == p.rep.target.enter, "\(id)")
+            #expect(drawn == p.rep!.target.enter, "\(id)")
         }
         #expect(project["bob_weave_left"]!.pack.overlay?.headTarget?.sides == [.left])
         #expect(project["bob_weave_right"]!.pack.overlay?.headTarget?.sides == [.right])
@@ -146,7 +148,7 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
             // the source's faults first, then this project's additions (specs/04 `too_wide`)
             let added = id.hasPrefix("slip") ? ["too_wide"] : []
             #expect(p.faults.map(\.id) == source.faults.map(\.id) + added, "\(id)")
-            #expect(p.rep.metric == source.rep.metric, "\(id)")
+            #expect(p.rep!.metric == source.rep!.metric, "\(id)")
         }
     }
 }

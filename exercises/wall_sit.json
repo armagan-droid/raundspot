@@ -1,0 +1,70 @@
+{
+  "id": "wall_sit",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Duvarda oturma",
+    "en": "Wall sit"
+  },
+  "howTo": {
+    "tr": "Yan dönerek sırtını duvara daya, ayaklarını öne al. Uyluğun yere paralel olana dek kay; dizlerin ayak bileklerinin üstünde kalsın.",
+    "en": "Side-on to the camera, lean your back on a wall and step your feet forward. Slide down until your thighs are parallel to the floor; knees over your ankles."
+  },
+  "type": "hold",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_hip",
+      "near_knee",
+      "near_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, yan tarafına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height at your side, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "knee_near": {
+      "angle2d": [
+        "near_hip",
+        "near_knee",
+        "near_ankle"
+      ]
+    }
+  },
+  "hold": {
+    "condition": "knee_near > 70 and knee_near < 115",
+    "enterMs": 1000,
+    "graceMs": 500,
+    "targetMs": 30000
+  },
+  "readyPose": "knee_near > 70 and knee_near < 115 for 800ms",
+  "faults": [
+    {
+      "id": "too_high",
+      "name": {
+        "tr": "Yeterince inmedin",
+        "en": "Not low enough"
+      },
+      "severity": "minor",
+      "check": "during_hold: knee_near > 105",
+      "cue": {
+        "tr": "Biraz daha in, uyluğun yere paralel olsun",
+        "en": "Go a little lower, thighs parallel to the floor"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 5000,
+      "minConsecutiveReps": 1,
+      "holdMs": 1000
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

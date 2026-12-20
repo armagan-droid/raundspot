@@ -19,7 +19,7 @@ private func guides(_ id: String, _ seq: LandmarkSequence, view: View = .front) 
     var tracker = try #require(HeadGuideTracker(loaded.pack, nearSide: near))
     return seq.frames.map { f in
         _ = engine.push(f)
-        let g = tracker.update(f, repMetric: engine.metrics[loaded.pack.rep.metric], inRep: engine.repState == .inRep,
+        let g = tracker.update(f, repMetric: engine.metrics[loaded.pack.rep!.metric], inRep: engine.repState == .inRep,
                                minVisibility: loaded.pack.camera.minVisibility)
         return (f, g, engine.metrics)
     }

@@ -33,17 +33,27 @@ private let allIds = (Set(ids).union(DemoGenerator.recorded)).sorted()
         let engine = ExerciseEngine(loaded, setup: ExerciseSetup(view: View(demo.view), nearSide: near))
         var outcomes: [RepOutcome] = []
         var faults: [String] = []
+        var started = 0
+        var held: [Int] = []
         for f in frames {
             for e in engine.push(f) {
                 switch e.event {
                 case .repCompleted(let o, let fs, _): outcomes.append(o); faults += fs
                 case .faultDetected(let id): faults.append(id)
+                case .holdStarted: started += 1
+                case .holdEnded(let h, let fs): held.append(h); faults += fs
                 default: break
                 }
             }
         }
         #expect(outcomes == Array(repeating: .valid, count: 2 * (DemoGenerator.repsPerLoop[id] ?? 1)), "\(id)")
         #expect(faults.isEmpty, "\(id): \(faults)")
+        // specs/04 "Tutuş hareketleri": two holds, each at least 40% of a loop
+        if loaded.isHold {
+            #expect(started == 2 && held.count == 2 && held.allSatisfy { Double($0) >= 0.4 * Double(n * demo.frameMs) }, "\(id): \(held)")
+        } else {
+            #expect(started == 0 && held.isEmpty)
+        }
     }
 
     @Test func everyTemplateHasADemoAndEveryDemoATemplate() throws {

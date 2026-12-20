@@ -206,18 +206,18 @@ private func answer(_ key: String, at: Double) -> Boxer.Move? {
         #expect(b.trials.count == 4)
         let slip = responsePacks["slip_right"]!
         let computer = try MetricComputer(pack: slip.pack)
-        let counter = RepCounter(slip.pack.rep)
+        let counter = RepCounter(slip.pack.rep!)
         for (trial, cue) in zip(b.trials, b.cues) {
             #expect(trial.cueAt == cue.at + delay)
             let id = trial.responseExerciseId ?? ""
             let pack = responsePacks[id]!
-            let cpu = try MetricComputer(pack: pack.pack), rc = RepCounter(pack.pack.rep)
+            let cpu = try MetricComputer(pack: pack.pack), rc = RepCounter(pack.pack.rep!)
             // the known start: the raw metric of the continuous pose crosses the threshold
             let move = try #require(b.moves.first { $0.start >= cue.at })
             var lo = move.start, hi = move.start + move.duration / 2
             for _ in 0..<40 {
                 let mid = (lo + hi) / 2
-                let v = cpu.compute(Boxer.frame(b.pose(at: mid), mid), near: .left)[pack.pack.rep.metric]!
+                let v = cpu.compute(Boxer.frame(b.pose(at: mid), mid), near: .left)[pack.pack.rep!.metric]!
                 if rc.isBeyondConfirm(v) { hi = mid } else { lo = mid }
             }
             let truth = hi - trial.cueAt
@@ -230,7 +230,7 @@ private func answer(_ key: String, at: Double) -> Boxer.Move? {
     @Test func theSmoothingCorrectionRemovesLag() throws {
         let pack = responsePacks["slip_right"]!
         let e = ExerciseEngine(pack, setup: ExerciseSetup(view: .front, nearSide: .left))
-        let cpu = try MetricComputer(pack: pack.pack), rc = RepCounter(pack.pack.rep)
+        let cpu = try MetricComputer(pack: pack.pack), rc = RepCounter(pack.pack.rep!)
         let start = 2000.0, dur = 700.0
         func pose(_ t: Double) -> EvaderParams {
             guard t >= start, t < start + dur else { return EvaderParams() }
@@ -248,7 +248,7 @@ private func answer(_ key: String, at: Double) -> Boxer.Move? {
         var lo = start, hi = start + dur / 2
         for _ in 0..<40 {
             let mid = (lo + hi) / 2
-            if rc.isBeyondConfirm(cpu.compute(Boxer.frame(pose(mid), mid), near: .left)[pack.pack.rep.metric]!) { hi = mid } else { lo = mid }
+            if rc.isBeyondConfirm(cpu.compute(Boxer.frame(pose(mid), mid), near: .left)[pack.pack.rep!.metric]!) { hi = mid } else { lo = mid }
         }
         let s = try #require(smoothed), c = try #require(corrected)
         #expect(abs(c - hi) <= 1000 / 30)

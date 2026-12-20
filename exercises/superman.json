@@ -1,0 +1,64 @@
+{
+  "id": "superman",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Superman",
+    "en": "Superman"
+  },
+  "howTo": {
+    "tr": "Yan dönerek yüzüstü yat, kollarını öne uzat. Kollarını, göğsünü ve bacaklarını aynı anda yerden kaldır; boynun uzun kalsın, yere bak.",
+    "en": "Lie face down, side-on to the camera, arms stretched forward. Lift your arms, chest and legs off the floor together; keep your neck long, looking at the floor."
+  },
+  "type": "hold",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_shoulder",
+      "near_wrist",
+      "near_hip",
+      "near_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "horizontal",
+    "setupHint": {
+      "tr": "Kamerayı yere yakın, yan tarafına koy; baştan ayağa tüm vücudun görünsün.",
+      "en": "Place the camera low, at your side, so you are fully visible from head to feet."
+    }
+  },
+  "metrics": {
+    "wrist_up": {
+      "diffY": [
+        "near_wrist",
+        "near_hip"
+      ]
+    },
+    "ankle_up": {
+      "diffY": [
+        "near_ankle",
+        "near_hip"
+      ]
+    },
+    "tilt": {
+      "angleFromVertical": [
+        "near_ankle",
+        "near_shoulder"
+      ]
+    }
+  },
+  "hold": {
+    "condition": "wrist_up > 0.10 and ankle_up > 0.05 and tilt > 55",
+    "enterMs": 1000,
+    "graceMs": 500,
+    "targetMs": 20000
+  },
+  "readyPose": "wrist_up > 0.10 and ankle_up > 0.05 and tilt > 55 for 800ms",
+  "faults": [],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

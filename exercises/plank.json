@@ -1,0 +1,101 @@
+{
+  "id": "plank",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Plank",
+    "en": "Plank"
+  },
+  "howTo": {
+    "tr": "Yan dönerek önkollarını omuzlarının altına koy, bacaklarını geriye uzat. Başından topuğuna vücudun düz bir çizgi olsun; karnını sık, kalçan sarkmasın ve yükselmesin.",
+    "en": "Side-on to the camera, put your forearms under your shoulders and stretch your legs back. Keep a straight line from head to heels; brace your abs, hips neither sagging nor raised."
+  },
+  "type": "hold",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_shoulder",
+      "near_hip",
+      "near_knee",
+      "near_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "horizontal",
+    "setupHint": {
+      "tr": "Kamerayı yere yakın, yan tarafına koy; baştan ayağa tüm vücudun görünsün.",
+      "en": "Place the camera low, at your side, so you are fully visible from head to feet."
+    }
+  },
+  "metrics": {
+    "hip_line": {
+      "angle2d": [
+        "near_shoulder",
+        "near_hip",
+        "near_ankle"
+      ]
+    },
+    "hip_offset": {
+      "signedOffset": [
+        "near_shoulder",
+        "near_hip",
+        "near_ankle"
+      ]
+    },
+    "tilt": {
+      "angleFromVertical": [
+        "near_ankle",
+        "near_shoulder"
+      ]
+    }
+  },
+  "hold": {
+    "condition": "hip_line > 150 and tilt > 55",
+    "enterMs": 1000,
+    "graceMs": 500,
+    "targetMs": 30000
+  },
+  "readyPose": "hip_line > 150 and tilt > 55 for 800ms",
+  "faults": [
+    {
+      "id": "hip_sag",
+      "name": {
+        "tr": "Kalça sarkması",
+        "en": "Hips sagging"
+      },
+      "severity": "minor",
+      "check": "during_hold: hip_offset < -0.06",
+      "cue": {
+        "tr": "Kalçanı yukarı al, vücudun düz olsun",
+        "en": "Lift your hips, keep your body straight"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 5000,
+      "minConsecutiveReps": 1,
+      "holdMs": 600
+    },
+    {
+      "id": "hip_high",
+      "name": {
+        "tr": "Kalça yüksekte",
+        "en": "Hips too high"
+      },
+      "severity": "minor",
+      "check": "during_hold: hip_offset > 0.06",
+      "cue": {
+        "tr": "Kalçanı indir",
+        "en": "Lower your hips"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 5000,
+      "minConsecutiveReps": 1,
+      "holdMs": 600
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

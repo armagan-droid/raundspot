@@ -125,7 +125,7 @@ import UIKit
         // slow tempo: twice the eskiv's minimum duration in technique blocks (specs/05 "Yavaş tempo")
         if settings.slowTempo {
             for case .technique(let id, _, _, _, _) in workout.blocks {
-                if var p = packs[id] { p.pack.rep.minDurationMs *= 2; packs[id] = p }
+                if var p = packs[id] { p.pack.rep?.minDurationMs *= 2; packs[id] = p }
             }
         }
         // the reflex response templates (specs/05 "Tepki motorları")
@@ -143,19 +143,21 @@ import UIKit
         recorder?.sessionStartMs = start
         var versions: [String: Int] = [:]
         for (id, p) in packs { versions[id] = p.pack.version }
+        // hold templates: their set ends on held time (specs/06 "Tutuş seti")
+        let holdTargets = packs.compactMapValues { $0.pack.hold?.targetMs }
         session = SessionMachine(workout: Self.resolveReflexBlocks(workout, catalog: reflexCatalog, chosen: reflexLevel),
-                                 exerciseVersions: versions, makeId: { UUID().uuidString })
+                                 exerciseVersions: versions, holdTargetsMs: holdTargets, makeId: { UUID().uuidString })
         apply(session.handle(.user(.start)))
     }
 
-    /// One template from the list: one set of 10 (specs/12 H2).
+    /// One template from the list: one set of 10 (specs/12 H2); a hold template holds for its `targetMs` (specs/06 "Tutuş seti").
     convenience init(single loaded: LoadedRulePack, recorder: SessionRecorder? = nil,
                      source: FrameSource = CameraFrameSource(), clock: SoloClock = LiveClock.shared,
                      settings: TrainingSettings = TrainingSettings(), health: HealthStore? = nil) {
         let id = loaded.pack.id
         let block: Block = ExerciseCatalog.techniqueIds.contains(id)
             ? .technique(exerciseId: id, sets: 1, reps: 10, restSec: 0, mode: .lenient)
-            : .conditioning(exerciseId: id, sets: 1, reps: 10, durationSec: nil, restSec: 0, mode: .lenient)
+            : .conditioning(exerciseId: id, sets: 1, reps: loaded.isHold ? nil : 10, durationSec: nil, restSec: 0, mode: .lenient)
         self.init(workout: Workout(id: "single_\(id)", name: loaded.pack.name, estimatedMinutes: 3, blocks: [block]),
                   packs: [id: loaded], recorder: recorder, source: source, clock: clock, settings: settings, health: health)
     }
@@ -197,6 +199,18 @@ import UIKit
         default: nil
         }
     }
+    /// T2 in a hold set (specs/12): held seconds of the target, and whether the hold runs now.
+    var isHoldSet: Bool {
+        if case .conditioning? = block, currentPack?.isHold == true { return true }
+        return false
+    }
+    var holdTargetSec: Int? {
+        guard isHoldSet, case .conditioning(_, _, _, let d, _, _)? = block else { return nil }
+        return d ?? (currentPack?.pack.hold?.targetMs).map { $0 / 1000 }
+    }
+    var heldSec: Int { Int(session.heldMs / 1000) }
+    var isHolding: Bool { session.isHolding }
+
     var setLabel: String { "\(min(session.s.setIndex + 1, block?.sets ?? 1))/\(block?.sets ?? 1)" }
 
     /// Seconds left in the warm-up step, the rest or the countdown.
@@ -345,6 +359,10 @@ import UIKit
         if s.state == .countdown, before.state != .countdown, !s.countdownResumes {
             engine = nil  // rebuilt on the next frame with the near side the person shows now
         }
+        // a hold counts from the set's start: one held through the countdown starts again after enterMs (specs/04 `hold`)
+        if inSet(s.state), !inSet(before.state), currentPack?.isHold == true {
+            engine?.reset()
+        }
         if before.state != s.state || before.blockIndex != s.blockIndex {
             band = nil
             bandUntil = 0
@@ -492,7 +510,7 @@ import UIKit
             }
             r.engineLine(line)
         }
-        let m = engine.metrics[loaded.pack.rep.metric]
+        let m = loaded.pack.rep.flatMap { engine.metrics[$0.metric] }
         guide = guideTracker?.update(f, repMetric: m, inRep: engine.repState == .inRep, minVisibility: loaded.pack.camera.minVisibility)
         targetLine = lineTracker?.update(f, repMetric: m, minVisibility: loaded.pack.camera.minVisibility)
         metricRows = engine.metricOrder.map { ($0, engine.metrics[$0] ?? .nan) }
@@ -520,7 +538,7 @@ import UIKit
         case .incomplete:
             showBand(String(localized: "training.rep.incomplete"), warning: true)
             // too fast for the slow tempo (specs/05)
-            if settings.slowTempo, case .technique? = block, let d = lastDurationMs, d < Double(loaded.pack.rep.minDurationMs) {
+            if settings.slowTempo, case .technique? = block, let d = lastDurationMs, d < Double(loaded.pack.rep?.minDurationMs ?? 0) {
                 speech.say(String(localized: "technique.slow_down"))
             }
         }

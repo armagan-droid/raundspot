@@ -318,10 +318,12 @@ import Testing
 }
 
 @Suite("Top-level constraints") struct TopLevelTests {
-    @Test func holdTypeIsRejectedInMVP() throws {
+    /// specs/04 `hold` (T8.4): a hold pack needs `hold` and has no `rep` (more in HoldSchemaTests).
+    @Test func holdTypeNeedsHoldAndNoRep() throws {
         var p = try Repo.squat()
         p["type"] = "hold"
-        #expect(hasIssue(p, "type", "MVP"))
+        #expect(hasIssue(p, "rep", "no rep"))
+        #expect(hasIssue(p, "hold"))
     }
 
     @Test func statusMustBeDraftOrCalibrated() throws {

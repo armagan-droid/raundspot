@@ -153,6 +153,21 @@ public struct RepDefinition: Sendable, Equatable {
     public var maxDurationMs: Int
 }
 
+/// specs/04 `hold` type: the condition held without a break of `graceMs`, counted from `enterMs` on.
+public struct HoldDefinition: Sendable, Equatable {
+    public var condition: String
+    public var enterMs: Int
+    public var graceMs: Int
+    public var targetMs: Int
+
+    public init(condition: String, enterMs: Int, graceMs: Int, targetMs: Int) {
+        self.condition = condition
+        self.enterMs = enterMs
+        self.graceMs = graceMs
+        self.targetMs = targetMs
+    }
+}
+
 public struct Fault: Sendable, Equatable {
     public var id: String
     public var name: LocalizedText
@@ -163,7 +178,7 @@ public struct Fault: Sendable, Equatable {
     public var affectsValidity: Bool
     public var cooldownMs: Int
     public var minConsecutiveReps: Int
-    /// Defaults to 150 ms on `during_rep` checks; absent otherwise.
+    /// Defaults to 150 ms on `during_rep` and `during_hold` checks; absent otherwise.
     public var holdMs: Int?
 }
 
@@ -219,7 +234,10 @@ public struct RulePack: Sendable, Equatable {
     public var camera: Camera
     /// In file order.
     public var metrics: [Metric]
-    public var rep: RepDefinition
+    /// `reps` packs only.
+    public var rep: RepDefinition?
+    /// `hold` packs only (specs/04).
+    public var hold: HoldDefinition?
     public var readyPose: String
     public var faults: [Fault]
     public var smoothing: Smoothing

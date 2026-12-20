@@ -79,7 +79,15 @@ public final class ExerciseEngine {
     private let computer: MetricComputer
     private let smoothing: OneEuroParams
     private var smoother: MetricSmoother
-    private var counter: RepCounter
+    /// `reps` packs.
+    private var counter: RepCounter?
+    /// `hold` packs (specs/04).
+    private var holdTracker: HoldTracker?
+    /// Faults of the hold in progress, and the `during_hold` checks currently true (re-detected once false again).
+    private var holdFaults = Set<Int>()
+    private var holdLatched = Set<Int>()
+    private var holdTrueSince: [Double?] = []
+    private var holdConditionLandmarks: [Int] = []
     private var faults: [FaultRuntime] = []
     private var readyPose: (expr: Expr, durationMs: Double, landmarks: [Int])
     private var trackingLandmarks: [Int] = []
@@ -110,9 +118,12 @@ public final class ExerciseEngine {
 
     /// The landmarks that must stay in view (`camera.minVisibleLandmarks` on the current side).
     public var trackedLandmarks: [Int] { trackingLandmarks }
-    public var repState: RepCounterState { counter.state }
+    public var repState: RepCounterState { counter?.state ?? .waiting }
+    /// Hold packs: the hold's state, and the held time of the hold in progress at the latest frame.
+    public var holdState: HoldState? { holdTracker?.state }
+    public private(set) var heldMs: Double?
     /// Where the attempt in progress left the start zone (smoothed metric).
-    public var attemptStart: Snapshot? { counter.attemptStart }
+    public var attemptStart: Snapshot? { counter?.attemptStart }
     /// Since when the ready pose has held without a break (nil: not held), and how long it must (specs/05 "Hazır olma").
     public var readyPoseHeldSince: Double? { readySince }
     public var readyPoseDurationMs: Double { readyPose.durationMs }
@@ -123,8 +134,8 @@ public final class ExerciseEngine {
     /// confirmation, the last pair of frames where the **raw** rep metric crossed the confirmation threshold,
     /// interpolated linearly; never before the attempt left the start zone. Call while the attempt is in progress.
     public func rawConfirmCrossing(confirmedAt t: Double) -> Double? {
-        guard let start = counter.attemptStart else { return nil }
-        let metric = loaded.pack.rep.metric
+        guard let counter, let rep = loaded.pack.rep, let start = counter.attemptStart else { return nil }
+        let metric = rep.metric
         let frames = Array(rawHistory.frames(since: start.t).filter { $0.t <= t })
         var i = frames.count - 1
         while i > 0 {
@@ -149,9 +160,11 @@ public final class ExerciseEngine {
         computer = try! MetricComputer(pack: pack)
         smoothing = OneEuroParams(pack.smoothing)
         smoother = MetricSmoother(names: computer.order, params: smoothing)
-        counter = RepCounter(pack.rep)
+        counter = pack.rep.map(RepCounter.init)
+        holdTracker = pack.hold.map(HoldTracker.init)
+        holdTrueSince = Array(repeating: nil, count: loaded.faults.count)
         minVisibility = pack.camera.minVisibility
-        rawHistory = RawMetricHistory(retentionMs: Double(pack.rep.maxDurationMs) + 1000)
+        rawHistory = RawMetricHistory(retentionMs: Double(pack.rep?.maxDurationMs ?? 3000) + 1000)
         readyPose = (loaded.readyPose.expr, Double(loaded.readyPose.durationMs), [])
         streak = Array(repeating: 0, count: loaded.faults.count)
         lastCueAt = Array(repeating: -.infinity, count: loaded.faults.count)
@@ -172,13 +185,14 @@ public final class ExerciseEngine {
                          enabled: faultEnabledInView(fault.fault.views ?? pack.camera.views, view))
         }
         readyPose.landmarks = landmarks(of: readyPose.expr)
+        holdConditionLandmarks = loaded.holdCondition.map(landmarks(of:)) ?? []
         trackingLandmarks = pack.camera.minVisibleLandmarks.map { $0.resolve(near: side).index }
     }
 
     /// Side view: when the other side of the body has been clearly better seen
     /// for a while (the member turned around), switch to it between attempts.
     private func followTurn(_ frame: Frame, _ t: Double) {
-        if view != .side || counter.state == .inRep {
+        if view != .side || counter?.state == .inRep || (holdTracker.map { $0.state != .out } ?? false) {
             otherSideSince = nil
             return
         }
@@ -208,9 +222,18 @@ public final class ExerciseEngine {
 
     /// Starts a new set: rep state and consecutive-attempt streaks are cleared.
     public func reset() {
-        counter.reset()
+        counter?.reset()
         attempt = nil
         streak = Array(repeating: 0, count: faults.count)
+        holdTracker?.reset()
+        heldMs = nil
+        clearHoldFaults()
+    }
+
+    private func clearHoldFaults() {
+        holdFaults = []
+        holdLatched = []
+        holdTrueSince = Array(repeating: nil, count: faults.count)
     }
 
     public func push(_ frame: Frame) -> [TimedEvent] {
@@ -235,6 +258,11 @@ public final class ExerciseEngine {
 
         trackReadyPose(t, values, visible: visibleAll(readyPose.landmarks), &events)
 
+        guard var counter else {
+            pushHold(t, values, visible, visibleAll(holdConditionLandmarks), &events)
+            return events.map { TimedEvent(t: t, event: $0) }
+        }
+        defer { self.counter = counter }
         let before = counter.state
         let repEvents = counter.push(t, values)
         let after = counter.state
@@ -274,7 +302,7 @@ public final class ExerciseEngine {
 
                 let detected = current.detected.sorted()
                 let hasValidityFault = detected.contains { faults[$0].fault.fault.affectsValidity }
-                let rep = loaded.pack.rep
+                let rep = loaded.pack.rep!
                 let outcome = classifyAttempt(reachedTarget: a.reachedTarget, durationMs: a.durationMs,
                                               hasValidityFault: hasValidityFault,
                                               minDurationMs: rep.minDurationMs, maxDurationMs: rep.maxDurationMs)
@@ -290,6 +318,49 @@ public final class ExerciseEngine {
         // Left the rep without a confirmed attempt: it was noise.
         if before == .inRep, after != .inRep { attempt = nil }
         return events.map { TimedEvent(t: t, event: $0) }
+    }
+
+    /// specs/04 `hold`: the condition's state, and `during_hold` faults while holding.
+    private func pushHold(_ t: Double, _ values: [String: Double], _ visible: [Bool], _ conditionVisible: Bool,
+                          _ events: inout [EngineEvent]) {
+        guard var tracker = holdTracker, let condition = loaded.holdCondition else { return }
+        let holds = conditionVisible && condition.evaluate(values) == true
+        let transition = tracker.push(t, holds: holds)
+        holdTracker = tracker
+        switch transition {
+        case .started?:
+            clearHoldFaults()
+            events.append(.holdStarted)
+        case .ended(let held)?:
+            let ids = holdFaults.sorted().map { faults[$0].fault.fault.id }
+            clearHoldFaults()
+            events.append(.holdEnded(heldMs: Int(jsRound(held)), faults: ids))
+        case nil:
+            break
+        }
+        heldMs = tracker.heldMs(at: t)
+        // faults while the condition holds: a break in its grace time is the way out, not a form fault
+        guard tracker.state == .holding, holds else {
+            holdTrueSince = Array(repeating: nil, count: faults.count)
+            return
+        }
+        var newly: [Int] = []
+        for (i, f) in faults.enumerated() where f.enabled && f.fault.position == .duringHold {
+            guard visible[i], f.fault.expr.evaluate(values) == true else {
+                holdTrueSince[i] = nil
+                holdLatched.remove(i)
+                continue
+            }
+            if holdLatched.contains(i) { continue }
+            let since = holdTrueSince[i] ?? t
+            holdTrueSince[i] = since
+            if t - since >= Double(f.fault.fault.holdMs ?? RulePackDefaults.holdMs) {
+                holdLatched.insert(i)
+                holdFaults.insert(i)
+                newly.append(i)
+            }
+        }
+        announce(newly, t, &events)
     }
 
     private func evaluateDuringRep(_ t: Double, _ values: [String: Double], _ visible: [Bool], _ events: inout [EngineEvent]) {
@@ -330,7 +401,7 @@ public final class ExerciseEngine {
             }
         }
         // during_rep detections can stop the set immediately; at_turn/at_start wait for REP_COMPLETED
-        if counter.state == .inRep { checkSafety(candidates, &events) }
+        if counter?.state == .inRep { checkSafety(candidates, &events) }
     }
 
     private func checkSafety(_ detected: [Int], _ events: inout [EngineEvent]) {

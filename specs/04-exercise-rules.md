@@ -55,17 +55,25 @@ check    = position ":" expr | "sequence" ":" expr "before" expr ;
 - Bilinmeyen değer kuralı aynen geçerlidir: bilinmeyen kare "doğru değil" sayılır.
 - `before` ve `sequence` ayrılmış sözcük olur.
 
-**`hold` tipi:** ref 04'te ayrılmış, MVP dışı. v1.0 tanımı:
+**`hold` tipi:** ref 04'te ayrılmıştı; tanım ve motor 2026-12-20'de (T8.4) yazıldı.
 ```jsonc
 "type": "hold",
 "hold": {
-  "condition": "hip_line > -0.05 and hip_line < 0.05",   // tutuş koşulu
-  "enterMs": 1000,          // koşul bu kadar sağlanınca süre sayımı başlar
-  "graceMs": 500,           // koşul bu süreden kısa bozulursa süre durmaz
-  "targetMs": 30000         // bloktaki durationSec ile ezilebilir
+  "condition": "hip_line > 150 and tilt > 55",   // tutuş koşulu (yalnız ifade, `for` yok)
+  "enterMs": 1000,          // koşul bu kadar kesintisiz sağlanınca tutuş başlar
+  "graceMs": 500,           // koşul bu süreden kısa bozulursa tutuş sürer
+  "targetMs": 30000         // tek hareket setinin hedefi; bloktaki durationSec bunu ezer
 }
 ```
-Hatalar `during_hold:` konumuyla yazılır (koşulun alt bozulmaları, ör. kalça sarkması). `rep` alanı `hold` tipinde yoktur.
+- **Şema:** `type: "hold"` olan şablonda `hold` zorunludur, `rep` ve `overlay.targetLine` yoktur. `type: "reps"`'te `hold` yoktur. `enterMs` 0–5000, `graceMs` 0–3000, `targetMs` 5000–600000 aralığındadır. `condition` tanımlı metrikleri kullanır.
+- **Hatalar** yalnız `during_hold:` konumuyla yazılır; `hold` şablonunda başka konum, `reps` şablonunda `during_hold` reddedilir. Tutuş hatası `minor` ve `affectsValidity: false`'tur (süreyi durdurmaz, güvenlik duraklaması yoktur); `minConsecutiveReps` 1'dir. `holdMs` öntanımı 150 ms'dir (`during_rep` gibi). Kaynak ifade golden'ı değişmez: konum listesini sayan hata iletisi kaynaktaki üç konumu söyler.
+- **Motor (`HoldTracker`):** koşul her karede yumuşatılmış metriklerle değerlendirilir. Kullandığı noktalar görünmüyorsa koşul sağlanmamış sayılır.
+  - Dışarıda → koşul doğru olunca giriş başlar. Koşul `enterMs` kesintisiz doğru kalırsa `HOLD_STARTED` olur. Süre bu andan sayılır.
+  - Tutuşta koşul bozulursa bozulma anı tutulur. Koşul `graceMs` dolmadan düzelirse tutuş sürer (süre durmaz). Bozulma `graceMs`'e ulaşırsa `HOLD_ENDED { heldMs, faults }` olur. `heldMs` bozulmanın başladığı ana kadardır. `faults` bu tutuşta tespit edilen hataların kimlikleridir (şablon sırasıyla, tekrarsız).
+  - `during_hold` hatası yalnız tutuşta (`HOLD_STARTED` ile `HOLD_ENDED` arası) ve koşul sağlanırken değerlendirilir; tolerans süresindeki bozulma çıkış yoludur, form hatası sayılmaz. İfadesi `holdMs` kesintisiz doğru kalınca tespit edilir. Uyarı kuralları (`cooldownMs`, öncelik) aynen işler. İfade yanlışa dönünce hata yeniden tespit edilebilir.
+  - `reset()` (yeni set) tutuşu sessizce bitirir: kullanıcı geri sayımda pozisyondaysa tutuş sette yeniden `enterMs` sonra başlar.
+  - `readyPose` ve izleme kaybı `reps` şablonlarındaki gibidir. Yandan görünümde taraf değişimi tutuşta yapılmaz.
+- **Set (06):** tutuş setinde sayaç tutulan süredir. Set, tutulan sürelerin toplamı hedefe ulaşınca biter. Hedef bloğun `durationSec`'i, yoksa `targetMs`'tir (06 "Tutuş seti").
 
 **Durumlu metrik `riseFromBaseline: [a]`** (ip atlama için): a'nın son 2 sn'lik yürüyen medyanına göre görüntüde yükselişi / gövde boyu. ref 04'teki "metrikler her karede bağımsız hesaplanır" varsayımını bozduğu için ayrı onay gerektirir (açık soru).
 
@@ -318,7 +326,7 @@ Yeni şablonların hepsi `draft`'tır; eşikler aşağıdaki sentetik vücutlard
 | | Diz çekerek sıçrama | `tuck_jump` | front | `tuck = min(diffY(left_knee, left_hip), diffY(right_knee, right_hip))` (artan: iki diz birden) | Orta: havadaki an kısa | Sayımlı |
 | | Burpee | `burpee` | side | `stand = diffY(nose, near_ankle)` (azalan; hedef şınav duruşu) | **Yüksek** | Önce rehberli |
 
-**Önce rehberli şablonlar (`ExerciseCatalog.trial`):** `glute_bridge`, `donkey_kick`, `crunch`, `situp`, `leg_raise`, `mountain_climber`, `burpee`. Şablon dosyası vardır ve kayıt modunda denenir (T8.23). AC-4.11 sağlanana dek hiçbir hazır antrenmana ya da sete girmez. Tek hareket olarak açılabilir; kartta ve listede "ölçüm denemede" etiketi taşır (12).
+**Önce rehberli şablonlar (`ExerciseCatalog.trial`):** `glute_bridge`, `donkey_kick`, `crunch`, `situp`, `leg_raise`, `mountain_climber`, `burpee`, `superman` (T8.4). Şablon dosyası vardır ve kayıt modunda denenir (T8.23). AC-4.11 sağlanana dek hiçbir hazır antrenmana ya da sete girmez. Tek hareket olarak açılabilir; kartta ve listede "ölçüm denemede" etiketi taşır (12).
 
 **Tanımlar** (hepsi `reps`, `minVisibility: 0.5`; bölgeler `start: {enter, exit}`, `target: {enter, exit}`, sonra `attemptMinExcursion`, `minDurationMs`–`maxDurationMs`):
 - **`teep`** (version 2, `derivedFrom` teep v1): kaynak metrikleri, bölgeleri (`-1.4/-1.2`, `-0.3/-0.5`), `readyPose` (`guard_near > -0.3 for 1000ms`) ve hataları (`guard_dropped`, `excessive_lean`) aynen kalır; ad, `howTo` ve `posture: standing` eklenir. "Teep sıralama hatası" `sequence:` konumunu gerektirir; motorda yoktur, o hata eklenince sürüm 3 olur.
@@ -339,6 +347,27 @@ Yeni şablonların hepsi `draft`'tır; eşikler aşağıdaki sentetik vücutlard
 - **`tuck_jump`** (front): `tuck = min(knee_lift_l, knee_lift_r)`; `-0.70/-0.60`, `-0.30/-0.40`, 0,15, 250–2500; `readyPose: tuck < -0.7 for 800ms`.
 - **`burpee`** (side, `standing`): `stand`; `2.8/2.6`, `1.3/1.5`, 0,3, 800–6000; `readyPose: stand > 2.8 for 1000ms`. Şınav duruşuna inmeyen squat thrust (yalnız çömelme) onaylanır ama hedefe ulaşmaz.
 - Kurulum metinleri mevcut şablonlarınkiyle aynıdır (yandan ayakta, yandan yerde, sandalyeli, önden, gardlı).
+
+### Tutuş hareketleri (`hold`, 2026-12-20)
+**Karar (kullanıcı, 2026-12-20):** tutuş hareketleri de eklenir ("hold hareketlerini de ekle"). Yukarıdaki tablolarda `hold` ile işaretli altı hareket şablon olur. Hepsi `draft`'tır; ortak değerler `enterMs: 1000`, `graceMs: 500`'dür. `readyPose` tutuş koşuludur (`<condition> for 800ms`): kullanıcı pozisyonu alır, geri sayımdan sonra süre başlar.
+
+| `id` | Görünüm | Duruş | `targetMs` | Grup (12) | Veriliş |
+|---|---|---|---|---|---|
+| `plank` | side | horizontal | 30000 | Çekirdek | Sayımlı |
+| `side_plank` | front | horizontal | 20000 | Çekirdek | Sayımlı |
+| `wall_sit` | side | standing | 30000 | Bacak | Sayımlı |
+| `single_leg_balance` | front | standing | 30000 | Çekirdek | Sayımlı |
+| `guard_hold` | front | standing | 60000 | Çekirdek | Sayımlı |
+| `superman` | side | horizontal | 20000 | Çekirdek | Ölçüm denemede (`ExerciseCatalog.trial`) |
+
+- **`plank`**: `hip_line = angle2d(near_shoulder, near_hip, near_ankle)`, `hip_offset = signedOffset(near_shoulder, near_hip, near_ankle)` (+ kalça yukarıda), `tilt = angleFromVertical(near_ankle, near_shoulder)` (ayakta ~0°, yatay ~90°). Koşul `hip_line > 150 and tilt > 55`. Hatalar: `hip_sag` (`hip_offset < -0.06`, `holdMs` 600) — "Kalçanı yukarı al, vücudun düz olsun" / "Lift your hips, keep your body straight"; `hip_high` (`hip_offset > 0.06`, `holdMs` 600) — "Kalçanı indir" / "Lower your hips".
+- **`side_plank`**: `line_l/r = angle2d(<s>_shoulder, <s>_hip, <s>_ankle)`, `line = max(…)`; `tilt_l/r = angleFromVertical(<s>_hip, <s>_shoulder)`, `tilt = min(…)`. Koşul `line > 150 and tilt > 45` (ayakta duruş tutuş sayılmaz). Hata `hip_drop` (`line < 162`, `holdMs` 600) — "Kalçanı hizada tut" / "Keep your hips in line".
+- **`wall_sit`**: `knee_near = angle2d(near_hip, near_knee, near_ankle)`. Koşul `knee_near > 70 and knee_near < 115`. Hata `too_high` (`knee_near > 105`, `holdMs` 1000) — "Biraz daha in, uyluğun yere paralel olsun" / "Go a little lower, thighs parallel to the floor".
+- **`single_leg_balance`**: `foot_up_l = diffY(left_ankle, right_ankle)`, `foot_up_r = diffY(right_ankle, left_ankle)`, `foot_up = max(…)`. Koşul `foot_up > 0.15`. Hata yok. Her iki ayak sayılır; ayak değişimi yeni bir tutuştur.
+- **`guard_hold`**: `guard_l = diffY(left_wrist, left_shoulder)`, `guard_r` aynı (05 gard tanımı). Koşul `guard_l > -0.3 and guard_r > -0.3`. Hata yok: elin düşmesi tutuşu bitirir.
+- **`superman`**: `wrist_up = diffY(near_wrist, near_hip)`, `ankle_up = diffY(near_ankle, near_hip)`, `tilt = angleFromVertical(near_ankle, near_shoulder)`. Koşul `wrist_up > 0.10 and ankle_up > 0.05 and tilt > 55` (yüzüstü; ayakta kollar yukarıda sayılmaz). Hata yok.
+- **Gösterim:** tutuş gösterimi pozisyona giriş, tutuş ve çıkıştır (`repsPerLoop` 0). AC-4.10'un tutuş karşılığı: iki döngüde tam iki `HOLD_STARTED`, iki `HOLD_ENDED`, hata yok ve her tutuş döngünün en az %40'ı.
+- Sentetik vücutlar `SoloEngineTesting`'dedir. Her şablon için: pozisyondaki gürültülü dizi tutuşu başlatır ve süreyi doğru ölçer; ayakta duruş tutuş sayılmaz; `graceMs`'ten kısa bozulma tutuşu bölmez, uzun bozulma böler; hatalı pozisyon hatasını verir ve süreyi durdurmaz (AC-4.18).
 
 ### Kapsam dışı hareketler
 Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerine (00) aykırı oldukları için şablon olmazlar ve sete girmezler.
@@ -370,6 +399,9 @@ Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerin
 - AC-4.13: Sentetik dizide 25°'lik kaçışlar `too_wide` uyarısı almaz; art arda iki 50°'lik kaçış uyarı alır ve tekrarlar geçerli sayılır. `slip_left`, `slip_right` ve `slip` için (SoloEngine testi).
 - AC-4.12: (v1.0) `exercises/` altındaki her v1.0 kondisyon şablonunun `camera.views` alanı bu dosyadaki tablodaki görünümle aynıdır. Tabloda olmayan bir kondisyon şablonu ve "Kapsam dışı hareketler" tablosundaki bir hareketin şablonu bulunmaz (şablon listesini tabloya karşı denetleyen birim testi, `ProjectTemplateTests`).
 - AC-4.14: (v1.0) "Temel vücut ağırlığı hareketleri" tablosundaki her hareketin, verilişine göre şablonu ya da rehberli adımı vardır: "Sayımlı" olanın şablonu; "Önce rehberli" ve "Yalnız rehberli" olanın `guided.<id>` adımı (TR/EN metin ve adım gösterimi). Koşu ve barfiks için şablon ya da adım yoktur (`ProjectTemplateTests`).
+
+- AC-4.17: (T8.4) `hold` şeması: `rep`'li ya da `hold`'suz `hold` şablonu, `hold`'lu `reps` şablonu, `hold` şablonunda `during_hold` dışı konum, `reps` şablonunda `during_hold`, `major` ya da `affectsValidity: true` tutuş hatası ve aralık dışı süreler reddedilir. `HoldTracker`: giriş (`enterMs`), tolerans (`graceMs`), `heldMs`, hata tespiti, yeniden tespit ve `reset()` birim testle kapsanır. Kaynak golden'lar yeşil kalır.
+- AC-4.18: (T8.4) "Tutuş hareketleri" tablosundaki her şablon tablodaki görünümle `vision19` 2B'de yüklenir; sentetik testleri ve gösterimi (AC-4.10 tutuş karşılığı) geçer.
 
 ## Açık sorular
 1. ~~**Hoca onayı:** lean back, bob & weave ve check'in hata listesi ve cue metinleri~~ **Karar (2026-12-06):** onay kapısı kaldırıldı (00 açık soru 1). Hata listeleri ve cue'lar yaygın tekniğe göre yazılır. Açık kalan ölçüm sorusu: lean back'te çenenin içeride olması ve ağırlığın arka bacakta olması kameradan ölçülebilir mi? Kayıtlarla denenir.

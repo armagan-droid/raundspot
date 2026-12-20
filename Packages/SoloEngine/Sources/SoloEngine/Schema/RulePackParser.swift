@@ -12,7 +12,7 @@ public enum RulePackParser {
     }
 
     static let topLevelKeys = [
-        "id", "version", "status", "name", "howTo", "derivedFrom", "type", "camera", "metrics", "rep",
+        "id", "version", "status", "name", "howTo", "derivedFrom", "type", "camera", "metrics", "rep", "hold",
         "readyPose", "faults", "smoothing", "overlay",
     ]
 
@@ -27,18 +27,23 @@ public enum RulePackParser {
         let type = r.enumValue(o["type"], ["type"], RulePackType.self, options: ["reps", "hold"])
         let camera = readCamera(o["camera"], &r)
         let metrics = readMetrics(o["metrics"], &r)
-        let rep = readRep(o["rep"], &r)
+        // a hold pack has `hold` and no `rep` (specs/04); a reps pack (or an unreadable type) the other way round
+        let isHold = type == .hold
+        let rep: RepDefinition?? = isHold ? (o["rep"] == nil ? .some(nil) : { r.add(["rep"], "hold rule packs have no rep"); return nil }())
+            : readRep(o["rep"], &r).map { Optional($0) }
+        let hold: HoldDefinition?? = !isHold ? (o["hold"] == nil ? .some(nil) : { r.add(["hold"], "only hold rule packs have hold"); return nil }())
+            : readHold(o["hold"], &r).map { Optional($0) }
         let readyPose = readReadyPose(o["readyPose"], &r)
         let faults = r.array(o["faults"], ["faults"]).flatMap { r.elements($0, ["faults"], readFault) }
         let smoothing = readSmoothing(o["smoothing"], &r)
         let overlay = o["overlay"] == nil ? .some(nil) : readOverlay(o["overlay"], &r).map { Optional($0) }
 
         guard let id, let version, let status, let name, let howTo, let derivedFrom, let type, let camera,
-              let metrics, let rep, let readyPose, let faults, let smoothing, let overlay
+              let metrics, let rep, let hold, let readyPose, let faults, let smoothing, let overlay
         else { return nil }
         return RulePack(
             id: id, version: version, status: status, name: name, howTo: howTo, derivedFrom: derivedFrom,
-            type: type, camera: camera, metrics: metrics, rep: rep, readyPose: readyPose, faults: faults,
+            type: type, camera: camera, metrics: metrics, rep: rep, hold: hold, readyPose: readyPose, faults: faults,
             smoothing: smoothing, overlay: overlay)
     }
 
@@ -174,6 +179,21 @@ public enum RulePackParser {
                              minDurationMs: minDuration, maxDurationMs: maxDuration)
     }
 
+    private static func readHold(_ v: JSONValue?, _ r: inout SchemaReader) -> HoldDefinition? {
+        let p = ["hold"]
+        guard let o = r.object(v, p, keys: ["condition", "enterMs", "graceMs", "targetMs"]) else { return nil }
+        let condition = r.nonEmptyString(o["condition"], p + ["condition"])
+        let enter = r.int(o["enterMs"], p + ["enterMs"], min: 0)
+        let grace = r.int(o["graceMs"], p + ["graceMs"], min: 0)
+        let target = r.int(o["targetMs"], p + ["targetMs"], min: 1)
+        guard let condition, let enter, let grace, let target else { return nil }
+        var ok = true
+        if enter > 5000 { r.add(p + ["enterMs"], "must be at most 5000"); ok = false }
+        if grace > 3000 { r.add(p + ["graceMs"], "must be at most 3000"); ok = false }
+        if target < 5000 || target > 600_000 { r.add(p + ["targetMs"], "must be between 5000 and 600000"); ok = false }
+        return ok ? HoldDefinition(condition: condition, enterMs: enter, graceMs: grace, targetMs: target) : nil
+    }
+
     private static func readReadyPose(_ v: JSONValue?, _ r: inout SchemaReader) -> String? {
         guard let s = r.string(v, ["readyPose"]) else { return nil }
         guard JSRegex.matchesReadyPose(s) else {
@@ -209,7 +229,7 @@ public enum RulePackParser {
               let consecutive, var hold
         else { return nil }
 
-        let isDuringRep = check.hasPrefix(CheckPosition.duringRep.rawValue + ":")
+        let isDuringRep = check.hasPrefix(CheckPosition.duringRep.rawValue + ":") || check.hasPrefix(CheckPosition.duringHold.rawValue + ":")
         if hold != nil, !isDuringRep {
             r.add(p + ["holdMs"], "holdMs is only allowed on during_rep checks")
             return nil
@@ -286,10 +306,6 @@ public enum RulePackParser {
     // MARK: Cross-field rules (source superRefine)
 
     private static func crossFieldChecks(_ pack: RulePack, _ r: inout SchemaReader) {
-        if pack.type == .hold {
-            r.add(["type"], "hold rule packs are not supported in the MVP")
-        }
-
         let names = Set(pack.metricNames)
         for metric in pack.metrics {
             if reservedExpressionWords.contains(metric.name) {
@@ -303,7 +319,47 @@ public enum RulePackParser {
             r.add(["metrics", cycle[0]], "metric cycle: \(cycle.joined(separator: " -> "))")
         }
 
-        let rep = pack.rep
+        if let hold = pack.hold {
+            holdChecks(hold, pack, &r)
+        } else if pack.type == .reps {
+            for (i, fault) in pack.faults.enumerated() where fault.check.hasPrefix(CheckPosition.duringHold.rawValue + ":") {
+                r.add(["faults", "\(i)", "check"], "during_hold is only allowed in hold rule packs")
+            }
+        }
+        if let rep = pack.rep {
+            repChecks(rep, pack, names, &r)
+        }
+
+        var seen = Set<String>()
+        for (i, fault) in pack.faults.enumerated() {
+            if seen.contains(fault.id) {
+                r.add(["faults", "\(i)", "id"], "duplicate fault id '\(fault.id)'")
+            }
+            seen.insert(fault.id)
+            let outside = (fault.views ?? []).filter { !pack.camera.views.contains($0) }
+            if !outside.isEmpty {
+                r.add(["faults", "\(i)", "views"], "not in camera.views: \(outside.map(\.rawValue).joined(separator: ", "))")
+            }
+        }
+    }
+
+    /// specs/04 `hold`: faults are minor `during_hold` checks that do not affect validity; no target line.
+    private static func holdChecks(_ hold: HoldDefinition, _ pack: RulePack, _ r: inout SchemaReader) {
+        for (i, fault) in pack.faults.enumerated() {
+            let p = ["faults", "\(i)"]
+            if !fault.check.hasPrefix(CheckPosition.duringHold.rawValue + ":") {
+                r.add(p + ["check"], "hold rule packs only allow during_hold checks")
+            }
+            if fault.severity != .minor { r.add(p + ["severity"], "hold faults are minor") }
+            if fault.affectsValidity { r.add(p + ["affectsValidity"], "hold faults do not affect validity") }
+            if fault.minConsecutiveReps != 1 { r.add(p + ["minConsecutiveReps"], "hold faults have no rep streak") }
+        }
+        if pack.overlay?.targetLine != nil {
+            r.add(["overlay", "targetLine"], "hold rule packs have no target line")
+        }
+    }
+
+    private static func repChecks(_ rep: RepDefinition, _ pack: RulePack, _ names: Set<String>, _ r: inout SchemaReader) {
         if !names.contains(rep.metric) {
             r.add(["rep", "metric"], "undefined metric '\(rep.metric)'")
         }
@@ -327,33 +383,21 @@ public enum RulePackParser {
         }
 
         if let line = pack.overlay?.targetLine {
-            targetLineChecks(line, pack, &r)
-        }
-
-        var seen = Set<String>()
-        for (i, fault) in pack.faults.enumerated() {
-            if seen.contains(fault.id) {
-                r.add(["faults", "\(i)", "id"], "duplicate fault id '\(fault.id)'")
-            }
-            seen.insert(fault.id)
-            let outside = (fault.views ?? []).filter { !pack.camera.views.contains($0) }
-            if !outside.isEmpty {
-                r.add(["faults", "\(i)", "views"], "not in camera.views: \(outside.map(\.rawValue).joined(separator: ", "))")
-            }
+            targetLineChecks(line, rep, pack, &r)
         }
     }
 
     /// specs/04 `overlay.targetLine`: the rep metric or one of its min/max/avg
     /// arguments, resting on `angle2d` or `diffY`.
-    private static func targetLineChecks(_ line: TargetLine, _ pack: RulePack, _ r: inout SchemaReader) {
+    private static func targetLineChecks(_ line: TargetLine, _ rep: RepDefinition, _ pack: RulePack, _ r: inout SchemaReader) {
         let path = ["overlay", "targetLine"]
         let byName = Dictionary(pack.metrics.map { ($0.name, $0.definition) }, uniquingKeysWith: { a, _ in a })
-        let repArgs: [String] = switch byName[pack.rep.metric] {
+        let repArgs: [String] = switch byName[rep.metric] {
         case .min(let a, let b)?, .max(let a, let b)?, .avg(let a, let b)?: [a, b]
         default: []
         }
-        let name = line.metric ?? pack.rep.metric
-        guard name == pack.rep.metric || repArgs.contains(name) else {
+        let name = line.metric ?? rep.metric
+        guard name == rep.metric || repArgs.contains(name) else {
             r.add(path + ["metric"], "must be the rep metric or one of its min/max/avg arguments")
             return
         }

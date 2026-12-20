@@ -51,7 +51,8 @@ public enum StudioDemo {
     /// The valid marked attempts, the typical one first (specs/09 "Gösterim" 1).
     static func candidates(pack: JSONValue, sequences: [LandmarkSequence]) throws(StudioDemoError) -> [Candidate] {
         guard case .success(let loaded) = RulePackLoader.load(pack, capabilities: .vision19TwoD) else { throw .invalidDraft("rules") }
-        let metric = loaded.pack.rep.metric
+        // the studio makes rep templates; a hold template has no rep metric to cut attempts by
+        guard let metric = loaded.pack.rep?.metric else { throw .invalidDraft("hold") }
         var out: [Candidate] = []
         for (si, seq) in sequences.enumerated() {
             let spans = (seq.labels ?? []).compactMap { l in l.span.flatMap { $0.count == 2 ? ($0, l.outcome == .valid) : nil } }

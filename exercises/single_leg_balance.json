@@ -1,0 +1,66 @@
+{
+  "id": "single_leg_balance",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Tek ayak denge",
+    "en": "Single-leg balance"
+  },
+  "howTo": {
+    "tr": "Kameraya dön. Bir ayağını yerden kaldır, dizini hafif bük ve dengede dur. Süre dolunca ayak değiştir.",
+    "en": "Face the camera. Lift one foot off the floor, knee slightly bent, and hold your balance. Switch feet when the time is up."
+  },
+  "type": "hold",
+  "camera": {
+    "views": [
+      "front"
+    ],
+    "minVisibleLandmarks": [
+      "left_hip",
+      "right_hip",
+      "left_knee",
+      "right_knee",
+      "left_ankle",
+      "right_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, karşına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height in front of you, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "foot_up_l": {
+      "diffY": [
+        "left_ankle",
+        "right_ankle"
+      ]
+    },
+    "foot_up_r": {
+      "diffY": [
+        "right_ankle",
+        "left_ankle"
+      ]
+    },
+    "foot_up": {
+      "max": [
+        "foot_up_l",
+        "foot_up_r"
+      ]
+    }
+  },
+  "hold": {
+    "condition": "foot_up > 0.15",
+    "enterMs": 1000,
+    "graceMs": 500,
+    "targetMs": 30000
+  },
+  "readyPose": "foot_up > 0.15 for 800ms",
+  "faults": [],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 2.0,
+    "beta": 0.7
+  }
+}

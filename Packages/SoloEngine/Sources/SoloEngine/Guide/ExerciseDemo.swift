@@ -139,7 +139,7 @@ public struct ExerciseDemo: Sendable, Equatable {
         var out: [(head: HeadGuide?, line: TargetLineGuide?)] = []
         for f in all {
             _ = engine.push(f)
-            let m = engine.metrics[loaded.pack.rep.metric]
+            let m = loaded.pack.rep.flatMap { engine.metrics[$0.metric] }
             let h = head?.update(f, repMetric: m, inRep: engine.repState == .inRep, minVisibility: loaded.pack.camera.minVisibility)
             let l = line?.update(f, repMetric: m, minVisibility: loaded.pack.camera.minVisibility)
             out.append((h, l))
