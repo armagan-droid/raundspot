@@ -28,6 +28,8 @@ SetRecord
 
 Attempt                               // teknik/kondisyon tekrarı
   id, set → SetRecord, index, outcome[valid|faulty|incomplete], durationMs, faults [String]
+                                      // tutuş setinde (06 "Tutuş seti") her tutuş: outcome valid, durationMs = tutulan süre;
+                                      // SetRecord.plannedReps nil, validReps/faultyReps/incompleteReps 0 (şema değişmez)
 
 ReflexTrial                           // refleks/raunt denemesi
   id, set → SetRecord, index, comboId?, comboIndex?, strikeId, isFeint bool,

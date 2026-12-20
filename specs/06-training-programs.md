@@ -163,6 +163,12 @@ Dövüşü destekleyen dayanıklılık, kondisyon ve mobilite antrenmanları (00
 - **Görünüm kuralı:** `roundTimer: true` olan devrede bir turdaki iç blokların şablonları ortak bir görünümü paylaşır (hepsi `front` ya da hepsi `side`). Raunt ortasında kullanıcı telefona dönmek zorunda kalmaz. `solo-calibrate validate` bu kuralı denetler (AC-6.8). Görünüm değişikliği yalnız bloklar arasında, `READY`'deki görünüm ipucuyla olur (Bölüm 1).
   - **Kapsam (T8.12, 2026-12-04):** kural `roundTimer`'sız devrelere uygulanmaz. MVP'nin "Kondisyon" ve "Hızlı karma" devreleri önden `jumping_jack` ile yandan hareketleri karıştırır ve değişmez (13). Orada her hareket ayrı bir settir ve görünüm ipucuyla başlar (Bölüm 1).
 - **Süreli hareket:** `durationSec` taşıyan `conditioning` bloğunda süre dolunca set biter. Sayaç bu sürede yapılan tekrarı gösterir. Hız (dakikada tekrar) gösterilmez (04).
+- **Tutuş seti (2026-12-20, T8.4):** `hold` tipindeki şablonun `conditioning` bloğu (`reps` yok) bir tutuş setidir. Hedef bloğun `durationSec`'i, yoksa şablonun `targetMs`'idir. Tek hareketle başlatılan tutuş setinin hedefi `targetMs`'tir.
+  - Motor `HOLD_STARTED` verince sayaç işler. `HOLD_ENDED` gelince tutulan süre toplama eklenir. Toplam (sürmekte olan tutuş dahil) hedefe ulaşınca set biter (`belowTarget: false`).
+  - Kural 5'in karşılığı: tutuş yokken 10 sn geçerse onay sorusu, 20 sn geçerse set biter (`belowTarget: true`). Tutuş sürerken bu sayaç işlemez.
+  - `roundTimer: true` devresindeki tutuş bloğu duvar saatiyle biter (raunt süresi); tutulan süre yine kaydedilir.
+  - Her tutuş bir deneme kaydıdır (11): `outcome: valid`, `durationMs = heldMs`, `faults`. Set sona erdiğinde süren tutuş o ana kadarki süresiyle kaydedilir. Tutuş setinde `target` (tekrar) yoktur; `validReps` ve `faultyReps` 0'dır.
+  - Form uyarıları set etkinken söylenir (kural 3). Tutuş başlayınca kısa "Süre başladı" (`hold.started`), bozulunca "Pozisyona dön" (`hold.broken`) söylenir ve gösterilir.
 - Rehberli (kamerasız) adımlarda sayım ve form denetimi yoktur; ekran bunu bir kez söyler (04 "Ölçülebilirlik kuralı").
 - **Rehberli hareket adımı (2026-12-06):** 04 "Temel vücut ağırlığı hareketleri"nde "Önce rehberli" ya da "Yalnız rehberli" olan hareket, `guided` bloğunda `GuidedStep { textKey: "guided.<id>", durationSec }` olarak verilir.
   - Adımın gösterimi vardır (04 "Adım gösterimleri", dosya adı `guided.<id>`). Adım boyunca ekranda "Bu hareket sayılmıyor" (`guided.not_counted`) yazar.
@@ -219,6 +225,7 @@ Süreler ve hareket listesi taslaktır.
 - AC-6.11: (v1.0) Haftalık program K günlerinde Bölüm 4 setlerinden seçer, aynı set iki K gününde art arda gelmez, M günü `mobility`'dir. Süreye sığdırma önce raunt sayısını azaltır, ısınmayı ve soğumayı çıkarmaz. Aynı tohum aynı seçimi verir (program testi).
 - AC-6.13: "Yorgunken refleks" şemaya uyar. Karşılaştırma, kondisyondan önceki ve sonraki refleks setlerinden hesaplanır: isabet, medyan RT ve farklar sahte kayıtlarla doğrudur. Kondisyondan sonra refleks seti olmayan seansta karşılaştırma yoktur (SoloEngine testi). Y1 metni yasaklı ifade testinden geçer.
 - AC-6.14: (v1.0) Rehberli hareket adımı sayım ve tekrar kaydı üretmez, ekranda "Bu hareket sayılmıyor" görünür. Tek hareket listesinden açılan rehberli hareket S1'i atlar, S2'yi atlamaz (SoloEngine testi + `ScreenTextTests`).
+- AC-6.15: (T8.4) Tutuş seti: `HOLD_STARTED`/`HOLD_ENDED` akışıyla toplam hedefe ulaşınca set biter; süren tutuş hedefi geçince de biter; tutuş yokken 10 sn'de onay, 20 sn'de `belowTarget: true` ile biter; her tutuş `durationMs = heldMs` ile bir deneme kaydıdır; `roundTimer` devresinde duvar saati geçerlidir (birim test).
 - AC-6.12: (v1.0) Süreli kondisyon bloğunda set süre dolunca biter ve sayaç tekrar sayısını gösterir; ekranda hız birimi (dakikada tekrar) görünmez (SoloEngine testi + `ScreenTextTests`).
 
 ## Açık sorular

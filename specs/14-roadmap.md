@@ -126,7 +126,7 @@ Her biri önce ilgili spec'teki "v1.0" bölümünün kesinleştirilmesini gerekt
 - [ ] T8.1 `sequence:` hata konumu (Swift + anlık görüntü) ve teep'in yeni sürümü — 04 (AC-4.6)
 - [ ] T8.2 `lead_`/`rear_` sanal noktaları — 04 (AC-4.7)
 - [ ] T8.3 `check` şablonu, `low_kick` işareti — 04, 05
-- [ ] T8.4 `hold` tipi, `plank`, `single_leg_balance`, `guard_hold` (önce 04'te `guard_hold` tanımı) — 04, 06
+- [ ] T8.4 `hold` tipi (şema, `HoldTracker`, tutuş seti, T2 tutuş sayacı) ve "Tutuş hareketleri" (04): `plank`, `side_plank`, `wall_sit`, `single_leg_balance`, `guard_hold`, `superman` — 04, 06, 11, 12 (AC-4.17, AC-4.18, AC-6.15, AC-12.10). T8.24 bununla kapanır.
 - [ ] T8.10 v1.0 kondisyon şablonları: 04'teki "tanım bekliyor" satırlarının tanımları (`burpee`, `standing_rotation`; `glute_bridge` ve `superman` T8.21'de), şablon dosyaları ve testleri; T8.6'dan önce — 04, 06
 - [ ] T8.5 Raunt modu — 05 (AC-5.10), 12 R4
 - [ ] T8.6 Haftalık program motoru ve H4 — 06 (AC-6.6, AC-6.7)
