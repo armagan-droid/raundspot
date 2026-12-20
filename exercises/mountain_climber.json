@@ -1,0 +1,81 @@
+{
+  "id": "mountain_climber",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Mountain climber",
+    "en": "Mountain climber"
+  },
+  "howTo": {
+    "tr": "Yan dönerek kollar düz şınav duruşuna geç. Bir dizini göğsüne doğru çek, geri götür ve diğerini çek; kalçan omuz hizasında kalsın. Her diz bir tekrardır.",
+    "en": "Side-on to the camera, get into a straight-arm push-up position. Drive one knee toward your chest, take it back and drive the other; keep your hips level with your shoulders. Each knee is one rep."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_shoulder",
+      "near_hip",
+      "near_knee",
+      "near_wrist"
+    ],
+    "minVisibility": 0.5,
+    "posture": "horizontal",
+    "setupHint": {
+      "tr": "Kamerayı yere yakın, yan tarafına koy; baştan ayağa tüm vücudun görünsün.",
+      "en": "Place the camera low, at your side, so you are fully visible from head to feet."
+    }
+  },
+  "metrics": {
+    "knee_in_l": {
+      "angle2d": [
+        "left_shoulder",
+        "left_hip",
+        "left_knee"
+      ]
+    },
+    "knee_in_r": {
+      "angle2d": [
+        "right_shoulder",
+        "right_hip",
+        "right_knee"
+      ]
+    },
+    "knee_in": {
+      "min": [
+        "knee_in_l",
+        "knee_in_r"
+      ]
+    },
+    "knee_in_near": {
+      "angle2d": [
+        "near_shoulder",
+        "near_hip",
+        "near_knee"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "knee_in",
+    "start": {
+      "enter": 165,
+      "exit": 155
+    },
+    "target": {
+      "enter": 115,
+      "exit": 125
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 250,
+    "maxDurationMs": 3000
+  },
+  "readyPose": "knee_in_near > 165 for 1000ms",
+  "faults": [],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

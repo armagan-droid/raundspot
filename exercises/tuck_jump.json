@@ -1,0 +1,91 @@
+{
+  "id": "tuck_jump",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Diz çekerek sıçrama",
+    "en": "Tuck jump"
+  },
+  "howTo": {
+    "tr": "Kameraya dön. Dizlerini hafif bükerek yukarı sıçra ve havadayken iki dizini birden göğsüne çek; dizlerin bükülü yumuşak in.",
+    "en": "Face the camera. Jump up from slightly bent knees and pull both knees toward your chest in the air; land softly with bent knees."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "front"
+    ],
+    "minVisibleLandmarks": [
+      "left_hip",
+      "right_hip",
+      "left_knee",
+      "right_knee",
+      "left_ankle",
+      "right_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, karşına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height in front of you, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "knee_lift_l": {
+      "diffY": [
+        "left_knee",
+        "left_hip"
+      ]
+    },
+    "knee_lift_r": {
+      "diffY": [
+        "right_knee",
+        "right_hip"
+      ]
+    },
+    "tuck": {
+      "min": [
+        "knee_lift_l",
+        "knee_lift_r"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "tuck",
+    "start": {
+      "enter": -0.7,
+      "exit": -0.6
+    },
+    "target": {
+      "enter": -0.3,
+      "exit": -0.4
+    },
+    "attemptMinExcursion": 0.15,
+    "minDurationMs": 250,
+    "maxDurationMs": 2500
+  },
+  "readyPose": "tuck < -0.7 for 800ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: tuck < -0.3",
+      "cue": {
+        "tr": "Dizlerini daha yukarı çek",
+        "en": "Pull your knees higher"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 2.0,
+    "beta": 0.7
+  }
+}

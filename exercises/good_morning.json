@@ -1,0 +1,101 @@
+{
+  "id": "good_morning",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Good morning",
+    "en": "Good morning"
+  },
+  "howTo": {
+    "tr": "Yan dönerek ellerini başının arkasına koy, dizlerin hafif bükük. Sırtın düz kalarak kalçanı geriye it ve gövdeni yere paralele yaklaşana kadar öne eğ; sonra kalçanı öne iterek doğrul.",
+    "en": "Stand side-on, hands behind your head, knees soft. Keeping your back flat, push your hips back and hinge forward until your torso is close to parallel with the floor; then drive the hips forward to stand."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_hip",
+      "near_knee",
+      "near_ankle",
+      "near_shoulder"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, yan tarafına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height at your side, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "hip_angle": {
+      "angle2d": [
+        "near_shoulder",
+        "near_hip",
+        "near_knee"
+      ]
+    },
+    "knee_angle": {
+      "angle2d": [
+        "near_hip",
+        "near_knee",
+        "near_ankle"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "hip_angle",
+    "start": {
+      "enter": 165,
+      "exit": 155
+    },
+    "target": {
+      "enter": 110,
+      "exit": 120
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 800,
+    "maxDurationMs": 6000
+  },
+  "readyPose": "hip_angle > 165 and knee_angle > 155 for 1500ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: hip_angle > 110",
+      "cue": {
+        "tr": "Kalçanı biraz daha geriye it",
+        "en": "Push your hips back a little more"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "knees_bent",
+      "name": {
+        "tr": "Dizler fazla büküldü",
+        "en": "Knees bending too much"
+      },
+      "severity": "minor",
+      "check": "at_turn: knee_angle < 140",
+      "cue": {
+        "tr": "Dizlerin hafif bükük kalsın, eğilmeyi kalçadan yap",
+        "en": "Keep your knees soft and hinge at the hips"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 2
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

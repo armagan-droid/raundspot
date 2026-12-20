@@ -1,0 +1,164 @@
+{
+  "id": "check",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Check (kaval bloğu)",
+    "en": "Check (shin block)"
+  },
+  "howTo": {
+    "tr": "Kameraya dönük gard al. Ön ya da arka dizini kalça hizasına kaldırıp dışa aç, kaval kemiğin dik kalsın; gelen alçak tekmeyi kavalla karşıladığını düşün. Sonra ayağını yere bırak.",
+    "en": "Face the camera in your guard. Lift your lead or rear knee to hip height and turn it out, shin vertical, as if meeting a low kick with your shin. Then set the foot down."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "front"
+    ],
+    "minVisibleLandmarks": [
+      "left_shoulder",
+      "right_shoulder",
+      "left_wrist",
+      "right_wrist",
+      "left_hip",
+      "right_hip",
+      "left_knee",
+      "right_knee",
+      "left_ankle",
+      "right_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı bel hizasına, karşına koy; 2–3 metre uzaklaş, gard al.",
+      "en": "Place the camera at waist height in front of you, step back 2–3 meters and take your guard."
+    }
+  },
+  "metrics": {
+    "knee_lift_l": {
+      "diffY": [
+        "left_knee",
+        "left_hip"
+      ]
+    },
+    "knee_lift_r": {
+      "diffY": [
+        "right_knee",
+        "right_hip"
+      ]
+    },
+    "knee_lift": {
+      "max": [
+        "knee_lift_l",
+        "knee_lift_r"
+      ]
+    },
+    "knee_out_l": {
+      "lateralLean2d": [
+        "left_knee",
+        "left_hip"
+      ]
+    },
+    "knee_out_r": {
+      "lateralLean2d": [
+        "right_hip",
+        "right_knee"
+      ]
+    },
+    "shin_l": {
+      "angleFromVertical": [
+        "left_ankle",
+        "left_knee"
+      ]
+    },
+    "shin_r": {
+      "angleFromVertical": [
+        "right_ankle",
+        "right_knee"
+      ]
+    },
+    "guard_l": {
+      "diffY": [
+        "left_wrist",
+        "left_shoulder"
+      ]
+    },
+    "guard_r": {
+      "diffY": [
+        "right_wrist",
+        "right_shoulder"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "knee_lift",
+    "start": {
+      "enter": -0.7,
+      "exit": -0.6
+    },
+    "target": {
+      "enter": -0.2,
+      "exit": -0.3
+    },
+    "attemptMinExcursion": 0.15,
+    "minDurationMs": 200,
+    "maxDurationMs": 3000
+  },
+  "readyPose": "guard_l > -0.3 and guard_r > -0.3 and knee_lift < -0.7 for 1000ms",
+  "faults": [
+    {
+      "id": "knee_not_out",
+      "name": {
+        "tr": "Diz dışa açılmadı",
+        "en": "Knee not turned out"
+      },
+      "severity": "minor",
+      "check": "at_turn: max(knee_out_l, knee_out_r) < 0.10",
+      "cue": {
+        "tr": "Dizini dışa aç",
+        "en": "Turn your knee out"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "foot_forward",
+      "name": {
+        "tr": "Kaval öne uzandı",
+        "en": "Shin reaching forward"
+      },
+      "severity": "minor",
+      "check": "at_turn: max(shin_l, shin_r) > 45",
+      "cue": {
+        "tr": "Kaval kemiğin dik kalsın",
+        "en": "Keep your shin vertical"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "guard_dropped",
+      "name": {
+        "tr": "Gardın düşmesi",
+        "en": "Guard dropped"
+      },
+      "severity": "minor",
+      "check": "during_rep: min(guard_l, guard_r) < -0.5",
+      "cue": {
+        "tr": "Gardını kaldır",
+        "en": "Keep your guard up"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1,
+      "holdMs": 200
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 2.0,
+    "beta": 0.7
+  }
+}

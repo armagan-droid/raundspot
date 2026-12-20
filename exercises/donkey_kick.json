@@ -1,0 +1,78 @@
+{
+  "id": "donkey_kick",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Donkey kick",
+    "en": "Donkey kick"
+  },
+  "howTo": {
+    "tr": "Yan dönerek elleri omuzların, dizleri kalçanın altında dört ayak dur. Bir bacağını dizi 90 derece bükülü kalarak ayak tabanı tavana bakacak şekilde, uyluğun yere paralel olana kadar geriye kaldır; indir. Birkaç tekrardan sonra bacağı değiştir.",
+    "en": "On all fours side-on to the camera, hands under shoulders, knees under hips. Keeping the knee bent at 90 degrees, lift one leg back, sole toward the ceiling, until the thigh is parallel to the floor; lower. Switch legs after a few reps."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_shoulder",
+      "near_hip",
+      "near_knee",
+      "near_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "horizontal",
+    "setupHint": {
+      "tr": "Kamerayı yere yakın, yan tarafına koy; baştan ayağa tüm vücudun görünsün.",
+      "en": "Place the camera low, at your side, so you are fully visible from head to feet."
+    }
+  },
+  "metrics": {
+    "knee_lift_l": {
+      "diffY": [
+        "left_knee",
+        "left_hip"
+      ]
+    },
+    "knee_lift_r": {
+      "diffY": [
+        "right_knee",
+        "right_hip"
+      ]
+    },
+    "kick": {
+      "max": [
+        "knee_lift_l",
+        "knee_lift_r"
+      ]
+    },
+    "kick_near": {
+      "diffY": [
+        "near_knee",
+        "near_hip"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "kick",
+    "start": {
+      "enter": -0.7,
+      "exit": -0.6
+    },
+    "target": {
+      "enter": -0.2,
+      "exit": -0.3
+    },
+    "attemptMinExcursion": 0.15,
+    "minDurationMs": 400,
+    "maxDurationMs": 5000
+  },
+  "readyPose": "kick_near < -0.7 for 1000ms",
+  "faults": [],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

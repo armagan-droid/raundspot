@@ -1,0 +1,78 @@
+{
+  "id": "situp",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Mekik",
+    "en": "Sit-up"
+  },
+  "howTo": {
+    "tr": "Sırtüstü yat, dizlerini bük, ayakların yerde, kollarını göğsünde çaprazla. Gövdeni dizlerine doğru oturur hâle gelene kadar kaldır, sonra kontrollü in. Boynunu çekme.",
+    "en": "Lie on your back, knees bent, feet flat, arms crossed on your chest. Curl your torso up until you are sitting toward your knees, then lower with control. Don't pull on your neck."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_hip",
+      "near_knee",
+      "near_ankle",
+      "near_shoulder"
+    ],
+    "minVisibility": 0.5,
+    "posture": "horizontal",
+    "setupHint": {
+      "tr": "Kamerayı yere yakın, yan tarafına koy; baştan ayağa tüm vücudun görünsün.",
+      "en": "Place the camera low, at your side, so you are fully visible from head to feet."
+    }
+  },
+  "metrics": {
+    "trunk": {
+      "angle2d": [
+        "near_shoulder",
+        "near_hip",
+        "near_knee"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "trunk",
+    "start": {
+      "enter": 130,
+      "exit": 120
+    },
+    "target": {
+      "enter": 80,
+      "exit": 90
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 700,
+    "maxDurationMs": 6000
+  },
+  "readyPose": "trunk > 130 for 1000ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: trunk > 80",
+      "cue": {
+        "tr": "Biraz daha yukarı kalk",
+        "en": "Come up a little higher"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

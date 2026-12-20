@@ -250,19 +250,30 @@ public struct OneLegParams: SyntheticPose, Equatable {
     public var stanceKnee: Double
     /// Whole body sideways, meters (+ = the person's left).
     public var shift: Double
+    /// The lifted leg turned out to its side, degrees (a check opens the knee out).
+    public var thighOut: Double
+    /// Hands up in a guard instead of hanging (the strikes and the check).
+    public var guardUp: Bool
 
-    public init(liftSide: PersonSide = .right, thigh: Double = 0, kneeBend: Double = 0, stanceKnee: Double = 176, shift: Double = 0) {
+    public init(liftSide: PersonSide = .right, thigh: Double = 0, kneeBend: Double = 0, stanceKnee: Double = 176, shift: Double = 0,
+                thighOut: Double = 0, guardUp: Bool = false) {
         self.liftSide = liftSide
         self.thigh = thigh
         self.kneeBend = kneeBend
         self.stanceKnee = stanceKnee
         self.shift = shift
+        self.thighOut = thighOut
+        self.guardUp = guardUp
     }
 
     public static func lerp(_ a: Self, _ b: Self, _ s: Double) -> Self {
         Self(liftSide: s > 0 ? b.liftSide : a.liftSide, thigh: mix(a.thigh, b.thigh, s), kneeBend: mix(a.kneeBend, b.kneeBend, s),
-             stanceKnee: mix(a.stanceKnee, b.stanceKnee, s), shift: mix(a.shift, b.shift, s))
+             stanceKnee: mix(a.stanceKnee, b.stanceKnee, s), shift: mix(a.shift, b.shift, s), thighOut: mix(a.thighOut, b.thighOut, s),
+             guardUp: s > 0 ? b.guardUp : a.guardUp)
     }
+
+    /// A high knee (knee drive): the thigh near horizontal in front, the shin hanging.
+    public static func kneeDrive(_ side: PersonSide) -> Self { Self(liftSide: side, thigh: 80, kneeBend: 80) }
 
     /// A skater landing: the lifted leg trails behind, the body moves toward the standing leg.
     public static func skater(landingOn side: PersonSide) -> Self {
@@ -285,12 +296,22 @@ public struct OneLegParams: SyntheticPose, Equatable {
         j[joint(stance, "hip")] = BodyPoint(f: 0, u: hipU, lat: ankle.lat)
         let lHip = BodyPoint(f: 0, u: hipU, lat: -gs * 0.11 + shift)
         let t = rad(thigh), sh = rad(thigh - kneeBend)
-        let lKnee = lHip.adding(f: Segment.thigh * sin(t), u: -Segment.thigh * cos(t), lat: 0)
+        let o = rad(thighOut), go: Double = liftSide == .left ? 1 : -1
+        let lKnee = lHip.adding(f: Segment.thigh * sin(t) * cos(o), u: -Segment.thigh * cos(t), lat: go * Segment.thigh * sin(t) * sin(o))
         j[joint(liftSide, "hip")] = lHip
         j[joint(liftSide, "knee")] = lKnee
-        j[joint(liftSide, "ankle")] = lKnee.adding(f: Segment.shin * sin(sh), u: -Segment.shin * cos(sh), lat: 0)
+        j[joint(liftSide, "ankle")] = lKnee.adding(f: Segment.shin * sin(sh) * cos(o), u: -Segment.shin * cos(sh),
+                                                   lat: go * Segment.shin * sin(sh) * sin(o))
         for (s, g) in sides {
-            armsDown(&j, s, BodyPoint(f: 0.05, u: hipU + Segment.torso, lat: g * 0.19 + shift))
+            let shoulder = BodyPoint(f: 0.05, u: hipU + Segment.torso, lat: g * 0.19 + shift)
+            if guardUp {
+                // fists at the chin, elbows tucked
+                j[joint(s, "shoulder")] = shoulder
+                j[joint(s, "elbow")] = shoulder.adding(f: 0.12, u: -0.22, lat: -g * 0.03)
+                j[joint(s, "wrist")] = shoulder.adding(f: 0.2, u: 0.03, lat: -g * 0.08)
+            } else {
+                armsDown(&j, s, shoulder)
+            }
         }
         j[.nose] = BodyPoint(f: 0.1, u: hipU + Segment.torso + Segment.neck, lat: shift)
         return completeBody(j)

@@ -1,0 +1,78 @@
+{
+  "id": "glute_bridge",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Köprü",
+    "en": "Glute bridge"
+  },
+  "howTo": {
+    "tr": "Sırtüstü yat, dizlerini bük, ayak tabanların yerde, kolların yanında. Topuklarından iterek kalçanı omuzdan dizine düz bir çizgi oluşana kadar kaldır, kısa bekle ve indir.",
+    "en": "Lie on your back, knees bent, feet flat, arms by your sides. Push through your heels and lift your hips until shoulders, hips and knees form a straight line; pause, then lower."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_hip",
+      "near_knee",
+      "near_ankle",
+      "near_shoulder"
+    ],
+    "minVisibility": 0.5,
+    "posture": "horizontal",
+    "setupHint": {
+      "tr": "Kamerayı yere yakın, yan tarafına koy; baştan ayağa tüm vücudun görünsün.",
+      "en": "Place the camera low, at your side, so you are fully visible from head to feet."
+    }
+  },
+  "metrics": {
+    "hip_ext": {
+      "angle2d": [
+        "near_shoulder",
+        "near_hip",
+        "near_knee"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "hip_ext",
+    "start": {
+      "enter": 135,
+      "exit": 140
+    },
+    "target": {
+      "enter": 165,
+      "exit": 160
+    },
+    "attemptMinExcursion": 10,
+    "minDurationMs": 600,
+    "maxDurationMs": 6000
+  },
+  "readyPose": "hip_ext < 135 for 1000ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: hip_ext < 165",
+      "cue": {
+        "tr": "Kalçanı biraz daha kaldır",
+        "en": "Lift your hips a little higher"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

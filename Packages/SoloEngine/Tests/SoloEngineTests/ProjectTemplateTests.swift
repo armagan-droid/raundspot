@@ -10,7 +10,11 @@ import SoloEngineTesting
 private let projectIds = ["slip_left", "slip_right", "slip", "duck", "bob_weave_left", "bob_weave_right", "lean_back",
                           "squat", "pushup", "reverse_lunge", "jumping_jack",
                           // specs/04 "Temel vücut ağırlığı hareketleri" (T8.21)
-                          "jump_squat", "forward_lunge", "side_lunge", "knee_pushup", "pike_pushup", "chair_dips", "skater", "butt_kick"]
+                          "jump_squat", "forward_lunge", "side_lunge", "knee_pushup", "pike_pushup", "chair_dips", "skater", "butt_kick",
+                          // specs/04 "Ek hareketler" (T8.26)
+                          "teep", "knee_strike", "check", "sumo_squat", "curtsy_lunge", "split_squat", "good_morning", "glute_bridge",
+                          "donkey_kick", "incline_pushup", "decline_pushup", "crunch", "situp", "leg_raise", "mountain_climber",
+                          "knee_drive", "tuck_jump", "burpee"]
 
 private func projectJSON(_ id: String) throws -> JSONValue {
     try Repo.read(Repo.exercises.appendingPathComponent("\(id).json"))
@@ -78,7 +82,7 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
     }
 
     @Test func draftsWithHowToAndDerivedOrigin() {
-        let derived = ["slip_left", "slip_right", "slip", "duck", "squat", "pushup"]
+        let derived = ["slip_left", "slip_right", "slip", "duck", "squat", "pushup", "teep", "knee_strike"]
         for id in projectIds {
             let p = project[id]!.pack
             #expect(p.status == .draft, "\(id)")
@@ -97,7 +101,9 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
     @Test func viewsFollowTheTemplateTable() {
         for id in projectIds {
             let side = ["lean_back", "squat", "pushup", "reverse_lunge",
-                        "jump_squat", "forward_lunge", "knee_pushup", "pike_pushup", "chair_dips"].contains(id)
+                        "jump_squat", "forward_lunge", "knee_pushup", "pike_pushup", "chair_dips",
+                        "teep", "knee_strike", "split_squat", "good_morning", "glute_bridge", "donkey_kick", "incline_pushup", "decline_pushup",
+                        "crunch", "situp", "leg_raise", "mountain_climber", "burpee"].contains(id)
             #expect(project[id]!.pack.camera.views == [side ? .side : .front], "\(id)")
         }
     }
@@ -505,5 +511,159 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
             let ev = run(id, oneLegSequence(exerciseId: id, reps: [], options: SequenceOptions(noise: 0.002, seed: 1, leadInMs: 3000)))
             #expect(completed(ev).isEmpty && ev.contains(.readyPoseHeld), "\(id)")
         }
+    }
+}
+
+// MARK: - Additional movements (specs/04 "Ek hareketler", T8.26, AC-4.15)
+
+@Suite("Project templates — additional movements (T8.26)") struct MoreMovesTemplateTests {
+    private func noisy(_ seed: Int, facing: FrameOptions.Facing = .right, rest: Double = 800) -> SequenceOptions {
+        SequenceOptions(facing: facing, noise: 0.002, seed: seed, restMs: rest)
+    }
+    private func seq<P: SyntheticPose>(_ id: String, _ view: CameraView, _ start: P, _ reps: [P], ms: Double, _ o: SequenceOptions) -> LandmarkSequence {
+        buildSequence(exerciseId: id, view: view, start: start, reps: reps.map { SyntheticRep($0, durationMs: ms) }, options: o)
+    }
+    /// Full, shallow, full: valid, faulty with the template's depth fault, valid.
+    private func fullShallowFull<P: SyntheticPose>(_ id: String, _ view: CameraView, _ start: P, full: P, shallow: P, ms: Double,
+                                                   seed: Int, facing: FrameOptions.Facing = .right, fault: String = "insufficient_depth") {
+        let c = completed(run(id, seq(id, view, start, [full, shallow, full], ms: ms, noisy(seed, facing: facing))))
+        #expect(c == [Completed(outcome: .valid, faults: []), Completed(outcome: .faulty, faults: [fault]), Completed(outcome: .valid, faults: [])],
+                "\(id): \(c)")
+    }
+    private func stillIsReadyAndCountsNothing<P: SyntheticPose>(_ id: String, _ view: CameraView, _ start: P) {
+        let ev = run(id, seq(id, view, start, [], ms: 1000, SequenceOptions(noise: 0.002, seed: 1, leadInMs: 3000)))
+        #expect(completed(ev).isEmpty && ev.contains(.readyPoseHeld), "\(id)")
+    }
+
+    @Test(arguments: [2, 7]) func teepCountsTheExtensionNotTheChamber(_ seed: Int) {
+        let rest = OneLegParams(guardUp: true)
+        let ext = OneLegParams(liftSide: .left, thigh: 85, kneeBend: 2, guardUp: true)
+        let chamber = OneLegParams(liftSide: .left, thigh: 85, kneeBend: 95, guardUp: true)
+        let c = completed(run("teep", seq("teep", .side, rest, [ext, chamber, ext], ms: 900, noisy(seed))))
+        #expect(c.map(\.outcome) == [.valid, .incomplete, .valid] || c.map(\.outcome) == [.valid, .valid], "\(c)")
+        #expect(c.filter { $0.outcome == .valid }.count == 2)
+        stillIsReadyAndCountsNothing("teep", .side, rest)
+    }
+
+    @Test(arguments: [2, 7]) func kneeStrikeCountsAKneeAboveTheHip(_ seed: Int) {
+        let rest = OneLegParams(guardUp: true)
+        let knee = OneLegParams(liftSide: .left, thigh: 100, kneeBend: 125, guardUp: true)
+        let low = OneLegParams(liftSide: .left, thigh: 60, kneeBend: 90, guardUp: true)
+        let c = completed(run("knee_strike", seq("knee_strike", .side, rest, [knee, low, knee], ms: 900, noisy(seed))))
+        #expect(c.filter { $0.outcome == .valid }.count == 2, "\(c)")
+        stillIsReadyAndCountsNothing("knee_strike", .side, rest)
+    }
+
+    @Test(arguments: [3, 8]) func checkCountsAndCuesAKneeThatStaysIn(_ seed: Int) {
+        let rest = OneLegParams(guardUp: true)
+        let good = OneLegParams(liftSide: .left, thigh: 80, kneeBend: 75, thighOut: 35, guardUp: true)
+        let straight = OneLegParams(liftSide: .right, thigh: 80, kneeBend: 75, guardUp: true)
+        let ev = run("check", seq("check", .front, rest, [good, straight], ms: 900, noisy(seed)))
+        let c = completed(ev)
+        #expect(c.map(\.outcome) == [.valid, .valid], "\(c)")
+        #expect(c[0].faults.isEmpty && c[1].faults == ["knee_not_out"], "\(c)")
+        stillIsReadyAndCountsNothing("check", .front, rest)
+    }
+
+    @Test(arguments: [3, 9]) func sumoSquat(_ seed: Int) {
+        fullShallowFull("sumo_squat", .front, SumoParams(), full: SumoParams(kneeAngle: 100), shallow: SumoParams(kneeAngle: 123), ms: 2000, seed: seed)
+        stillIsReadyAndCountsNothing("sumo_squat", .front, SumoParams())
+    }
+
+    @Test(arguments: [3, 9]) func curtsyLungeCountsBothLegs(_ seed: Int) {
+        let reps = [CurtsyParams(depth: 1, backLeg: .right), CurtsyParams(depth: 1, backLeg: .left), CurtsyParams(depth: 0.85, backLeg: .right)]
+        let c = completed(run("curtsy_lunge", seq("curtsy_lunge", .front, CurtsyParams(), reps, ms: 2000, noisy(seed))))
+        #expect(c == [Completed(outcome: .valid, faults: []), Completed(outcome: .valid, faults: []),
+                      Completed(outcome: .faulty, faults: ["insufficient_depth"])], "\(c)")
+        stillIsReadyAndCountsNothing("curtsy_lunge", .front, CurtsyParams())
+    }
+
+    @Test(arguments: [FrameOptions.Facing.left, .right]) func splitSquatIsTheLungeRule(_ facing: FrameOptions.Facing) {
+        let reps = [LungeParams(kneeAngle: 90, backLeg: .right), LungeParams(kneeAngle: 125, backLeg: .right), LungeParams(kneeAngle: 92, backLeg: .right)]
+        let c = completed(run("split_squat", lungeSequence(exerciseId: "split_squat", reps: reps.map { SyntheticRep($0, durationMs: 2000) },
+                                                          options: noisy(4, facing: facing))))
+        #expect(c.map(\.outcome) == [.valid, .faulty, .valid], "\(c)")
+    }
+
+    @Test(arguments: [2, 6]) func goodMorningCountsTheHingeAndCuesBentKnees(_ seed: Int) {
+        fullShallowFull("good_morning", .side, HingeParams(), full: HingeParams(hipAngle: 95, kneeAngle: 162),
+                        shallow: HingeParams(hipAngle: 117, kneeAngle: 165), ms: 2000, seed: seed)
+        let bent = [HingeParams(hipAngle: 95, kneeAngle: 125), HingeParams(hipAngle: 95, kneeAngle: 125)]
+        #expect(cues(run("good_morning", seq("good_morning", .side, HingeParams(), bent, ms: 2000, noisy(seed)))).contains("knees_bent"))
+        stillIsReadyAndCountsNothing("good_morning", .side, HingeParams())
+    }
+
+    @Test(arguments: [2, 6]) func gluteBridge(_ seed: Int) {
+        fullShallowFull("glute_bridge", .side, BridgeParams(), full: BridgeParams(hipAngle: 172), shallow: BridgeParams(hipAngle: 158),
+                        ms: 1800, seed: seed)
+        stillIsReadyAndCountsNothing("glute_bridge", .side, BridgeParams())
+    }
+
+    /// Both sides are read for counting; the far side is too faint for a fault, so a short kick is incomplete.
+    @Test(arguments: [2, 6]) func donkeyKick(_ seed: Int) {
+        let reps = [QuadrupedParams(kick: 90), QuadrupedParams(kick: 74), QuadrupedParams(kick: 90, kickSide: .right)]
+        let c = completed(run("donkey_kick", seq("donkey_kick", .side, QuadrupedParams(), reps, ms: 1400, noisy(seed))))
+        #expect(c.map(\.outcome) == [.valid, .incomplete, .valid], "\(c)")
+        stillIsReadyAndCountsNothing("donkey_kick", .side, QuadrupedParams())
+    }
+
+    @Test(arguments: [2, 5]) func inclineAndDeclinePushups(_ seed: Int) {
+        fullShallowFull("incline_pushup", .side, SlopePushupParams.incline(168), full: .incline(80), shallow: .incline(120), ms: 1600,
+                        seed: seed, fault: "partial_range")
+        fullShallowFull("decline_pushup", .side, SlopePushupParams.decline(168), full: .decline(80), shallow: .decline(120), ms: 1600,
+                        seed: seed, fault: "partial_range")
+        stillIsReadyAndCountsNothing("incline_pushup", .side, SlopePushupParams.incline(168))
+        stillIsReadyAndCountsNothing("decline_pushup", .side, SlopePushupParams.decline(168))
+    }
+
+    @Test func aFlatPushupIsNotReadyForTheSlopedOnes() {
+        let flat = pushupSequence(reps: [], options: SequenceOptions(leadInMs: 2500))
+        for id in ["incline_pushup", "decline_pushup"] { #expect(!run(id, flat).contains(.readyPoseHeld), "\(id)") }
+        #expect(!run("incline_pushup", seq("p", .side, SlopePushupParams.decline(168), [], ms: 1000, SequenceOptions(leadInMs: 2500))).contains(.readyPoseHeld))
+    }
+
+    @Test(arguments: [2, 6]) func crunchSitupAndLegRaise(_ seed: Int) {
+        fullShallowFull("crunch", .side, SitupParams(), full: SitupParams(rise: 32), shallow: SitupParams(rise: 20), ms: 1400, seed: seed)
+        fullShallowFull("situp", .side, SitupParams(), full: SitupParams(rise: 75), shallow: SitupParams(rise: 50), ms: 2000, seed: seed)
+        fullShallowFull("leg_raise", .side, LegRaiseParams(), full: LegRaiseParams(raise: 85), shallow: LegRaiseParams(raise: 55), ms: 2000, seed: seed)
+        stillIsReadyAndCountsNothing("crunch", .side, SitupParams())
+        stillIsReadyAndCountsNothing("leg_raise", .side, LegRaiseParams())
+    }
+
+    @Test(arguments: [2, 6]) func mountainClimberCountsEachKnee(_ seed: Int) {
+        let reps = [ClimberParams(drive: 85, driveSide: .left), ClimberParams(drive: 85, driveSide: .right),
+                    ClimberParams(drive: 85, driveSide: .left), ClimberParams(drive: 60, driveSide: .right)]
+        let c = completed(run("mountain_climber", seq("mountain_climber", .side, ClimberParams(), reps, ms: 700, noisy(seed, rest: 250))))
+        #expect(c == [Completed(outcome: .valid, faults: []), Completed(outcome: .valid, faults: []), Completed(outcome: .valid, faults: []),
+                      Completed(outcome: .incomplete, faults: [])], "\(c)")
+        stillIsReadyAndCountsNothing("mountain_climber", .side, ClimberParams())
+    }
+
+    @Test(arguments: [4, 8]) func highKneesCountEachKnee(_ seed: Int) {
+        let reps = [OneLegParams.kneeDrive(.left), .kneeDrive(.right), .kneeDrive(.left), OneLegParams(liftSide: .right, thigh: 63, kneeBend: 60)]
+        let c = completed(run("knee_drive", oneLegSequence(exerciseId: "knee_drive", reps: reps.map { SyntheticRep($0, durationMs: 600) },
+                                                           options: noisy(seed, rest: 200))))
+        #expect(c.map(\.outcome) == [.valid, .valid, .valid, .faulty], "\(c)")
+        stillIsReadyAndCountsNothing("knee_drive", .front, OneLegParams())
+    }
+
+    @Test(arguments: [4, 8]) func tuckJumpNeedsBothKnees(_ seed: Int) {
+        let stand = Lifted(TuckParams())
+        let tuck = Lifted(TuckParams(thigh: 85, kneeBend: 110), lift: 0.35)
+        let oneKnee = Lifted(TuckParams(thigh: 66, kneeBend: 80), lift: 0.3)
+        let c = completed(run("tuck_jump", seq("tuck_jump", .front, stand, [tuck, oneKnee, tuck], ms: 800, noisy(seed, rest: 400))))
+        #expect(c == [Completed(outcome: .valid, faults: []), Completed(outcome: .faulty, faults: ["insufficient_depth"]),
+                      Completed(outcome: .valid, faults: [])], "\(c)")
+        // one knee up (a high knee) is not a tuck jump
+        let single = completed(run("tuck_jump", oneLegSequence(exerciseId: "tuck_jump", reps: [SyntheticRep(.kneeDrive(.left), durationMs: 600)],
+                                                               options: noisy(seed))))
+        #expect(single.allSatisfy { $0.outcome != .valid }, "\(single)")
+    }
+
+    @Test(arguments: [2, 6]) func burpeeCountsThePlankNotTheSquatThrust(_ seed: Int) {
+        let c = completed(run("burpee", seq("burpee", .side, BurpeeParams(), [BurpeeParams(phase: 1), BurpeeParams(phase: 0.5), BurpeeParams(phase: 1)],
+                                            ms: 2600, noisy(seed))))
+        #expect(c.map(\.outcome) == [.valid, .faulty, .valid], "\(c)")
+        stillIsReadyAndCountsNothing("burpee", .side, BurpeeParams())
     }
 }

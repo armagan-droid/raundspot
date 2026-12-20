@@ -12,6 +12,10 @@ public enum DemoGenerator {
         "lean_back": 1, "squat": 1, "pushup": 1, "reverse_lunge": 2, "jumping_jack": 1,
         "jump_squat": 1, "forward_lunge": 2, "side_lunge": 2, "knee_pushup": 1, "pike_pushup": 1, "chair_dips": 1,
         "skater": 2, "butt_kick": 2,
+        // specs/04 "Ek hareketler" (T8.26)
+        "teep": 1, "knee_strike": 1, "check": 1, "sumo_squat": 1, "curtsy_lunge": 2, "split_squat": 1, "good_morning": 1,
+        "glute_bridge": 1, "donkey_kick": 1, "incline_pushup": 1, "decline_pushup": 1, "crunch": 1, "situp": 1, "leg_raise": 1,
+        "mountain_climber": 2, "knee_drive": 2, "tuck_jump": 1, "burpee": 1,
     ]
 
     /// Demos made in the Movement Studio (specs/04, 09 "Gösterim"): the file is the source, one valid rep per loop.
@@ -73,6 +77,47 @@ public enum DemoGenerator {
         case "butt_kick":
             return oneLegSequence(exerciseId: id, reps: [OneLegParams.buttKick(.left), .buttKick(.right)]
                 .map { SyntheticRep($0, durationMs: 600) }, options: o)
+        case "teep":
+            // lift the knee, push out, pull back
+            let rest = OneLegParams(guardUp: true), chamber = OneLegParams(liftSide: .left, thigh: 85, kneeBend: 95, guardUp: true)
+            return keyframes(id, view: .side, [(rest, 600), (chamber, 300), (OneLegParams(liftSide: .left, thigh: 85, kneeBend: 2, guardUp: true), 300),
+                                               (chamber, 300), (rest, 400), (rest, 300)])
+        case "knee_strike":
+            let rest = OneLegParams(guardUp: true)
+            return keyframes(id, view: .side, [(rest, 600), (OneLegParams(liftSide: .left, thigh: 100, kneeBend: 125, guardUp: true), 500),
+                                               (rest, 500), (rest, 300)])
+        case "check":
+            let rest = OneLegParams(guardUp: true)
+            let up = OneLegParams(liftSide: .left, thigh: 82, kneeBend: 75, thighOut: 35, guardUp: true)
+            return keyframes(id, view: .front, [(rest, 600), (up, 600), (up, 300), (rest, 600), (rest, 300)])
+        case "sumo_squat": return buildSequence(exerciseId: id, view: .front, start: SumoParams(), reps: [SyntheticRep(SumoParams(kneeAngle: 100), durationMs: 2000)], options: o)
+        case "curtsy_lunge":
+            return buildSequence(exerciseId: id, view: .front, start: CurtsyParams(),
+                                 reps: [CurtsyParams(depth: 1, backLeg: .right), CurtsyParams(depth: 1, backLeg: .left)].map { SyntheticRep($0, durationMs: 2000) }, options: o)
+        case "split_squat":
+            return lungeSequence(exerciseId: id, reps: [SyntheticRep(LungeParams(kneeAngle: 90, backLeg: .right), durationMs: 2000)], options: o)
+        case "good_morning":
+            return buildSequence(exerciseId: id, view: .side, start: HingeParams(), reps: [SyntheticRep(HingeParams(hipAngle: 95, kneeAngle: 162), durationMs: 2200)], options: o)
+        case "glute_bridge": return buildSequence(exerciseId: id, view: .side, start: BridgeParams(), reps: [SyntheticRep(BridgeParams(hipAngle: 172), durationMs: 1800)], options: o)
+        case "donkey_kick":
+            return buildSequence(exerciseId: id, view: .side, start: QuadrupedParams(), reps: [SyntheticRep(QuadrupedParams(kick: 90), durationMs: 1400)], options: o)
+        case "incline_pushup":
+            return buildSequence(exerciseId: id, view: .side, start: SlopePushupParams.incline(168), reps: [SyntheticRep(.incline(80), durationMs: 1800)], options: o)
+        case "decline_pushup":
+            return buildSequence(exerciseId: id, view: .side, start: SlopePushupParams.decline(168), reps: [SyntheticRep(.decline(80), durationMs: 1800)], options: o)
+        case "crunch": return buildSequence(exerciseId: id, view: .side, start: SitupParams(), reps: [SyntheticRep(SitupParams(rise: 32), durationMs: 1400)], options: o)
+        case "situp": return buildSequence(exerciseId: id, view: .side, start: SitupParams(), reps: [SyntheticRep(SitupParams(rise: 75), durationMs: 2000)], options: o)
+        case "leg_raise": return buildSequence(exerciseId: id, view: .side, start: LegRaiseParams(), reps: [SyntheticRep(LegRaiseParams(raise: 85), durationMs: 2200)], options: o)
+        case "mountain_climber":
+            return buildSequence(exerciseId: id, view: .side, start: ClimberParams(),
+                                 reps: [ClimberParams(drive: 85, driveSide: .left), ClimberParams(drive: 85, driveSide: .right)].map { SyntheticRep($0, durationMs: 700) }, options: o)
+        case "knee_drive":
+            return oneLegSequence(exerciseId: id, reps: [OneLegParams.kneeDrive(.left), .kneeDrive(.right)].map { SyntheticRep($0, durationMs: 600) }, options: o)
+        case "tuck_jump":
+            let stand = Lifted(TuckParams()), dip = Lifted(TuckParams(thigh: 25, kneeBend: 50))
+            return keyframes(id, view: .front, [(stand, 600), (dip, 300), (Lifted(TuckParams(thigh: 85, kneeBend: 110), lift: 0.35), 300),
+                                                (dip, 300), (stand, 400), (stand, 300)])
+        case "burpee": return buildSequence(exerciseId: id, view: .side, start: BurpeeParams(), reps: [SyntheticRep(BurpeeParams(phase: 1), durationMs: 2600)], options: o)
         default: return nil
         }
     }
