@@ -107,7 +107,12 @@ struct StudioDraftView: SwiftUI.View {
             recordingsSection
             recordSection
             buildSection
-            if let pack = store.draft(id) { draftSection(pack) }
+            if let pack = store.draft(id) {
+                draftSection(pack)
+                if let loaded = try? RulePackLoader.load(pack, capabilities: .vision19TwoD).get() {
+                    StudioDemoSection(lib: lib, store: store, definition: definition, loaded: loaded) { refresh += 1; changed() }
+                }
+            }
             Section { Button("studio.delete", role: .destructive) { confirmDelete = true } } footer: { Text("studio.delete.footer") }
         }
         .id(refresh)
@@ -184,7 +189,11 @@ struct StudioDraftView: SwiftUI.View {
         Section("studio.draft") {
             if let loaded = try? RulePackLoader.load(pack, capabilities: .vision19TwoD).get() {
                 LabeledContent("studio.result.metric") { Text(StudioFeature.metricKey(loaded.pack.rep.metric)) }
-                Button("studio.try") { running = TrainingModel(single: loaded, source: CameraFrameSource()) }
+                Button("studio.try") {
+                    let model = TrainingModel(single: loaded, source: CameraFrameSource())
+                    if let demo = store.demo(id) { model.extraDemos[id] = demo }  // S1 and T1 show the draft's demo
+                    running = model
+                }
             }
             if shareURLs.isEmpty {
                 Button("studio.share.make") {

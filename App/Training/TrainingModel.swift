@@ -233,9 +233,12 @@ import UIKit
 
     @ObservationIgnored private var stepDemoCache: [String: ExerciseDemo?] = [:]
 
+    /// Demos that are not in the bundle: a Movement Studio draft's, while trying it (specs/09 "Gösterim").
+    @ObservationIgnored var extraDemos: [String: ExerciseDemo] = [:]
+
     func demo(for id: String) -> (ExerciseDemo, [(head: HeadGuide?, line: TargetLineGuide?)])? {
         if let d = demoCache[id] { return d }
-        guard let d = ExerciseCatalog.demo(for: id), let p = packs[id] else { return nil }
+        guard let d = extraDemos[id] ?? ExerciseCatalog.demo(for: id), let p = packs[id] else { return nil }
         let entry = (d, d.guides(p))
         demoCache[id] = entry
         return entry

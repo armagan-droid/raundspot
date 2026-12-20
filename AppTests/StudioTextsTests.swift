@@ -17,7 +17,10 @@ import Testing
         let metrics = Set(CameraView.allCases.flatMap { Studio.candidates($0).map(\.id) }).map { "studio.metric." + $0 }
         let warnings = SuggestWarning.allCases.map { "studio.warning." + $0.rawValue }
         let screen = ["studio.title", "studio.new", "studio.build", "studio.try", "studio.share", "studio.error.unmarked",
-                      "studio.error.too_few %lld", "studio.error.indistinct", "studio.error.invalid", "studio.counts %lld %lld"]
+                      "studio.error.too_few %lld", "studio.error.indistinct", "studio.error.invalid", "studio.counts %lld %lld",
+                      "studio.demo", "studio.demo.counts", "studio.demo.not_counted", "studio.demo.error", "studio.editor.title",
+                      "studio.editor.frame %lld %lld", "studio.editor.speed %lld"]
+            + StudioDemo.Spread.allCases.map { "studio.editor.spread." + $0.rawValue }
         for lang in ["tr", "en"] {
             let path = try #require(Bundle.main.path(forResource: lang, ofType: "lproj"), "\(lang)")
             let bundle = try #require(Bundle(path: path))
