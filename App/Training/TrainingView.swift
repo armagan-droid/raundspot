@@ -303,11 +303,26 @@ struct TrainingView: SwiftUI.View {
         VStack {
             HStack {
                 Spacer()
-                CounterText(counted: model.counted, target: model.target, screen: screen)
+                if let target = model.holdTargetSec {
+                    // specs/12 T2 hold set: held seconds of the target, and the hold's state
+                    VStack(alignment: .trailing, spacing: 4) {
+                        CounterText(counted: model.heldSec, target: target, screen: screen)
+                        Text(model.isHolding ? "training.hold.holding" : "training.hold.get_ready")
+                            .font(.title3.bold())
+                            .foregroundStyle(model.isHolding ? Theme.accent : .white)
+                    }
                     .shadow(radius: 6)
                     .padding(.trailing, LiveText.margin)
                     .onTapGesture { tapForDiagnostics() }
-                    .accessibilityLabel(Text("training.count.accessibility \(model.counted)"))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("training.hold.accessibility \(model.heldSec) \(target)"))
+                } else {
+                    CounterText(counted: model.counted, target: model.target, screen: screen)
+                        .shadow(radius: 6)
+                        .padding(.trailing, LiveText.margin)
+                        .onTapGesture { tapForDiagnostics() }
+                        .accessibilityLabel(Text("training.count.accessibility \(model.counted)"))
+                }
             }
             Spacer()
         }

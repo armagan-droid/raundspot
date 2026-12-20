@@ -188,7 +188,7 @@ struct StudioDraftView: SwiftUI.View {
     private func draftSection(_ pack: JSONValue) -> some SwiftUI.View {
         Section("studio.draft") {
             if let loaded = try? RulePackLoader.load(pack, capabilities: .vision19TwoD).get() {
-                LabeledContent("studio.result.metric") { Text(StudioFeature.metricKey(loaded.pack.rep.metric)) }
+                LabeledContent("studio.result.metric") { Text(StudioFeature.metricKey(loaded.pack.rep?.metric ?? "")) }
                 Button("studio.try") {
                     let model = TrainingModel(single: loaded, source: CameraFrameSource())
                     if let demo = store.demo(id) { model.extraDemos[id] = demo }  // S1 and T1 show the draft's demo

@@ -36,7 +36,7 @@ enum ExerciseCatalog {
     static let techniqueIds = eskivIds + strikeIds
 
     /// "Guided first" templates (specs/04 "Ek hareketler"): measured in trial, labelled, never in a ready-made workout (AC-4.16).
-    static let trial: Set<String> = ["glute_bridge", "donkey_kick", "crunch", "situp", "leg_raise", "mountain_climber", "burpee"]
+    static let trial: Set<String> = ["glute_bridge", "donkey_kick", "crunch", "situp", "leg_raise", "mountain_climber", "burpee", "superman"]
 
     /// Ready-made workouts (specs/06) whose templates all load.
     static func workouts(_ packs: [LoadedRulePack]) -> [Workout] {

@@ -380,6 +380,42 @@
         }
       }
     },
+    "hold.broken": {
+      "comment": "Hold sets (specs/06 \"Tutuş seti\", 12 T2).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back into position"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozisyona dön"
+          }
+        }
+      }
+    },
+    "hold.started": {
+      "comment": "Hold sets (specs/06 \"Tutuş seti\", 12 T2).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time started"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süre başladı"
+          }
+        }
+      }
+    },
     "home.all %lld": {
       "comment": "Movement library and home groups (specs/12 H1, H5).",
       "extractionState": "manual",
@@ -6872,6 +6908,60 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld set"
+          }
+        }
+      }
+    },
+    "training.hold.accessibility %lld %lld": {
+      "comment": "Hold sets (specs/06 \"Tutuş seti\", 12 T2).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld seconds held"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld saniyenin %1$lld saniyesi tutuldu"
+          }
+        }
+      }
+    },
+    "training.hold.get_ready": {
+      "comment": "Hold sets (specs/06 \"Tutuş seti\", 12 T2).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get into position"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozisyonu al"
+          }
+        }
+      }
+    },
+    "training.hold.holding": {
+      "comment": "Hold sets (specs/06 \"Tutuş seti\", 12 T2).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tut"
           }
         }
       }

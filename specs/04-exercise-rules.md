@@ -326,7 +326,7 @@ Yeni şablonların hepsi `draft`'tır; eşikler aşağıdaki sentetik vücutlard
 | | Diz çekerek sıçrama | `tuck_jump` | front | `tuck = min(diffY(left_knee, left_hip), diffY(right_knee, right_hip))` (artan: iki diz birden) | Orta: havadaki an kısa | Sayımlı |
 | | Burpee | `burpee` | side | `stand = diffY(nose, near_ankle)` (azalan; hedef şınav duruşu) | **Yüksek** | Önce rehberli |
 
-**Önce rehberli şablonlar (`ExerciseCatalog.trial`):** `glute_bridge`, `donkey_kick`, `crunch`, `situp`, `leg_raise`, `mountain_climber`, `burpee`. Şablon dosyası vardır ve kayıt modunda denenir (T8.23). AC-4.11 sağlanana dek hiçbir hazır antrenmana ya da sete girmez. Tek hareket olarak açılabilir; kartta ve listede "ölçüm denemede" etiketi taşır (12).
+**Önce rehberli şablonlar (`ExerciseCatalog.trial`):** `glute_bridge`, `donkey_kick`, `crunch`, `situp`, `leg_raise`, `mountain_climber`, `burpee`, `superman` (T8.4). Şablon dosyası vardır ve kayıt modunda denenir (T8.23). AC-4.11 sağlanana dek hiçbir hazır antrenmana ya da sete girmez. Tek hareket olarak açılabilir; kartta ve listede "ölçüm denemede" etiketi taşır (12).
 
 **Tanımlar** (hepsi `reps`, `minVisibility: 0.5`; bölgeler `start: {enter, exit}`, `target: {enter, exit}`, sonra `attemptMinExcursion`, `minDurationMs`–`maxDurationMs`):
 - **`teep`** (version 2, `derivedFrom` teep v1): kaynak metrikleri, bölgeleri (`-1.4/-1.2`, `-0.3/-0.5`), `readyPose` (`guard_near > -0.3 for 1000ms`) ve hataları (`guard_dropped`, `excessive_lean`) aynen kalır; ad, `howTo` ve `posture: standing` eklenir. "Teep sıralama hatası" `sequence:` konumunu gerektirir; motorda yoktur, o hata eklenince sürüm 3 olur.
