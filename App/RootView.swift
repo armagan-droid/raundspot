@@ -50,6 +50,23 @@ struct RootView: SwiftUI.View {
                             .padding(.horizontal, 20)
                         }
                         .padding(.horizontal, -20)
+                        let strikes = packs.filter { ExerciseCatalog.strikeIds.contains($0.pack.id) }
+                        if !strikes.isEmpty {
+                            Label { Text("home.strikes").font(.headline) } icon: {
+                                Image(systemName: "figure.kickboxing").foregroundStyle(Theme.accent).accessibilityHidden(true)
+                            }
+                            .padding(.top, 6)
+                            .accessibilityAddTraits(.isHeader)
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                LazyHStack(spacing: 12) {
+                                    ForEach(strikes, id: \.pack.id) { loaded in
+                                        Button { startSingle(loaded) } label: { MoveCard(loaded: loaded, width: 168) }.buttonStyle(.plain)
+                                    }
+                                }
+                                .padding(.horizontal, 20)
+                            }
+                            .padding(.horizontal, -20)
+                        }
                     }
                     if let reflex = workouts.first(where: { $0.id == "refleks" }) {
                         VStack(alignment: .leading, spacing: 12) {
@@ -62,7 +79,7 @@ struct RootView: SwiftUI.View {
                         ForEach(workouts.filter { $0.id == "kondisyon" }, id: \.id) { w in
                             Button { prepare(w, packs: byId) } label: { WorkoutCard(workout: w, wide: true) }.buttonStyle(.plain)
                         }
-                        ForEach(ExerciseCatalog.grouped(packs.filter { !ExerciseCatalog.eskivIds.contains($0.pack.id) }), id: \.group) { g in
+                        ForEach(ExerciseCatalog.grouped(packs.filter { !ExerciseCatalog.techniqueIds.contains($0.pack.id) }), id: \.group) { g in
                             Label { Text(g.group.title).font(.headline) } icon: {
                                 Image(systemName: g.group.symbol).foregroundStyle(Theme.accent).accessibilityHidden(true)
                             }

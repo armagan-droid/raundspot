@@ -29,6 +29,15 @@ enum ExerciseCatalog {
 
     static let eskivIds = ["slip_left", "slip_right", "slip", "duck", "bob_weave_left", "bob_weave_right", "lean_back"]
 
+    /// Strikes and the check (specs/04 "Ek hareketler", 12 H1 "Vuruş ve blok").
+    static let strikeIds = ["teep", "knee_strike", "check"]
+
+    /// Technique templates: a single one runs as a technique block (lenient), not conditioning.
+    static let techniqueIds = eskivIds + strikeIds
+
+    /// "Guided first" templates (specs/04 "Ek hareketler"): measured in trial, labelled, never in a ready-made workout (AC-4.16).
+    static let trial: Set<String> = ["glute_bridge", "donkey_kick", "crunch", "situp", "leg_raise", "mountain_climber", "burpee"]
+
     /// Ready-made workouts (specs/06) whose templates all load.
     static func workouts(_ packs: [LoadedRulePack]) -> [Workout] {
         guard let dir = Bundle.main.url(forResource: "exercises/workouts", withExtension: nil),
@@ -87,11 +96,12 @@ enum ExerciseCatalog {
         }
 
         static let members: [Group: [String]] = [
-            .legs: ["squat", "jump_squat", "reverse_lunge", "forward_lunge", "side_lunge", "wall_sit", "glute_bridge", "calf_raise"],
-            .push: ["pushup", "knee_pushup", "pike_pushup", "chair_dips"],
+            .legs: ["squat", "sumo_squat", "jump_squat", "reverse_lunge", "forward_lunge", "split_squat", "side_lunge", "curtsy_lunge",
+                    "good_morning", "wall_sit", "glute_bridge", "donkey_kick", "calf_raise"],
+            .push: ["pushup", "incline_pushup", "knee_pushup", "decline_pushup", "pike_pushup", "chair_dips"],
             .core: ["plank", "side_plank", "crunch", "situp", "leg_raise", "bicycle_crunch", "superman", "mountain_climber",
                     "single_leg_balance", "guard_hold"],
-            .cardio: ["jumping_jack", "knee_drive", "burpee", "jump_rope", "skater", "butt_kick"],
+            .cardio: ["jumping_jack", "knee_drive", "tuck_jump", "burpee", "jump_rope", "skater", "butt_kick"],
         ]
 
         static func of(_ id: String) -> Group? { allCases.first { members[$0]!.contains(id) } }
@@ -106,9 +116,9 @@ enum ExerciseCatalog {
         }
     }
 
-    /// Eskivs first, then conditioning (specs/04 "Şablon seti").
+    /// Eskivs and strikes first, then conditioning (specs/04 "Şablon seti").
     private static func order(_ id: String) -> String {
-        return eskivIds.firstIndex(of: id).map { String(format: "0%02d", $0) } ?? "1" + id
+        return techniqueIds.firstIndex(of: id).map { String(format: "0%02d", $0) } ?? "1" + id
     }
 }
 

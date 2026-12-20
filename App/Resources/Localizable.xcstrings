@@ -550,6 +550,24 @@
         }
       }
     },
+    "home.strikes": {
+      "comment": "H1 row of strikes and the check (specs/12).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strikes and blocks"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuruş ve blok"
+          }
+        }
+      }
+    },
     "home.technique": {
       "extractionState": "manual",
       "localizations": {

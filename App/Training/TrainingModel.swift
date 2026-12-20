@@ -153,7 +153,7 @@ import UIKit
                      source: FrameSource = CameraFrameSource(), clock: SoloClock = LiveClock.shared,
                      settings: TrainingSettings = TrainingSettings(), health: HealthStore? = nil) {
         let id = loaded.pack.id
-        let block: Block = ExerciseCatalog.eskivIds.contains(id)
+        let block: Block = ExerciseCatalog.techniqueIds.contains(id)
             ? .technique(exerciseId: id, sets: 1, reps: 10, restSec: 0, mode: .lenient)
             : .conditioning(exerciseId: id, sets: 1, reps: 10, durationSec: nil, restSec: 0, mode: .lenient)
         self.init(workout: Workout(id: "single_\(id)", name: loaded.pack.name, estimatedMinutes: 3, blocks: [block]),

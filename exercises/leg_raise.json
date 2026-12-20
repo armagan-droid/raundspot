@@ -1,0 +1,77 @@
+{
+  "id": "leg_raise",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Bacak kaldırma",
+    "en": "Leg raise"
+  },
+  "howTo": {
+    "tr": "Sırtüstü yat, bacakların düz, kolların yanında yerde. Belini yere bastırarak düz bacaklarını dik olana kadar kaldır, sonra yere değdirmeden yavaşça indir.",
+    "en": "Lie flat on your back, legs straight, arms on the floor by your sides. Pressing your lower back down, raise your straight legs until they point up, then lower slowly without touching the floor."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_shoulder",
+      "near_hip",
+      "near_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "horizontal",
+    "setupHint": {
+      "tr": "Kamerayı yere yakın, yan tarafına koy; baştan ayağa tüm vücudun görünsün.",
+      "en": "Place the camera low, at your side, so you are fully visible from head to feet."
+    }
+  },
+  "metrics": {
+    "hip": {
+      "angle2d": [
+        "near_shoulder",
+        "near_hip",
+        "near_ankle"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "hip",
+    "start": {
+      "enter": 165,
+      "exit": 155
+    },
+    "target": {
+      "enter": 110,
+      "exit": 120
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 700,
+    "maxDurationMs": 6000
+  },
+  "readyPose": "hip > 165 for 1000ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: hip > 110",
+      "cue": {
+        "tr": "Bacaklarını biraz daha kaldır",
+        "en": "Raise your legs a little higher"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

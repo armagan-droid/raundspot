@@ -1,0 +1,93 @@
+{
+  "id": "sumo_squat",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Sumo squat",
+    "en": "Sumo squat"
+  },
+  "howTo": {
+    "tr": "Kameraya dön, ayaklarını omuzlarından geniş aç, parmak uçların hafif dışa baksın. Dizlerini parmak uçlarının yönünde dışa açarak uyluğun yere paralel olana kadar in; sonra kalk.",
+    "en": "Face the camera, feet wider than your shoulders, toes turned slightly out. Push your knees out over your toes and lower until your thighs are parallel to the floor; then stand up."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "front"
+    ],
+    "minVisibleLandmarks": [
+      "left_hip",
+      "right_hip",
+      "left_knee",
+      "right_knee",
+      "left_ankle",
+      "right_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, karşına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height in front of you, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "knee_l": {
+      "angle2d": [
+        "left_hip",
+        "left_knee",
+        "left_ankle"
+      ]
+    },
+    "knee_r": {
+      "angle2d": [
+        "right_hip",
+        "right_knee",
+        "right_ankle"
+      ]
+    },
+    "knee": {
+      "min": [
+        "knee_l",
+        "knee_r"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "knee",
+    "start": {
+      "enter": 160,
+      "exit": 150
+    },
+    "target": {
+      "enter": 115,
+      "exit": 125
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 800,
+    "maxDurationMs": 6000
+  },
+  "readyPose": "knee > 165 for 1500ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: knee > 115",
+      "cue": {
+        "tr": "Biraz daha aşağı in",
+        "en": "Go a little lower"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 2.0,
+    "beta": 0.7
+  }
+}

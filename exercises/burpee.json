@@ -1,0 +1,77 @@
+{
+  "id": "burpee",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Burpee",
+    "en": "Burpee"
+  },
+  "howTo": {
+    "tr": "Yan dönerek ayakta başla. Çömel, ellerini yere koy, ayaklarını geriye atıp şınav duruşuna geç; ayaklarını ellerine geri çek ve ayağa kalk. Bir burpee bir tekrardır.",
+    "en": "Start standing, side-on to the camera. Squat down, put your hands on the floor, jump your feet back into a push-up position; jump them back to your hands and stand up. One burpee is one rep."
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "nose",
+      "near_shoulder",
+      "near_hip",
+      "near_ankle"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, yan tarafına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height at your side, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "stand": {
+      "diffY": [
+        "nose",
+        "near_ankle"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "stand",
+    "start": {
+      "enter": 2.8,
+      "exit": 2.6
+    },
+    "target": {
+      "enter": 1.3,
+      "exit": 1.5
+    },
+    "attemptMinExcursion": 0.3,
+    "minDurationMs": 800,
+    "maxDurationMs": 6000
+  },
+  "readyPose": "stand > 2.8 for 1000ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: stand > 1.3",
+      "cue": {
+        "tr": "Ayaklarını geriye atıp şınav duruşuna geç",
+        "en": "Jump your feet back into a push-up position"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}
