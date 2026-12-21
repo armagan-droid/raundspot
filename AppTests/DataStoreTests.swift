@@ -14,12 +14,12 @@ import Testing
 
     @Test func theCurrentSchemaIsTheLastOfTheMigrationPlan() {
         let schemas = SoloMigrationPlan.schemas
-        #expect(schemas.last.map { ObjectIdentifier($0) } == ObjectIdentifier(SoloSchemaV2.self))
+        #expect(schemas.last.map { ObjectIdentifier($0) } == ObjectIdentifier(SoloSchemaV3.self))
         let versions = schemas.map { $0.versionIdentifier }
         #expect(versions == versions.sorted() && Set(versions).count == versions.count)
         // one stage between each pair of schema versions
         #expect(SoloMigrationPlan.stages.count == schemas.count - 1)
-        #expect(SoloStore.schema.entities.count == SoloSchemaV2.models.count)
+        #expect(SoloStore.schema.entities.count == SoloSchemaV3.models.count)
     }
 
     /// The migration test of the first version: a store written by V1 opens through the plan with its data.
@@ -44,6 +44,32 @@ import Testing
         #expect(profiles.first?.stance == "southpaw" && profiles.first?.createdAt == created)
         // V2 (specs/05 "İşaret kanalı"): the profile keeps the MVP cue channel
         #expect(profiles.first?.cueChannel == "voice_screen")
+    }
+
+    /// V3 (specs/06 Bölüm 5, specs/07): a store written by V2 opens with its data and takes the new entities.
+    @Test func aStoreWrittenByV2OpensThroughTheMigrationPlan() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("solo.store")
+        do {
+            let v2 = try ModelContainer(for: Schema(versionedSchema: SoloSchemaV2.self), configurations: ModelConfiguration(url: url))
+            let p = SoloSchemaV2.Profile(createdAt: Date(timeIntervalSince1970: 1_800_000_000))
+            p.cueChannel = "voice"
+            p.heightCm = 180
+            v2.mainContext.insert(p)
+            try v2.mainContext.save()
+        }
+        let reopened = try SoloStore.container(url: url)
+        let ctx = reopened.mainContext
+        let profiles = try ctx.fetch(FetchDescriptor<Profile>())
+        #expect(profiles.count == 1 && profiles.first?.cueChannel == "voice" && profiles.first?.heightCm == 180)
+        ctx.insert(CustomWorkoutRecord(createdAt: Date(), name: "a", source: "builder", workoutJSON: Data("{}".utf8)))
+        ctx.insert(PostureRecord(takenAt: Date(), measures: ["shoulder_tilt": 1.2], bands: ["shoulder_tilt": "balanced"], flags: [],
+                                 quality: 0.9, tiltDeg: 0))
+        try ctx.save()
+        #expect(try ctx.fetchCount(FetchDescriptor<CustomWorkoutRecord>()) == 1)
+        #expect(try ctx.fetch(FetchDescriptor<PostureRecord>()).first?.measures["shoulder_tilt"] == 1.2)
     }
 
     // MARK: records

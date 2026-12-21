@@ -5,7 +5,7 @@ import SwiftData
 enum DataPortability {
     /// Fields of each exported object, exactly (AC-10.4: the schema is strict).
     static let fields: [String: Set<String>] = [
-        "root": ["exportVersion", "exportedAt", "profile", "sessions"],
+        "root": ["exportVersion", "exportedAt", "profile", "sessions", "customWorkouts", "postureAssessments"],
         "profile": ["id", "createdAt", "language", "stance", "level", "goal", "weightKg", "heightCm", "adultConfirmedAt",
                     "disclaimerShownVersion", "healthScreeningShownAt", "camera", "faultCueVoice", "resultTones", "techniqueTempo",
                     "cueChannel", "reflexLevel", "sportPack"],
@@ -17,9 +17,11 @@ enum DataPortability {
         "attempt": ["id", "index", "outcome", "durationMs", "faults"],
         "trial": ["id", "index", "comboId", "comboIndex", "strikeId", "isFeint", "cueAtMs", "result", "responseExerciseId",
                   "preferred", "reactionMs", "rtApproximate", "faults", "cueChannel"],
+        "customWorkout": ["id", "createdAt", "updatedAt", "name", "source", "workout"],
+        "posture": ["id", "takenAt", "measures", "bands", "flags", "quality", "tiltDeg"],
     ]
 
-    /// `exportVersion: 2` JSON (2: the cue channel) of the profile and every session (specs/10, specs/11): no landmark, no image.
+    /// `exportVersion: 3` JSON (2: the cue channel; 3: user workouts and posture observations, specs/11 V3) of the profile and every session (specs/10, specs/11): no landmark, no image.
     @MainActor static func export(_ context: ModelContext, now: Date = Date()) throws -> Data {
         let iso = ISO8601DateFormatter()
         func d(_ x: Date?) -> Any { x.map { iso.string(from: $0) } ?? NSNull() }
@@ -67,7 +69,16 @@ enum DataPortability {
                 },
             ]
         }
-        let root: [String: Any] = ["exportVersion": 2, "exportedAt": iso.string(from: now), "profile": profile, "sessions": sessions]
+        let workouts = try context.fetch(FetchDescriptor<CustomWorkoutRecord>(sortBy: [SortDescriptor(\.createdAt)])).map { w -> [String: Any] in
+            ["id": w.id.uuidString, "createdAt": d(w.createdAt), "updatedAt": d(w.updatedAt), "name": w.name, "source": w.source,
+             "workout": (try? JSONSerialization.jsonObject(with: w.workoutJSON)) ?? NSNull()]
+        }
+        let postures = try context.fetch(FetchDescriptor<PostureRecord>(sortBy: [SortDescriptor(\.takenAt)])).map { a -> [String: Any] in
+            ["id": a.id.uuidString, "takenAt": d(a.takenAt), "measures": a.measures, "bands": a.bands, "flags": a.flags, "quality": a.quality,
+             "tiltDeg": a.tiltDeg]
+        }
+        let root: [String: Any] = ["exportVersion": 3, "exportedAt": iso.string(from: now), "profile": profile, "sessions": sessions,
+                                   "customWorkouts": workouts, "postureAssessments": postures]
         return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
     }
 
@@ -80,6 +91,8 @@ enum DataPortability {
         for b in try context.fetch(FetchDescriptor<StoredBlock>()) { context.delete(b) }
         for s in try context.fetch(FetchDescriptor<StoredSession>()) { context.delete(s) }
         for p in try context.fetch(FetchDescriptor<Profile>()) { context.delete(p) }
+        for w in try context.fetch(FetchDescriptor<CustomWorkoutRecord>()) { context.delete(w) }
+        for a in try context.fetch(FetchDescriptor<PostureRecord>()) { context.delete(a) }
         try context.save()
         // no preferences or caches outside the store today (specs/10; the CI privacy check guards that)
     }

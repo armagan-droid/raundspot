@@ -124,7 +124,7 @@ public enum StepDemos {
 
     private typealias A = StepPose.Arm
 
-    /// The steps of the ready-made workouts (specs/06), each a short loop.
+    /// The steps of the ready-made workouts (specs/06) and the low-impact warm-up's march (Bölüm 5), each a short loop.
     public static let all: [String: (view: CameraView, path: [(StepPose, Double)])] = {
         let stand = StepPose()
         var out: [String: (view: CameraView, path: [(StepPose, Double)])] = [:]
@@ -132,6 +132,9 @@ public enum StepDemos {
         let dip = StepPose(left: A(abduct: 14, elbow: 25), right: A(abduct: 14, elbow: 25), knees: 30)
         let air = StepPose(left: A(abduct: 22, elbow: 15), right: A(abduct: 22, elbow: 15), knees: 6, bounce: 0.14)
         out["warmup.light_jumps"] = (.front, [(stand, 300), (dip, 250), (air, 250), (dip, 250), (air, 250), (dip, 250), (stand, 300)])
+        // marching in place (the low-impact warm-up, specs/06 Bölüm 5), side view: knee up, arms swing
+        let marchUp = StepPose(left: A(flex: 35, abduct: 5, elbow: 70), right: A(flex: -25, abduct: 5, elbow: 70), legSwing: 50)
+        out["warmup.march"] = (.side, [(stand, 250), (marchUp, 400), (stand, 400), (marchUp, 400), (stand, 350)])
         // big arm circles, side view: forward, up, back, down
         func arms(_ a: Double) -> StepPose { StepPose(left: A(flex: a, abduct: 0, elbow: 5), right: A(flex: a, abduct: 0, elbow: 5)) }
         out["warmup.arm_circles"] = (.side, [(arms(0), 200), (arms(90), 400), (arms(180), 400), (arms(270), 400), (arms(359), 400), (arms(0), 100)])

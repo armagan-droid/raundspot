@@ -3,12 +3,16 @@ import Testing
 @testable import SoloEngine
 
 /// specs/00 rule 6, specs/07 "Dil kuralları", AC-7.4: no forbidden health phrase in the String Catalog,
-/// TR and EN, any case, stems at a word start (so inflections match: "teşhisi", "treated").
+/// TR and EN, any case, stems at a word start (so inflections match: "teşhisi", "treated"). The BMI wizard's
+/// category names are in the same list (specs/06 Bölüm 5, AC-6.17).
 @Suite("Forbidden phrases (AC-7.4)") struct ForbiddenPhraseTests {
     static let tr = ["teşhis", "bozukluk", "hastalı", "hastalık", "skolyoz", "kifoz", "lordoz", "düz boyun", "tedavi", "düzeltir",
-                     "iyileştirir", "ağrıyı giderir", "anormal"]
+                     "iyileştirir", "ağrıyı giderir", "anormal",
+                     // AC-6.17: no BMI category names
+                     "obez", "fazla kilolu", "zayıf"]
     static let en = ["diagnos", "disorder", "condition", "scoliosis", "kyphosis", "lordosis", "text neck", "treat", "cure", "fix",
-                     "corrects", "heals", "relieves pain", "abnormal"]
+                     "corrects", "heals", "relieves pain", "abnormal",
+                     "obes", "overweight", "underweight"]
 
     /// Whole words that start with a stem but are not the forbidden word (specs/07): "Conditioning" is the
     /// product's training kind, not a medical condition.

@@ -61,9 +61,15 @@ enum MoveLibraryFilter {
 struct MoveLibrary: SwiftUI.View {
     let packs: [LoadedRulePack]
     let start: (LoadedRulePack) -> Void
+    /// Picking for H6 (specs/12 H5 "seçim kipi"): rows are ticked and "Ekle (N)" returns them in the order ticked.
+    var picking: (([String]) -> Void)?
+    var pickLimit = UserWorkoutLimits.moves.upperBound
+    /// "Antrenman oluştur" (H6) from the browsing library.
+    var create: (() -> Void)?
     @State var group: LibraryGroup = .all
     @State private var view: LibraryView = .all
     @State private var query = ""
+    @State private var picked: [String] = []
 
     var body: some SwiftUI.View {
         let shown = MoveLibraryFilter.filter(packs, group: group, view: view, query: query)
@@ -92,13 +98,49 @@ struct MoveLibrary: SwiftUI.View {
                     Text("library.empty").foregroundStyle(.secondary)
                 }
                 ForEach(shown, id: \.pack.id) { loaded in
-                    Button { start(loaded) } label: { MoveRow(loaded: loaded) }
+                    if picking != nil {
+                        let on = picked.contains(loaded.pack.id)
+                        Button { picked = MovePicks.toggle(picked, loaded.pack.id, limit: pickLimit) } label: {
+                            HStack {
+                                MoveRow(loaded: loaded)
+                                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                    .font(.title3).foregroundStyle(on ? Theme.accent : .secondary).accessibilityHidden(true)
+                            }
+                        }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    } else {
+                        Button { start(loaded) } label: { MoveRow(loaded: loaded) }
+                            .buttonStyle(.plain)
+                    }
                 }
             }
         }
         .searchable(text: $query, prompt: Text("library.search"))
         .navigationTitle(Text("library.title"))
+        .toolbar {
+            if let picking {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("library.add \(picked.count)") { picking(picked) }.disabled(picked.isEmpty)
+                }
+            } else if let create {
+                ToolbarItem(placement: .primaryAction) {
+                    Button(action: create) { Label("builder.title", systemImage: "plus.rectangle.on.rectangle") }
+                }
+            }
+        }
+    }
+}
+
+/// H5's picks in the order they were ticked (AC-12.11).
+enum MovePicks {
+    static func toggle(_ picked: [String], _ id: String, limit: Int) -> [String] {
+        if let i = picked.firstIndex(of: id) {
+            var p = picked
+            p.remove(at: i)
+            return p
+        }
+        return picked.count < limit ? picked + [id] : picked
     }
 }
 

@@ -12,6 +12,13 @@ struct RootView: SwiftUI.View {
     @Environment(\.modelContext) private var context
     @Query private var profiles: [Profile]
     @Query(sort: \StoredSession.startedAt, order: .reverse) private var sessions: [StoredSession]
+    /// H8 (specs/12): the user's workouts, newest first.
+    @Query(sort: \CustomWorkoutRecord.createdAt, order: .reverse) private var customWorkouts: [CustomWorkoutRecord]
+    /// H6: the workout being built or edited.
+    @State private var builder: WorkoutDraft?
+    /// H7, and the draft its "Düzenle" hands to H6 once the wizard is gone.
+    @State private var showingWizard = false
+    @State private var wizardDraft: WorkoutDraft?
     /// Debug: the fake camera's landmark sequence (specs/02 "Derleme yapılandırmaları").
     @State private var fakeSequence: LandmarkSequence?
     @State private var pickingSequence = false
@@ -102,7 +109,7 @@ struct RootView: SwiftUI.View {
                             }
                         }
                         NavigationLink {
-                            MoveLibrary(packs: packs, start: startSingle)
+                            MoveLibrary(packs: packs, start: startSingle, create: { builder = WorkoutDraft() })
                         } label: {
                             Label("library.title", systemImage: "square.grid.2x2")
                                 .font(.headline)
@@ -113,6 +120,9 @@ struct RootView: SwiftUI.View {
                         .buttonStyle(.plain)
                         .padding(.top, 6)
                     }
+                    MyWorkoutsSection(records: customWorkouts, packIds: Set(byId.keys), start: { prepare($0, packs: byId) },
+                                      edit: { builder = WorkoutDraft(editing: $0) }, delete: deleteWorkout,
+                                      create: { builder = WorkoutDraft() }, wizard: { showingWizard = true })
                     VStack(alignment: .leading, spacing: 12) {
                         SectionTitle(title: "list.workouts", symbol: "list.bullet.rectangle.portrait")
                         ScrollView(.horizontal, showsIndicators: false) {
@@ -157,6 +167,18 @@ struct RootView: SwiftUI.View {
             }
         }
         .fullScreenCover(item: $running) { TrainingView($0.model) }
+        .sheet(item: $builder) { d in WorkoutBuilderView(draft: d, packs: packs, onSave: {}) }
+        .sheet(isPresented: $showingWizard, onDismiss: {
+            if let d = wizardDraft {
+                wizardDraft = nil
+                builder = d
+            }
+        }) {
+            WorkoutWizardView(packs: packs, profile: profiles.first, healthWeightKg: healthWeight?.kg, edit: { d in
+                wizardDraft = d
+                showingWizard = false
+            }, onSave: {})
+        }
         .sheet(item: $choiceFor, onDismiss: {
             // the next step opens once this sheet is gone
             if let w = resolvedChoice {
@@ -223,6 +245,11 @@ struct RootView: SwiftUI.View {
                 .buttonStyle(AccentButtonStyle())
         }
         .card()
+    }
+
+    private func deleteWorkout(_ r: CustomWorkoutRecord) {
+        context.delete(r)
+        try? context.save()
     }
 
     private func startSingle(_ loaded: LoadedRulePack) {

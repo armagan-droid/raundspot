@@ -6,10 +6,11 @@
 # scripts/xcode/exercises.xcfilelist (inputs) and exercises-out.xcfilelist
 # (outputs, the same names in the bundle). A SoloEngine test keeps both in sync
 # with exercises/*.json, exercises/demos/*.json, exercises/demos/steps/*.json and
-# exercises/workouts/*.json, exercises/reflex/*.json and exercises/energy/*.json.
+# exercises/workouts/*.json, exercises/reflex/*.json, exercises/energy/*.json and
+# exercises/programs/*.json.
 set -eu
 dest="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/exercises"
-mkdir -p "$dest/demos/steps" "$dest/workouts" "$dest/reflex" "$dest/energy"
+mkdir -p "$dest/demos/steps" "$dest/workouts" "$dest/reflex" "$dest/energy" "$dest/programs"
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
@@ -18,6 +19,7 @@ while IFS= read -r f; do
     */exercises/workouts/*) cp "$f" "$dest/workouts/" ;;
     */exercises/reflex/*) cp "$f" "$dest/reflex/" ;;
     */exercises/energy/*) cp "$f" "$dest/energy/" ;;
+    */exercises/programs/*) cp "$f" "$dest/programs/" ;;
     *) cp "$f" "$dest/" ;;
   esac
 done < "${SCRIPT_INPUT_FILE_LIST_0}"

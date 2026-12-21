@@ -25,6 +25,9 @@ import Testing
                     now: now, view: "front", activeMs: 1000)
         try r.write(.block(id: ids[1], sessionId: ids[0], index: 0, exerciseId: nil, exerciseVersion: nil, status: .done), now: now, view: "front", activeMs: 1000)
         try r.write(.session(id: ids[0], workoutId: "refleks", status: .done, warmupSkipped: false), now: now, view: "front", activeMs: 1000)
+        c.mainContext.insert(CustomWorkoutRecord(createdAt: now, name: "Sabah", source: "builder", workoutJSON: Data(#"{"id":"user_1"}"#.utf8)))
+        c.mainContext.insert(PostureRecord(takenAt: now, measures: ["head_forward": 0.22], bands: ["head_forward": "marked"],
+                                           flags: ["head_forward"], quality: 0.92, tiltDeg: 1))
         return c
     }
 
@@ -37,7 +40,7 @@ import Testing
             #expect(Set(d.keys) == DataPortability.fields[kind], "\(kind)")
         }
         keys(root, "root")
-        #expect(root["exportVersion"] as? Int == 2)
+        #expect(root["exportVersion"] as? Int == 3)
         keys(root["profile"], "profile")
         let session = try #require((root["sessions"] as? [[String: Any]])?.first)
         keys(session, "session")
@@ -51,6 +54,9 @@ import Testing
         // the cue channel (specs/05 "İşaret kanalı"): the profile's and each trial's
         #expect((root["profile"] as? [String: Any])?["cueChannel"] as? String == "voice_screen")
         #expect(((set["trials"] as? [[String: Any]])?.first)?["cueChannel"] as? String == "screen")
+        keys((root["customWorkouts"] as? [Any])?.first, "customWorkout")
+        keys((root["postureAssessments"] as? [Any])?.first, "posture")
+        #expect(((root["customWorkouts"] as? [[String: Any]])?.first?["workout"] as? [String: Any])?["id"] as? String == "user_1")
         let text = String(decoding: data, as: UTF8.self)
         for word in ["landmark", "image", "frames", "pixel", "video"] { #expect(!text.contains(word), "\(word)") }
     }
@@ -65,6 +71,8 @@ import Testing
         #expect(try ctx.fetchCount(FetchDescriptor<StoredSet>()) == 0)
         #expect(try ctx.fetchCount(FetchDescriptor<StoredAttempt>()) == 0)
         #expect(try ctx.fetchCount(FetchDescriptor<StoredReflexTrial>()) == 0)
+        #expect(try ctx.fetchCount(FetchDescriptor<CustomWorkoutRecord>()) == 0)
+        #expect(try ctx.fetchCount(FetchDescriptor<PostureRecord>()) == 0)
         // no profile: the app opens on onboarding again
         #expect(AppStart.needsOnboarding(profiles: try ctx.fetch(FetchDescriptor<Profile>())))
     }
