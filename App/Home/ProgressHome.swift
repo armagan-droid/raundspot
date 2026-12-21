@@ -7,6 +7,7 @@ import SwiftUI
 struct ProgressHome: SwiftUI.View {
     @Environment(\.modelContext) private var context
     @Query(sort: \StoredSession.startedAt, order: .reverse) private var sessions: [StoredSession]
+    @Query private var customWorkouts: [CustomWorkoutRecord]
 
     var body: some SwiftUI.View {
         NavigationStack {
@@ -18,8 +19,10 @@ struct ProgressHome: SwiftUI.View {
                     overview
                     eskivSection
                     Section("progress.history") {
+                        let custom = WorkoutNames.custom(customWorkouts)
                         ForEach(sessions) { s in
-                            NavigationLink { SessionDetail(session: s) } label: { SessionRow(session: s) }
+                            let name = WorkoutNames.name(s.workoutId, custom: custom)
+                            NavigationLink { SessionDetail(session: s, name: name) } label: { SessionRow(session: s, name: name) }
                         }
                         .onDelete { idx in
                             for i in idx { delete(sessions[i]) }
@@ -128,7 +131,14 @@ struct ProgressHome: SwiftUI.View {
 enum WorkoutNames {
     private static let workouts = ExerciseCatalog.workouts(ExerciseCatalog.load())
 
-    static func name(_ id: String) -> String {
+    /// User workouts' names by workout id (`user_<uuid>`, specs/06 Bölüm 5).
+    static func custom(_ records: [CustomWorkoutRecord]) -> [String: String] {
+        Dictionary(records.map { ("user_" + $0.id.uuidString.lowercased(), $0.name) }, uniquingKeysWith: { a, _ in a })
+    }
+
+    static func name(_ id: String, custom: [String: String] = [:]) -> String {
+        if let n = custom[id] { return n }
+        if id.hasPrefix("user_") { return String(localized: "mine.deleted") }
         if id.hasPrefix("single_"), let p = ExerciseCatalog.pack(String(id.dropFirst(7))) { return Lang.text(p.pack.name) }
         if let w = workouts.first(where: { $0.id == id }) { return Lang.text(w.name) }
         return id
@@ -137,9 +147,10 @@ enum WorkoutNames {
 
 struct SessionRow: SwiftUI.View {
     let session: StoredSession
+    let name: String
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(WorkoutNames.name(session.workoutId)).font(.headline)
+            Text(name).font(.headline)
             HStack {
                 Text(session.startedAt, style: .date)
                 Text("progress.minutes \(max(1, session.activeMs / 60_000))")
@@ -154,6 +165,7 @@ struct SessionRow: SwiftUI.View {
 /// G2 detail: blocks, sets, attempts and trials with their faults.
 struct SessionDetail: SwiftUI.View {
     let session: StoredSession
+    let name: String
 
     var body: some SwiftUI.View {
         List {
@@ -178,7 +190,7 @@ struct SessionDetail: SwiftUI.View {
                 }
             }
         }
-        .navigationTitle(Text(WorkoutNames.name(session.workoutId)))
+        .navigationTitle(Text(name))
     }
 
     // split out: one long expression is too slow for the type checker on CI

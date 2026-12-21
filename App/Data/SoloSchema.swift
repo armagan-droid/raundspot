@@ -11,8 +11,8 @@ import SwiftData
 //
 // Every schema change adds a new `VersionedSchema`, a stage in
 // `SoloMigrationPlan` and a migration test (AC-11.1). v1.0 entities
-// (RoundSummary, PostureAssessment, WeekPlan, EntitlementCache) come with
-// their own schema version.
+// (RoundSummary, WeekPlan, EntitlementCache) come with their own schema
+// version; V3 added CustomWorkout and PostureAssessment.
 
 enum SoloSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
@@ -405,6 +405,61 @@ enum SoloSchemaV2: VersionedSchema {
     }
 }
 
+/// v1.0 (2026-12-21): user workouts (specs/06 Bölüm 5) and posture observations (specs/07); a lightweight migration
+/// from V2 that adds two entities. The V2 entities are unchanged and shared.
+enum SoloSchemaV3: VersionedSchema {
+    static let versionIdentifier = Schema.Version(3, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        SoloSchemaV2.models + [CustomWorkout.self, PostureAssessment.self]
+    }
+
+    /// A workout the user built or the wizard made, in the ready-made workout format (specs/11 `CustomWorkout`).
+    @Model final class CustomWorkout {
+        @Attribute(.unique) var id: UUID
+        var createdAt: Date
+        var updatedAt: Date
+        var name: String
+        var source: String              // builder | wizard
+        var workoutJSON: Data
+
+        init(id: UUID = UUID(), createdAt: Date, name: String, source: String, workoutJSON: Data) {
+            self.id = id
+            self.createdAt = createdAt
+            updatedAt = createdAt
+            self.name = name
+            self.source = source
+            self.workoutJSON = workoutJSON
+        }
+    }
+
+    /// A posture observation: values, bands, flags and quality only, never an image (specs/07 "Veri ve gizlilik").
+    @Model final class PostureAssessment {
+        @Attribute(.unique) var id: UUID
+        var takenAt: Date
+        /// code → value; a missing code is "belirsiz".
+        var measures: [String: Double]
+        var bands: [String: String]
+        var flags: [String]
+        /// The lowest passing-frame ratio of the windows (0–1).
+        var quality: Double
+        var tiltDeg: Double
+
+        init(id: UUID = UUID(), takenAt: Date, measures: [String: Double], bands: [String: String], flags: [String], quality: Double,
+             tiltDeg: Double) {
+            self.id = id
+            self.takenAt = takenAt
+            self.measures = measures
+            self.bands = bands
+            self.flags = flags
+            self.quality = quality
+            self.tiltDeg = tiltDeg
+        }
+    }
+}
+
+typealias CustomWorkoutRecord = SoloSchemaV3.CustomWorkout
+typealias PostureRecord = SoloSchemaV3.PostureAssessment
 typealias Profile = SoloSchemaV2.Profile
 typealias StoredSession = SoloSchemaV2.Session
 typealias StoredBlock = SoloSchemaV2.SessionBlock
@@ -413,13 +468,16 @@ typealias StoredAttempt = SoloSchemaV2.Attempt
 typealias StoredReflexTrial = SoloSchemaV2.ReflexTrial
 
 enum SoloMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SoloSchemaV1.self, SoloSchemaV2.self] }
-    static var stages: [MigrationStage] { [.lightweight(fromVersion: SoloSchemaV1.self, toVersion: SoloSchemaV2.self)] }
+    static var schemas: [any VersionedSchema.Type] { [SoloSchemaV1.self, SoloSchemaV2.self, SoloSchemaV3.self] }
+    static var stages: [MigrationStage] {
+        [.lightweight(fromVersion: SoloSchemaV1.self, toVersion: SoloSchemaV2.self),
+         .lightweight(fromVersion: SoloSchemaV2.self, toVersion: SoloSchemaV3.self)]
+    }
 }
 
 enum SoloStore {
     /// The current schema: the last one of the migration plan.
-    static var schema: Schema { Schema(versionedSchema: SoloSchemaV2.self) }
+    static var schema: Schema { Schema(versionedSchema: SoloSchemaV3.self) }
 
     /// The app's store. `inMemory` for tests and previews. The file is protected
     /// until first unlock so a backgrounded session can still write (specs/10).

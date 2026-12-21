@@ -110,6 +110,7 @@ private let allIds = (Set(ids).union(DemoGenerator.recorded)).sorted()
             for b in try Workout.parse(Repo.read(dir.appendingPathComponent(f))).blocks { keys.formUnion(b.steps.map(\.textKey)) }
         }
         #expect(!keys.isEmpty)
+        keys.insert(UserWorkout.marchStep)  // user workouts' low-impact warm-up (specs/06 Bölüm 5)
         let stored = Set(try FileManager.default.contentsOfDirectory(atPath: demosDir.appendingPathComponent("steps").path)
             .filter { $0.hasSuffix(".json") }.map { String($0.dropLast(5)) })
         #expect(keys.subtracting(stored).isEmpty, "steps without a demo: \(keys.subtracting(stored).sorted())")
