@@ -12,6 +12,7 @@ struct ProgressHome: SwiftUI.View {
     var body: some SwiftUI.View {
         NavigationStack {
             List {
+                PostureSection()
                 if sessions.isEmpty {
                     Text("progress.empty").foregroundStyle(.secondary)
                 } else {

@@ -9,6 +9,7 @@ struct SettingsView: SwiftUI.View {
     @Environment(\.openURL) private var openURL
     @Query private var profiles: [Profile]
     @State private var confirmDelete = false
+    @State private var confirmPosture = false
     @State private var exportURL: URL?
     @State private var sheet: Sheet?
 
@@ -24,6 +25,7 @@ struct SettingsView: SwiftUI.View {
                     } else {
                         Button("settings.export") { export() }
                     }
+                    Button("settings.delete_posture", role: .destructive) { confirmPosture = true }
                     Button("settings.delete_all", role: .destructive) { confirmDelete = true }
                 }
                 Section("settings.about") {
@@ -44,6 +46,9 @@ struct SettingsView: SwiftUI.View {
             .navigationTitle(Text("tab.settings"))
             .confirmationDialog("settings.delete_all.confirm", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("settings.delete_all", role: .destructive) { try? DataPortability.deleteAll(context) }
+            }
+            .confirmationDialog("settings.delete_posture.confirm", isPresented: $confirmPosture, titleVisibility: .visible) {
+                Button("settings.delete_posture", role: .destructive) { try? PostureStore.deleteAll(context) }
             }
             .sheet(item: $sheet) { s in
                 NavigationStack {
