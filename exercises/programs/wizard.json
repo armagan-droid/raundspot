@@ -1,0 +1,25 @@
+{
+  "formatVersion": 1,
+  "impact": {
+    "high": ["jump_squat", "tuck_jump", "burpee", "skater", "jumping_jack", "butt_kick", "mountain_climber"],
+    "floor_transfer": ["burpee"]
+  },
+  "levels": {
+    "beginner": {"sets": 2, "reps": 8, "holdSec": 20, "restSec": 45},
+    "intermediate": {"sets": 3, "reps": 10, "holdSec": 30, "restSec": 30},
+    "advanced": {"sets": 3, "reps": 12, "holdSec": 45, "restSec": 15}
+  },
+  "moves": {"15": 4, "20": 5, "30": 7},
+  "pools": {
+    "legs": ["squat", "reverse_lunge", "forward_lunge", "side_lunge", "split_squat", "sumo_squat", "curtsy_lunge", "good_morning", "wall_sit", "glute_bridge", "jump_squat"],
+    "push": ["pushup", "knee_pushup", "incline_pushup", "decline_pushup", "pike_pushup", "chair_dips"],
+    "core": ["plank", "side_plank", "guard_hold", "crunch", "situp", "leg_raise", "superman"],
+    "cardio": ["jumping_jack", "knee_drive", "butt_kick", "skater", "tuck_jump", "burpee", "mountain_climber"]
+  },
+  "focus": {
+    "full_body": ["legs", "push", "core", "cardio", "legs", "push", "core"],
+    "lower": ["legs", "legs", "cardio", "legs", "core", "legs", "legs"],
+    "upper_core": ["push", "core", "push", "core", "push", "core", "cardio"],
+    "cardio": ["cardio", "legs", "cardio", "core", "cardio", "legs", "cardio"]
+  }
+}

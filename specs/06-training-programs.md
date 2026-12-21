@@ -248,7 +248,7 @@ Saf, deterministik fonksiyon: `WorkoutWizard.generate(input, config, templates, 
 |---|---|---|---|---|
 | beginner | 2 | 8 | 20 sn | 45 sn |
 | intermediate | 3 | 10 | 30 sn | 30 sn |
-| advanced | 3 | 12 | 45 sn | 20 sn |
+| advanced | 3 | 12 | 45 sn | 15 sn |
 
 **Seçim:**
 1. Hareket sayısı süreye göredir: 15 dk → 4, 20 dk → 5, 30 dk → 7.

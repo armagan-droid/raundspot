@@ -14,6 +14,8 @@ import SoloEngine
 /// - `<dir>/reflex/*.json`: reflex catalogs (specs/05): schema, file name =
 ///   `id`, every response a front-view template in `<dir>`, and no combo gap
 ///   shorter than the slowest accepted response (AC-5.6).
+/// - `<dir>/programs/wizard.json`: the workout wizard's rules (specs/06
+///   Bölüm 5): format, and every pool and impact id is a template in `<dir>`.
 /// - `<dir>/energy/met.json`, `keytel.json`: the calorie data (specs/08).
 /// - Any other JSON is an error until its
 ///   validator exists, so a new file kind cannot slip through unchecked.
@@ -39,6 +41,8 @@ public enum Validator {
                 report.errors += validateRulePack(file, relative: relative, requireHowTo: false)
             case 2 where parts[0] == "workouts":
                 report.errors += validateWorkout(file, relative: relative, root: root)
+            case 2 where parts[0] == "programs" && parts[1] == "wizard.json":
+                report.errors += validateWizard(file, relative: relative, root: root)
             case 2 where parts[0] == "energy":
                 report.errors += validateEnergy(file, relative: relative)
             case 2 where parts[0] == "reflex":
@@ -52,6 +56,28 @@ public enum Validator {
             }
         }
         return report
+    }
+
+    static func validateWizard(_ file: URL, relative: String, root: URL) -> [String] {
+        let config: WizardConfig
+        do {
+            config = try WizardConfig.parse(JSONValue.parse(contentsOf: file))
+        } catch {
+            return ["\(relative): \(error)"]
+        }
+        var errors: [String] = []
+        let ids = Set(config.pools.values.joined()).union(config.impact.keys)
+        for id in ids.sorted() where !FileManager.default.fileExists(atPath: root.appendingPathComponent("\(id).json").path) {
+            errors.append("\(relative): no template '\(id)' in exercises/ (specs/06 Bölüm 5)")
+        }
+        for (level, v) in config.levels.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+            let item = UserWorkoutItem(exerciseId: "x", kind: .reps, sets: v.sets, reps: v.reps, restSec: v.restSec)
+            let hold = UserWorkoutItem(exerciseId: "y", kind: .hold, sets: v.sets, holdSec: v.holdSec, restSec: v.restSec)
+            if !UserWorkout.issues(name: "w", items: [item, hold], kinds: ["x": .reps, "y": .hold]).isEmpty {
+                errors.append("\(relative): levels.\(level.rawValue) is outside the builder's limits (specs/06 Bölüm 5)")
+            }
+        }
+        return errors
     }
 
     static func validateWorkout(_ file: URL, relative: String, root: URL) -> [String] {
