@@ -56,6 +56,20 @@ Postür ekranlarında, seslerinde ve mağaza metninde:
 - Kullanıcı tüm postür sonuçlarını silebilir; silince program bayrakları da kalkar.
 - HealthKit'e postür verisi **yazılmaz**.
 
+## Uygulama (T8.7, 2026-12-21)
+- **Motor:** `SoloEngine/Posture` saf Swift'tir. Bir kareden ölçüler (`PostureMeasures.compute(frame, view:)`), kalite kapısı, pencere medyanı, bant, tekrarlanabilirlik ve bayraklar buradadır. Kamera ve hareket sensörü uygulamadadır.
+- **Tanımlar** (2B, görüntü x'i en-boy düzeltmeli, 04 "En-boy düzeltmesi"):
+  - Önden açılar: sağdan sola doğrunun yataydan açısı, işaretsiz büyüklük (°). `head_tilt` iki gözden (`left_eye`, `right_eye`).
+  - `head_shift`: |burun.x − omuz ortası.x| / omuz genişliği. `knee_inward`: iki dizin `kneeInwardRatio`'sunun büyüğü (04 ile aynı tanım; içe doğru pozitif).
+  - Yandan "ön" yönü burnun yakın kulağa göre tarafıdır (yukarıdaki kural). `head_forward` = (kulak.x − omuz.x)·ön / gövde boyu; `shoulder_forward` = (omuz.x − kalça.x)·ön / gövde boyu; `trunk_lean` = kalça→omuz doğrusunun dikeyden açısı; `knee_lock` = dizin kalça–ayak bileği doğrusundan geriye (ön yönün tersine) dik uzaklığı / kalça–ayak bileği uzunluğu. Yalnız geriye uzaklık sayılır, öne uzaklık 0'dır. Yakın taraf görünürlüğü yüksek taraftır.
+  - Gövde boyu: omuz ortası ile kalça ortası arası 2B uzaklık (04 `diffY` ile aynı).
+- **Pencere:** 30 fps'te 3 sn hareketsizlik beklenir, sonra 3 sn ölçülür. Hareketsizlik, son 1 sn'deki eklem sapmalarının en büyüğünün gövde boyunun %2'sinden az olmasıdır. Kapıdan geçen karelerin oranı < %80 ise ölçüm tekrarlanır (kullanıcıya "Kıpırdamadan dur" denir).
+- **Eğim düzeltmesi:** uygulama telefonun dikeye göre yan eğimini (derece, saat yönü pozitif) verir. Önden açılar ölçülmeden önce görüntü noktaları bu açı kadar ters döndürülür. Eğim > 3° ise P1 ve P2'de "Telefonu dik koy" gösterilir.
+- **Tekrarlanabilirlik:** önden ölçüm iki kez alınır. İki değer arasındaki fark toleransı aşan ölçüde üçüncü ölçüm alınır ve en yakın iki değerin ortalaması kullanılır. Yine fark varsa ölçü `null`'dur (belirsiz). Yandan ölçüm bir kez alınır; tolerans kuralı yandan uygulanmaz.
+- **Bant sınırları:** alt sınır dahil üst banta girer (ör. `shoulder_tilt` 2,0° → hafif fark; 4,0° hafif; 4,0'ın üstü belirgin).
+- **Ekranlar ve kayıt:** P1–P3 (12), sonuç `PostureAssessment`'tır (11). Giriş noktaları: İlerleme sekmesinde "Duruş gözlemi" kartı (son sonuç ya da "Ölç"), Ayarlar'da "Duruş gözlemi sonuçlarını sil". O8 ve 4 haftalık hatırlatma haftalık programla (T8.6) gelir. Program etkisi T8.6'ya kadar yalnız "Programına eklediklerimiz" metni yerine "Bulguların haftalık programın gelince kullanılacak" der.
+- **Postür sonucu kimseye gitmez:** dışa aktarma dosyasına (10) ölçüler girer, görüntü girmez.
+
 ## Kabul kriterleri
 - AC-7.1: Her ölçü sentetik vücutta (bilinen eğim, bilinen baş ofseti) ±tolerans/2 içinde hesaplanır (Swift sentetik vücut aracıyla).
 - AC-7.2: Kalite kapısı: hareketli, kısmen görünen ya da yanlış görünümdeki dizi ölçüm üretmez.
@@ -63,6 +77,7 @@ Postür ekranlarında, seslerinde ve mağaza metninde:
 - AC-7.4: Yasaklı ifade testi TR ve EN String Catalog'da sıfır eşleşme verir.
 - AC-7.5: Telefon eğimi düzeltmesi: 5° eğik sentetik görüntüde düzeltme sonrası omuz açısı ±0,5° içinde.
 - AC-7.6: Postür sonucu silinince program bir sonraki üretimde bayraksız üretilir.
+- AC-7.7: (T8.7) Bant sınırları, yan görünümde ön yönü (sola ve sağa bakan sentetik vücut aynı sonucu verir), `knee_lock`'un yalnız geriye uzaklığı sayması ve bayrağın yalnız tekrarlanabilir "belirgin fark"tan çıkması birim testle kapsanır. Kayıt ve silme uygulama testindedir.
 
 ## Açık sorular
 1. Bantlar ve bayrak → program eşlemesi bir fizyoterapist ya da antrenörün görüşünden geçmeli mi? (Hoca dışında bir uzman.)

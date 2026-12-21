@@ -46,6 +46,9 @@ Alt sekme çubuğu (antrenman dışında): **Antrenman** · **İlerleme** · **A
 | H2 | Eskiv seçimi | Şablon listesi: ad, kısa `howTo`, kamera yönü (önden/yandan) ikonu, "taslak" etiketi (`draft`) TestFlight'ta |
 | H3 | Refleks seviyesi ve antrenman başı seçimleri | Seviye kartları (05 tablosu sade dille: "Tek işaret, yavaş", "2'li kombinasyon" …), önerilen seviye vurgulu. Antrenmanda eskiv seçimi varsa (06 "Seçim") önce o sorulur: listeden tam sayıda eskiv işaretlenir, sonra "Devam" |
 | H5 | Hareket kütüphanesi | Bütün şablonlar tek listede: arama (ad, TR/EN), grup süzgeci (Hepsi, Eskiv, Vuruş ve blok, Bacak, İtme, Çekirdek, Kardiyo) ve görünüm süzgeci (Hepsi, Önden, Yandan). Her satırda küçük gösterim figürü, ad, kısa `howTo` (2 satır), görünüm ikonu, "taslak" ve "ölçüm denemede" etiketleri. Satıra dokunmak tek hareketlik antrenmanı açar (H1 karosuyla aynı). Sonuç yoksa "Hareket bulunamadı" |
+| H6 | Antrenman oluşturucu (06 Bölüm 5) | H5'teki "Antrenman oluştur" ya da "Antrenmanlarım"dan açılır. Üstte ad alanı. Liste: her hareket satırında gösterim figürü, ad, "set × tekrar" (tutuşta "set × sn"), dinlenme; satıra dokununca ayar sayfası (set, tekrar/sn, dinlenme adımlayıcıları). Sürükleyerek sıralama, kaydırarak silme. "Hareket ekle" H5'i seçim kipinde açar: satırlar işaretlenir, "Ekle (N)" ile döner. Altta tahmini süre. "Kaydet" (geçersizse pasif, nedeni altında). Isınma ve soğuma listede sabit, gri satırlardır |
+| H7 | Antrenman sihirbazı (06 Bölüm 5) | Adımlar: (1) boy ve kilo (profilden dolu; kilo HealthKit'ten öneri), VKİ sayısı ve açıklaması, "Tıbbi tavsiye değildir"; (2) seviye; (3) odak; (4) süre. Sonra önizleme: blok listesi, tahmini süre, "Yeniden oluştur", "Düzenle" (H6'ya), "Kaydet". Adımlar arasında geri gidilebilir |
+| H8 | Antrenmanlarım | H1'de "Antrenmanlarım" bölümü: kullanıcı antrenmanları kart olarak (ad, süre, hareket sayısı, sihirbaz ikonu). "Başla", uzun basınca "Düzenle" ve "Sil" (onaylı). Bölüm başında "Oluştur" ve "Sihirbaz" düğmeleri. Antrenman yoksa yalnız bu iki düğme ve "Kütüphaneden kendi antrenmanını kur" metni |
 | H4 | Haftalık plan (v1.0) | 7 gün şeridi, gün türü (teknik / kondisyon / mobilite / dinlenme), bugünün antrenmanı |
 
 ## S) Kurulum ve güvenlik (her antrenmanın başında, ilk bloktan önce; 06 `SETUP`)
@@ -99,6 +102,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 |---|---|---|
 | P1 | Hazırlık | Kıyafet, mesafe, telefon yüksekliği onayları; telefon eğimi göstergesi |
 | P2 | Ölçüm | Önden → yandan; sesli yönerge, ilerleme halkası, kalite uyarıları (07) |
+| P0 | Giriş (T8.7) | İlerleme sekmesinde "Duruş gözlemi" kartı: son ölçümün tarihi ve belirgin farkların sayısı, yoksa "2 dakikalık duruş gözlemi" + "Başla". Kart P1'i açar; geçmiş sonuçlar kartın altında tarih listesi |
 | P3 | Sonuç | Ölçü başına bant + kısa metin + iskelet üstünde çizgi (fotoğraf yok); "Programına eklediklerimiz"; sağlık uyarısı; "Ayrıntılar" (sayılar) |
 
 ## A) Ayarlar
@@ -148,6 +152,7 @@ Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarıs�
 - AC-12.6: VoiceOver ile O1–O7, O9 (MVP), O8 (v1.0) ve A tamamlanabilir.
 - AC-12.7: R2'de hedef balonu çizilmez; T2'de eskiv şablonlarında çizilir; `overlay.targetLine` taşıyan kondisyon şablonlarında hedef çizgisi çizilir.
 - AC-12.10: (T8.4) Tutuş setinde sayaç `sn / hedef sn` biçimindedir ve durum metinleri (`training.hold.get_ready`, `training.hold.holding`, `hold.started`, `hold.broken`) TR ve EN String Catalog'dadır (test).
+- AC-12.11: (06 Bölüm 5, 07) H6, H7, H8 ve P0–P3 metinleri TR ve EN String Catalog'dadır ve yasaklı ifade testinden geçer; H5'in seçim kipinde seçilen hareketler oluşturucuya sırasıyla eklenir (test).
 - AC-12.9: H5'te her şablon tam bir kez listelenir ve tam bir gruba aittir; grup ve görünüm süzgeçleri ile arama (TR ve EN adlarında, büyük/küçük harf ve Türkçe harf duyarsız) doğru alt kümeyi verir; `trial` şablonları "ölçüm denemede" etiketi taşır; H1'de bir grupta en çok 4 karo görünür (uygulama testi).
 - AC-12.8: H1'de her kondisyon şablonu 04 tablosundaki grubunda tam bir kez yer alır; grupsuz şablon yoktur; grup sırası Bacak, İtme, Çekirdek, Kardiyo'dur. Eskiv şablonları Teknik bölümündedir; `teep`, `knee_strike` ve `check` "Vuruş ve blok" sırasındadır (uygulama testi). Kart metinleri yasaklı ifade testinden geçer.
 
