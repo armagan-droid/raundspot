@@ -211,6 +211,55 @@ Süreler ve hareket listesi taslaktır.
 - Değişim yorumlanmaz. "Yoruldun", "daha güçlüsün" gibi değerlendirme ve övgü yoktur (00 "Sakin ve ciddi ton"). Metinler 07'deki yasaklı ifade testinden geçer.
 - Sesli kanalda yalnız sonraki raundun başlama zamanı söylenir. Özet ekranda kalır, okunmaz; kullanıcı ekrana bakmıyor olabilir.
 
+## Bölüm 5 — Kullanıcı antrenmanları ve sihirbaz (v1.0, 2026-12-21)
+**Karar (kullanıcı, 2026-12-21):** kullanıcı kütüphaneden (12 H5) kendi antrenmanını kurar; vücut kitle endeksine (VKİ) göre antrenman kuran bir sihirbaz vardır.
+
+### Kullanıcı antrenmanı
+- Biçim hazır antrenman dosyasıyla aynıdır (Bölüm 1 "Hazır antrenman dosyası", `formatVersion: 1`). Cihazda saklanır (11 `CustomWorkout`), `exercises/` altına yazılmaz. Kimlik `user_<uuid>`; `sport` profilin spor paketidir.
+- Oluşturucu (12 H6) blokları şöyle kurar:
+  - Başta standart ısınma, sonda standart soğuma vardır. Kullanıcı bunları çıkaramaz (00 kural 7, Bölüm 1 `SETUP`). Isınma "Kondisyon" antrenmanının ısınmasıdır. Düşük darbe seçiliyse "hafif sıçrama" adımı "yerinde yürüyüş"le (`warmup.march`) değişir.
+  - Her hareket bir bloktur. Eskiv ile vuruş/blok (`ExerciseCatalog.techniqueIds`) `technique` bloğu olur; tutuş şablonu `durationSec`'li `conditioning` bloğu olur (Bölüm 1 "Tutuş seti"); kalan şablonlar `reps`'li `conditioning` bloğu olur. `mode` `lenient`'tır.
+  - Sınırlar: 1–12 hareket. Set 1–5, tekrar 3–30, tutuş 10–120 sn (5'erli), dinlenme 0–120 sn (15'erli). Öntanım 2 set, 10 tekrar ya da 30 sn, 30 sn dinlenme.
+  - Ad 1–40 karakterdir. Ad verilmezse "Antrenmanım N" olur.
+- `estimatedMinutes` tahminidir: ısınma ve soğuma adımlarının süresi + her set için (tekrar × 3 sn ya da tutuş süresi) + setler arası dinlenme. Yukarı yuvarlanır.
+- "Ölçüm denemede" hareketler (04 AC-4.16) kullanıcı antrenmanına eklenebilir; satırda etiketleri görünür. AC-4.16 yalnız hazır antrenman dosyalarına uygulanır.
+- Kaydedilen antrenman yükleyicinin denetiminden geçer: şema (Bölüm 1), her `exerciseId` bir şablondur, sınırlar yukarıdaki gibidir. Geçmeyen kaydedilmez. Bir şablon sonradan kaldırılırsa antrenman listede "Bu antrenmandaki bir hareket artık yok" ile görünür ve başlatılamaz.
+- Seans motoru değişmez: kullanıcı antrenmanı hazır antrenman gibi yürür. Seans kaydında `workoutId` antrenmanın kimliğidir.
+
+### VKİ sihirbazı (12 H7)
+Saf, deterministik fonksiyon: `WorkoutWizard.generate(input, config, templates, seed) → Workout`. Kurallar veridir: `exercises/programs/wizard.json`.
+
+**Girdi:** boy (cm, 120–230), kilo (kg, 30–250), seviye (`beginner`/`intermediate`/`advanced`), odak (`full_body` tüm vücut, `lower` alt vücut, `upper_core` üst vücut ve çekirdek, `cardio` kondisyon), süre (15, 20 ya da 30 dk).
+
+**VKİ:** `kg / (boy m)²`, bir ondalığa yuvarlanır. Yalnız darbe ve hacmi ayarlamak için kullanılır:
+
+| VKİ | Darbe | Hacim |
+|---|---|---|
+| < 25 | normal: her hareket | seviye tablosu |
+| 25–29,9 | orta: `impact: high` hareketler yok | seviye tablosu |
+| ≥ 30 | düşük: `impact: high` ve `impact: floor_transfer` hareketler yok, ısınmada yerinde yürüyüş | tekrar ve tutuş × 0,75 (alttan sınıra), dinlenme × 1,5 |
+
+- Kategori adı (zayıf, fazla kilolu, obez vb.) gösterilmez ve söylenmez. Ekranda yalnız sayı ve şu açıklama vardır: "VKİ yalnız boy ve kiloya bakar; kas ve yağ oranını ayırt etmez. Burada yalnız sıçramalı hareketleri ve hacmi ayarlamak için kullanılır." Altında "Tıbbi tavsiye değildir" (00 kural 6). Metinler 07 yasaklı ifade testinden geçer.
+- `impact` etiketi `wizard.json`'dadır: `high` = iki ayakla sıçrama ya da iniş (`jump_squat`, `tuck_jump`, `burpee`, `skater`, `jumping_jack`, `butt_kick`, `mountain_climber`); `floor_transfer` = yerle ayakta arasında hızlı geçiş (`burpee`). Etiketsiz hareket düşük darbelidir.
+
+**Seviye tablosu** (`wizard.json`):
+
+| Seviye | Set | Tekrar | Tutuş | Dinlenme |
+|---|---|---|---|---|
+| beginner | 2 | 8 | 20 sn | 45 sn |
+| intermediate | 3 | 10 | 30 sn | 30 sn |
+| advanced | 3 | 12 | 45 sn | 20 sn |
+
+**Seçim:**
+1. Hareket sayısı süreye göredir: 15 dk → 4, 20 dk → 5, 30 dk → 7.
+2. Her odağın sıralı yuva listesi vardır. Her yuva bir havuzdur (ör. `full_body`: bacak, itme, çekirdek, kardiyo, bacak, itme, çekirdek). İlk N yuvanın her biri havuzundan bir hareket alır.
+3. Havuzdan seçim tohumla yapılır. Aynı hareket iki kez seçilmez. Darbe kuralının dışarıda bıraktığı ve "ölçüm denemede" (`ExerciseCatalog.trial`) olan hareketler seçilmez. Havuzda uygun hareket kalmazsa yuva atlanır.
+4. Bloklar oluşturucunun kurallarıyla kurulur (ısınma, hareketler, soğuma). Ad "Sihirbaz: <odak>, <süre> dk" olur.
+5. **Süreye sığdırma:** `estimatedMinutes` süreyi aşarsa sondan başa doğru set sayısı 1 azaltılır (en az 1). Yine aşarsa sondaki hareket çıkarılır (en az 2 hareket kalır).
+6. Aynı girdi, aynı tohum → aynı antrenman. Tohum her "Yeniden oluştur"da değişir.
+
+- Sihirbazın sonucu önizlenir (12 H7). Kullanıcı kaydetmeden önce oluşturucuda düzenleyebilir; kayıt `CustomWorkout`tur (`source: wizard`). Girilen boy ve kilo profile yazılır (11 `Profile.heightCm`, `weightKg`; 08 "Kilo"). HealthKit kilosu öntanım olarak gösterilir ama saklanmaz (08).
+
 ## Kabul kriterleri
 - AC-6.1: Seans motorunun her geçişi birim testle kapsanır (ref AC-3.1 kapsamında kalan kurallar + E1–E4).
 - AC-6.2: "Eskiv temeli" antrenmanı sentetik olay akışıyla baştan sona `SESSION_DONE`'a ulaşır ve beklenen komut sırasını üretir.
@@ -226,6 +275,8 @@ Süreler ve hareket listesi taslaktır.
 - AC-6.13: "Yorgunken refleks" şemaya uyar. Karşılaştırma, kondisyondan önceki ve sonraki refleks setlerinden hesaplanır: isabet, medyan RT ve farklar sahte kayıtlarla doğrudur. Kondisyondan sonra refleks seti olmayan seansta karşılaştırma yoktur (SoloEngine testi). Y1 metni yasaklı ifade testinden geçer.
 - AC-6.14: (v1.0) Rehberli hareket adımı sayım ve tekrar kaydı üretmez, ekranda "Bu hareket sayılmıyor" görünür. Tek hareket listesinden açılan rehberli hareket S1'i atlar, S2'yi atlamaz (SoloEngine testi + `ScreenTextTests`).
 - AC-6.15: (T8.4) Tutuş seti: `HOLD_STARTED`/`HOLD_ENDED` akışıyla toplam hedefe ulaşınca set biter; süren tutuş hedefi geçince de biter; tutuş yokken 10 sn'de onay, 20 sn'de `belowTarget: true` ile biter; her tutuş `durationMs = heldMs` ile bir deneme kaydıdır; `roundTimer` devresinde duvar saati geçerlidir (birim test).
+- AC-6.16: (Bölüm 5) Oluşturucu: hareket türüne göre doğru blok (teknik / tekrar / tutuş), başta ısınma ve sonda soğuma, sınır dışı değerler ve 12'den fazla hareket reddedilir. Kaydedilen antrenman `Workout.parse` ile aynısına döner (gidiş-dönüş testi). Silinmiş şablonlu antrenman başlatılamaz.
+- AC-6.17: (Bölüm 5) Sihirbaz: VKİ hesabı ve bant sınırları (24,9 / 25,0 / 29,9 / 30,0); VKİ ≥ 25'te `high`, ≥ 30'da ayrıca `floor_transfer` hareket yok ve hacim kuralı uygulanır; deneme hareketi yok; hareket sayısı ve süreye sığdırma; aynı tohum aynı sonuç (birim test). Sihirbaz metinlerinde VKİ kategori adı yoktur (yasaklı ifade testi genişletilir: "obez", "obesity", "fazla kilolu", "overweight", "zayıf", "underweight").
 - AC-6.12: (v1.0) Süreli kondisyon bloğunda set süre dolunca biter ve sayaç tekrar sayısını gösterir; ekranda hız birimi (dakikada tekrar) görünmez (SoloEngine testi + `ScreenTextTests`).
 
 ## Açık sorular

@@ -131,7 +131,7 @@ Her biri önce ilgili spec'teki "v1.0" bölümünün kesinleştirilmesini gerekt
 - [ ] T8.10 v1.0 kondisyon şablonları: 04'teki "tanım bekliyor" satırlarının tanımları (`burpee`, `standing_rotation`; `glute_bridge` ve `superman` T8.21'de), şablon dosyaları ve testleri; T8.6'dan önce — 04, 06
 - [ ] T8.5 Raunt modu — 05 (AC-5.10), 12 R4
 - [ ] T8.6 Haftalık program motoru ve H4 — 06 (AC-6.6, AC-6.7)
-- [ ] T8.7 Postür değerlendirmesi P1–P3, O8 — 07 (AC-7.1–AC-7.6)
+- [ ] T8.7 Postür değerlendirmesi P0–P3 (O8 ve hatırlatma T8.6 ile) — 07 "Uygulama" (AC-7.1–AC-7.5, AC-7.7), 11 şema V3, 12 (AC-12.11)
 - [ ] T8.8 StoreKit 2, kilitler, satın alma ekranı — 11 (AC-11.3–AC-11.5)
 - [ ] T8.9 Ürün adı, mağaza metni (07 yasaklı ifade kontrolü), gizlilik politikası, ekran görüntüleri; App Store incelemesi — 00, 10
 
@@ -170,6 +170,8 @@ Onay kapısı yok (00 açık soru 1). Sıra: önce `hold` gerektirmeyen sayıml�
 - [ ] T8.22 Rehberli hareket adımları: `glute_bridge`, `calf_raise`, `crunch`, `situp`, `leg_raise`, `bicycle_crunch`, `superman`, `mountain_climber` için `guided.<id>` metinleri (TR/EN), adım gösterimleri, `guided.not_counted`, tek hareket listesinden rehberli antrenman — 04 (AC-4.14), 06 "Rehberli hareket adımı" (AC-6.14). **Bağımlılık:** yok.
 - [ ] T8.23 "Önce rehberli" hareketlerin `draft` şablonları ve kayıt modunda ölçülebilirlik denemesi; ölçütü sağlayanların sayımlı sürüme geçişi — 04 (AC-4.11). **Bağımlılık:** T8.22, T5.2 deneme işaretleme. `superman` ayrıca T8.4.
 - [x] T8.24 `hold`'lu temel hareketler: `wall_sit`, `side_plank` — 04. **Bağımlılık:** T8.4. *(T8.4 ile kapandı, 2026-12-20.)*
+- [ ] T8.28 Kullanıcı antrenmanları: `Workout` yazıcısı, oluşturucu kuralları (SoloEngine), şema V3 `CustomWorkout`, H5 seçim kipi, H6, H8 — 06 Bölüm 5, 11, 12 (AC-6.16, AC-12.11)
+- [ ] T8.29 VKİ sihirbazı: `WorkoutWizard` ve `exercises/programs/wizard.json`, H7 — 06 Bölüm 5 (AC-6.17). **Bağımlılık:** T8.28.
 - [x] T8.26 Ek hareketler: `teep`, `knee_strike`, `check`, `sumo_squat`, `curtsy_lunge`, `split_squat`, `good_morning`, `glute_bridge`, `donkey_kick`, `incline_pushup`, `decline_pushup`, `crunch`, `situp`, `leg_raise`, `mountain_climber`, `knee_drive`, `tuck_jump`, `burpee`. Şablon dosyaları (`draft`), sentetik vücutlar, gösterimler, testler, `ExerciseCatalog.trial` — 04 "Ek hareketler" (AC-4.10, AC-4.15, AC-4.16). **Bağımlılık:** yok.
   - *Durum (2026-12-20):* 18 şablon (`draft`) ve gösterimleri; sentetik vücutlar `SoloEngineTesting/MoreMoves.swift` (sıçrama, sumo, çapraz lunge, kalça menteşesi, köprü, dört ayak, eğimli şınav, mekik, bacak kaldırma, mountain climber, burpee) ve `OneLegParams`'a dışa açılma ile gard. `MoreMovesTemplateTests` (AC-4.15). Uygulamada `ExerciseCatalog.strikeIds`/`techniqueIds`/`trial`, gruplar, H1 "Vuruş ve blok" sırası; `HomeLayoutTests` (AC-4.16). Test sırasında düzeltilen spec: check'in kaval açısı argüman sırası, `donkey_kick`/`mountain_climber` hatasız ve yakın taraftan hazır duruş, `knee_drive` hedefi, `crunch` bölgeleri.
 - [x] T8.27 Arayüz: H1 "Vuruş ve blok" sırası, grup başına 4 karo ve "Tümü (N)", "ölçüm denemede" etiketi, H5 hareket kütüphanesi (arama, grup ve görünüm süzgeci); TR/EN metinler — 12 (AC-12.8, AC-12.9). **Bağımlılık:** T8.26.

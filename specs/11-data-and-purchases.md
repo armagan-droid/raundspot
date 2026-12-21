@@ -40,8 +40,13 @@ ReflexTrial                           // refleks/raunt denemesi
 RoundSummary (v1.0)
   id, set → SetRecord, roundIndex, guardPct, activityLevel[low|mid|high], accuracy, medianRtMs?
 
-PostureAssessment (v1.0)
+PostureAssessment (v1.0, T8.7)
   id, takenAt, measures {code: value|null}, bands {code: band}, flags [String], quality
+  // quality: geçen karelerin en düşük oranı (0–1); telefon eğimi (°)
+
+CustomWorkout (v1.0, 06 Bölüm 5)
+  id, createdAt, updatedAt, name, source[builder|wizard], workoutJSON (06 biçimi, Data)
+  // sihirbaz girdileri saklanmaz; boy ve kilo profile yazılır
 
 WeekPlan (v1.0)
   id, weekStart, seed, inputsHash, days [PlanDay(JSON)]
@@ -49,6 +54,7 @@ WeekPlan (v1.0)
 EntitlementCache (v1.0)
   productId, expiresAt?, verifiedAt        // yalnız çevrimdışı açılış için önbellek; doğruluk kaynağı StoreKit
 ```
+- **Şema V3 (2026-12-21):** `PostureAssessment` ve `CustomWorkout` eklenir; V2 → V3 hafif göçtür (AC-11.1 göç testi). Dışa aktarma (10) ikisini de içerir; "Tüm verileri sil" ikisini de siler.
 - `workoutVersion` isteğe bağlıdır: hazır antrenman dosyaları (06) henüz sürüm taşımaz. Hareketin sürümü blokta (`exerciseVersion`) tutulur.
 - **Yazım (T3.4):** motor kayıtları kesinleşince yazılır. Seans satırı başlangıçta `active` olarak açılır ve sonunda son durumunu alır. Tekrarlar setleri yazılınca, setler blokları yazılınca depoya girer. Aynı kimlikle ikinci kez gelen motor kaydı yok sayılır. Bunu uygulamadaki `SessionRecorder` yapar; motor kayıtlarının özellikleri dışarıdan yazılamaz (AC-11.2). Depo dosyası `NSFileProtectionCompleteUntilFirstUserAuthentication` ile korunur (10). v1.0 varlıkları kendi şema sürümleriyle gelir.
 - **Kayıt modu** verisi bu depoda değildir; dosya paketleri olarak ayrı tutulur (09).
@@ -74,6 +80,7 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 | Tüm hazır antrenmanlar, haftalık program | — | ✓ |
 | Postür ölçümü ve sonucu | ✓ | ✓ |
 | Postürün programa etkisi | — | ✓ |
+| Kendi antrenmanını kurma (H6) ve VKİ sihirbazı (H7) | ✓ | ✓ |
 | HealthKit, kalori tahmini, geçmiş, dışa aktarma | ✓ | ✓ |
 | Yeni spor paketleri (kickboks, boks) | — | ✓ |
 - `bob_weave_*` ücretsizdir: ücretsiz refleks seviye 2'deki kroşelerin tercih edilen tepkisidir ve ücretsiz "Eskiv temeli" antrenmanında yer alır; ücretsiz kullanıcı refleksin istediği tepkiyi teknik modunda çalışabilmelidir.
