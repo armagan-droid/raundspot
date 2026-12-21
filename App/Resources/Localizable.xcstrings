@@ -2105,6 +2105,870 @@
         }
       }
     },
+    "posture.band.balanced": {
+      "comment": "P3 band",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dengeli"
+          }
+        }
+      }
+    },
+    "posture.band.marked": {
+      "comment": "P3 band",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear difference"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirgin fark"
+          }
+        }
+      }
+    },
+    "posture.band.mild": {
+      "comment": "P3 band",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slight difference"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hafif fark"
+          }
+        }
+      }
+    },
+    "posture.band.unclear": {
+      "comment": "P3 band",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unclear"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirsiz"
+          }
+        }
+      }
+    },
+    "posture.details": {
+      "comment": "P3 numbers",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayrıntılar"
+          }
+        }
+      }
+    },
+    "posture.disclaimer": {
+      "comment": "P1/P3 required text (specs/07)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is not a health assessment. If you have pain, numbness or limited movement, talk to a health professional."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bir sağlık değerlendirmesi değildir. Ağrın, uyuşman ya da hareket kısıtlılığın varsa bir sağlık profesyoneline danış."
+          }
+        }
+      }
+    },
+    "posture.finding.head_forward": {
+      "comment": "P3 flag text (specs/07)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your head sits ahead of your shoulders."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başın omuz hizasının önünde duruyor."
+          }
+        }
+      }
+    },
+    "posture.finding.hip_tilt": {
+      "comment": "P3 flag text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A difference in hip height was seen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalça yüksekliğinde fark görüldü."
+          }
+        }
+      }
+    },
+    "posture.finding.knee_inward": {
+      "comment": "P3 flag text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your knees point inward."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dizlerin içe doğru duruyor."
+          }
+        }
+      }
+    },
+    "posture.finding.knee_lock": {
+      "comment": "P3 flag text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You tend to lock your knees back when standing."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayakta dizlerini geriye kilitleme eğilimi var."
+          }
+        }
+      }
+    },
+    "posture.finding.shoulder_forward": {
+      "comment": "P3 flag text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your shoulders sit forward."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omuzların öne doğru duruyor."
+          }
+        }
+      }
+    },
+    "posture.finding.shoulder_tilt": {
+      "comment": "P3 flag text",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A difference in shoulder height was seen."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omuz yüksekliğinde fark görüldü."
+          }
+        }
+      }
+    },
+    "posture.findings": {
+      "comment": "P3 flags",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observations"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gözlemler"
+          }
+        }
+      }
+    },
+    "posture.hint.person": {
+      "comment": "P2 gate hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Be the only person in view"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kadrajda yalnız sen ol"
+          }
+        }
+      }
+    },
+    "posture.hint.view": {
+      "comment": "P2 gate hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check which way you are facing"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yönünü kontrol et"
+          }
+        }
+      }
+    },
+    "posture.hint.visible": {
+      "comment": "P2 gate hint",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep your whole body in view"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm vücudun görünsün"
+          }
+        }
+      }
+    },
+    "posture.intro": {
+      "comment": "P0 without results",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A 2-minute posture observation"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 dakikalık duruş gözlemi"
+          }
+        }
+      }
+    },
+    "posture.last %@": {
+      "comment": "P0 last date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last observation: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son ölçüm: %@"
+          }
+        }
+      }
+    },
+    "posture.marked_count %lld": {
+      "comment": "P0 count of clear differences",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear differences: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belirgin fark: %lld"
+          }
+        }
+      }
+    },
+    "posture.measure.head_forward": {
+      "comment": "P3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Head position (side)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başın konumu (yandan)"
+          }
+        }
+      }
+    },
+    "posture.measure.head_shift": {
+      "comment": "P3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Head offset"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başın yana kayması"
+          }
+        }
+      }
+    },
+    "posture.measure.head_tilt": {
+      "comment": "P3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Head tilt"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baş eğimi"
+          }
+        }
+      }
+    },
+    "posture.measure.hip_tilt": {
+      "comment": "P3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip line"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalça hizası"
+          }
+        }
+      }
+    },
+    "posture.measure.knee_inward": {
+      "comment": "P3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knee alignment"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diz hizası"
+          }
+        }
+      }
+    },
+    "posture.measure.knee_lock": {
+      "comment": "P3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knee lock"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diz kilitleme"
+          }
+        }
+      }
+    },
+    "posture.measure.shoulder_forward": {
+      "comment": "P3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoulder position (side)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omuzların konumu (yandan)"
+          }
+        }
+      }
+    },
+    "posture.measure.shoulder_tilt": {
+      "comment": "P3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoulder line"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omuz hizası"
+          }
+        }
+      }
+    },
+    "posture.measure.trunk_lean": {
+      "comment": "P3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trunk lean"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gövde eğimi"
+          }
+        }
+      }
+    },
+    "posture.measuring": {
+      "comment": "P2 ring",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measuring"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ölçülüyor"
+          }
+        }
+      }
+    },
+    "posture.prep.clothes": {
+      "comment": "P1 confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I am wearing close-fitting clothes"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dar ya da vücuda oturan kıyafet giydim"
+          }
+        }
+      }
+    },
+    "posture.prep.footer": {
+      "comment": "P1 footer",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera only checks that your whole body is in view. No picture is saved; only the measured values are kept."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera yalnız tüm vücudunun göründüğünü denetler. Görüntü kaydedilmez; yalnız ölçü değerleri saklanır."
+          }
+        }
+      }
+    },
+    "posture.prep.hair": {
+      "comment": "P1 confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My hair is tied back"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saçım toplu"
+          }
+        }
+      }
+    },
+    "posture.prep.phone": {
+      "comment": "P1 confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The phone is at waist height and upright; I am 2–3 m away on a flat floor"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon bel hizasında ve dik; 2–3 m uzaktayım, zemin düz"
+          }
+        }
+      }
+    },
+    "posture.prep.shoes": {
+      "comment": "P1 confirmation",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I am barefoot"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayakkabısızım"
+          }
+        }
+      }
+    },
+    "posture.prep.title": {
+      "comment": "P1",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you start"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazırlık"
+          }
+        }
+      }
+    },
+    "posture.program_later": {
+      "comment": "P3 until T8.6",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your observations will be used once the weekly plan arrives."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulguların haftalık program gelince kullanılacak."
+          }
+        }
+      }
+    },
+    "posture.quality": {
+      "comment": "P3 details",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurement quality"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ölçüm kalitesi"
+          }
+        }
+      }
+    },
+    "posture.say.again": {
+      "comment": "P2 third front run (spoken)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The measurements differ; let's try once more."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ölçümler tutarsız, bir kez daha deneyelim."
+          }
+        }
+      }
+    },
+    "posture.say.done": {
+      "comment": "P2 done (spoken)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Observation done."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ölçüm bitti."
+          }
+        }
+      }
+    },
+    "posture.say.front": {
+      "comment": "P2 front instruction (spoken)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand relaxed, arms at your sides, look ahead."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rahat dur, kollar yanda, karşıya bak."
+          }
+        }
+      }
+    },
+    "posture.say.side": {
+      "comment": "P2 side instruction (spoken)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn your left side to the camera."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sol yanını kameraya dön."
+          }
+        }
+      }
+    },
+    "posture.say.step": {
+      "comment": "P2 between front runs (spoken)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a step away, then come back."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir adım at, geri gel."
+          }
+        }
+      }
+    },
+    "posture.say.still": {
+      "comment": "P2 retry (spoken)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold still."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kıpırdamadan dur."
+          }
+        }
+      }
+    },
+    "posture.start": {
+      "comment": "P0/P1 start",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Başla"
+          }
+        }
+      }
+    },
+    "posture.tilt %lld": {
+      "comment": "P1 tilt gauge",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone tilt: %lld°"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefon eğimi: %lld°"
+          }
+        }
+      }
+    },
+    "posture.tilt.warning": {
+      "comment": "P1/P2 tilt > 3°",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand the phone upright"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonu dik koy"
+          }
+        }
+      }
+    },
+    "posture.title": {
+      "comment": "P0/P3 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posture observation"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duruş gözlemi"
+          }
+        }
+      }
+    },
+    "posture.waiting": {
+      "comment": "P2 ring",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekleniyor"
+          }
+        }
+      }
+    },
     "progress.aborted": {
       "extractionState": "manual",
       "localizations": {
@@ -4774,6 +5638,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu telefondaki profilin ve tüm antrenmanların silinsin mi? Geri alınamaz."
+          }
+        }
+      }
+    },
+    "settings.delete_posture": {
+      "comment": "Settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete posture observations"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duruş gözlemi sonuçlarını sil"
+          }
+        }
+      }
+    },
+    "settings.delete_posture.confirm": {
+      "comment": "Settings confirm",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all posture observations?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm duruş gözlemi sonuçları silinsin mi?"
           }
         }
       }

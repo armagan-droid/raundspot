@@ -131,7 +131,8 @@ Her biri önce ilgili spec'teki "v1.0" bölümünün kesinleştirilmesini gerekt
 - [ ] T8.10 v1.0 kondisyon şablonları: 04'teki "tanım bekliyor" satırlarının tanımları (`burpee`, `standing_rotation`; `glute_bridge` ve `superman` T8.21'de), şablon dosyaları ve testleri; T8.6'dan önce — 04, 06
 - [ ] T8.5 Raunt modu — 05 (AC-5.10), 12 R4
 - [ ] T8.6 Haftalık program motoru ve H4 — 06 (AC-6.6, AC-6.7)
-- [ ] T8.7 Postür değerlendirmesi P0–P3 (O8 ve hatırlatma T8.6 ile) — 07 "Uygulama" (AC-7.1–AC-7.5, AC-7.7), 11 şema V3, 12 (AC-12.11)
+- [x] T8.7 Postür değerlendirmesi P0–P3 (O8 ve hatırlatma T8.6 ile) — 07 "Uygulama" (AC-7.1–AC-7.5, AC-7.7), 11 şema V3, 12 (AC-12.11)
+- Durum (2026-12-21, T8.7): `SoloEngine/Posture/Posture.swift` (dokuz ölçü, kalite kapısı, 3+3 sn pencere ve medyan, tekrarlanabilirlik, bantlar, bayraklar) ve `SoloEngineTesting/PostureBody` sentetik vücudu; uygulamada `App/Posture` (P0 İlerleme kartı, P1 onaylar ve eğim göstergesi, P2 kamera ve sesli yönerge, P3 sonuç, çizim ve ayrıntılar), Ayarlar'da sonuçları silme. Bantlar taslaktır. **Açık:** telefon eğimi işaretinin (ön kamera görüntüsünde dönüş yönü) cihazda doğrulanması; O8 ve 4 haftalık hatırlatma T8.6 ile.
 - [ ] T8.8 StoreKit 2, kilitler, satın alma ekranı — 11 (AC-11.3–AC-11.5)
 - [ ] T8.9 Ürün adı, mağaza metni (07 yasaklı ifade kontrolü), gizlilik politikası, ekran görüntüleri; App Store incelemesi — 00, 10
 
