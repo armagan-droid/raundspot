@@ -59,13 +59,19 @@ public enum PostureBand: String, Sendable, Equatable, CaseIterable {
 }
 
 public enum PostureRules {
-    /// The 2D confidence threshold (specs/03, the templates' `minVisibility`).
-    public static let minVisibility = 0.5
+    /// Joints below this confidence are not used (specs/07 "Pencere").
+    public static let minVisibility = 0.3
     public static let stillWaitMs = 3000.0
     public static let measureMs = 3000.0
-    /// Stillness: the largest joint drift over the last second stays under this share of the torso.
+    /// Stillness: over the last second, in slices' means, the median joint moves less than this share of the torso.
     public static let stillWindowMs = 1000.0
-    public static let stillShare = 0.02
+    public static let stillSlices = 6
+    public static let stillShare = 0.05
+    /// A gate failure this short does not restart the wait.
+    public static let graceMs = 500.0
+    /// Shoulder width over torso length: at least this from the front, at most that from the side.
+    public static let frontWidth = 0.45
+    public static let sideWidth = 0.35
     /// A window needs at least this share of passing frames.
     public static let minPassing = 0.8
     /// "Telefonu dik koy" above this tilt (°).
@@ -75,7 +81,7 @@ public enum PostureRules {
     public static func joints(_ view: CameraView, near: PersonSide = .left) -> [LandmarkName] {
         switch view {
         case .front:
-            return [.nose, .leftEye, .rightEye, .leftShoulder, .rightShoulder, .leftHip, .rightHip, .leftKnee, .rightKnee, .leftAnkle, .rightAnkle]
+            return [.nose, .leftShoulder, .rightShoulder, .leftHip, .rightHip, .leftKnee, .rightKnee, .leftAnkle, .rightAnkle]
         case .side:
             return [.nose] + ["ear", "shoulder", "hip", "knee", "ankle"].compactMap { LandmarkName(side: near, joint: $0) }
         }
@@ -85,6 +91,27 @@ public enum PostureRules {
 public enum PostureMath {
     struct P { var x: Double; var y: Double }
 
+    static func seen(_ l: Landmark) -> Bool { !l.isMissing && l.x.isFinite && l.y.isFinite && l.visibility >= PostureRules.minVisibility }
+
+    /// Near shoulder to near hip, or between the midpoints when all four are seen; aspect-corrected.
+    static func torso(_ f: Frame) -> Double? {
+        let p = points(f, tiltDeg: 0)
+        if let ls = p[.leftShoulder], let rs = p[.rightShoulder], let lh = p[.leftHip], let rh = p[.rightHip] { return dist(mid(ls, rs), mid(lh, rh)) }
+        for (s, h) in [(LandmarkName.leftShoulder, LandmarkName.leftHip), (.rightShoulder, .rightHip)] {
+            if let a = p[s], let b = p[h] { return dist(a, b) }
+        }
+        return nil
+    }
+
+    /// Whether the shoulders fit the view; nil when no torso is seen. Vision may leave the hidden shoulder out.
+    static func fits(_ f: Frame, _ view: CameraView) -> Bool? {
+        guard let torso = torso(f), torso > 0 else { return nil }
+        let l = f[image: .leftShoulder], r = f[image: .rightShoulder]
+        guard seen(l), seen(r) else { return view == .side }
+        let width = Swift.abs(l.x - r.x) * f.imageAspect / torso
+        return view == .front ? width >= PostureRules.frontWidth : width <= PostureRules.sideWidth
+    }
+
     /// Image points with x in y's unit (specs/04 "En-boy düzeltmesi"), turned back by the phone's tilt (clockwise positive, °).
     static func points(_ frame: Frame, tiltDeg: Double) -> [LandmarkName: P] {
         let k = frame.imageAspect, a = tiltDeg * .pi / 180
@@ -92,7 +119,7 @@ public enum PostureMath {
         var out: [LandmarkName: P] = [:]
         for n in LandmarkName.allCases {
             let l = frame[image: n]
-            guard !l.isMissing, l.x.isFinite, l.y.isFinite else { continue }
+            guard seen(l) else { continue }
             let x = l.x * k - cx, y = l.y - cy
             // a phone turned clockwise shows the scene turned counter-clockwise: turn it back clockwise
             out[n] = P(x: cx + x * cos(a) - y * sin(a), y: cy + x * sin(a) + y * cos(a))
@@ -151,9 +178,7 @@ public enum PostureMath {
             // torso: shoulder midpoint to hip midpoint when the far side is seen, else the near side
             let far = s.opposite
             let torso: Double
-            if let fs = LandmarkName(side: far, joint: "shoulder"), let fh = LandmarkName(side: far, joint: "hip"),
-               frame[image: fs].visibility >= PostureRules.minVisibility, frame[image: fh].visibility >= PostureRules.minVisibility,
-               let fsp = p[fs], let fhp = p[fh] {
+            if let fsp = LandmarkName(side: far, joint: "shoulder").flatMap({ p[$0] }), let fhp = LandmarkName(side: far, joint: "hip").flatMap({ p[$0] }) {
                 torso = dist(mid(sh, fsp), mid(hip, fhp))
             } else {
                 torso = dist(sh, hip)
@@ -205,12 +230,14 @@ public struct PostureWindow: Sendable {
     public enum Issue: String, Sendable, Equatable { case notVisible, wrongView, moving, ambiguousPerson }
 
     public let view: CameraView
-    public let tiltDeg: Double
+    /// The phone's tilt now; it may still be in the hand when the window opens.
+    public var tiltDeg: Double
     public private(set) var phase: Phase = .waiting(progress: 0)
     /// The last frame's gate failure, for the screen's hint.
     public private(set) var lastIssue: Issue?
     private var recent: [Frame] = []
     private var stillSince: Double?
+    private var lastPass: Double?
     private var measureStart: Double?
     private var passed: [[PostureMeasure: Double]] = []
     private var total = 0
@@ -224,53 +251,75 @@ public struct PostureWindow: Sendable {
     public func gate(_ s: PostureSample) -> Issue? {
         let f = s.frame
         if s.ambiguousPerson { return .ambiguousPerson }
+        if PostureMath.fits(f, view) == false { return .wrongView }
         let near = view == .side ? PostureMath.nearSide(f) : .left
         let joints = PostureRules.joints(view, near: near)
-        if joints.contains(where: { f[image: $0].visibility < PostureRules.minVisibility || f[image: $0].isMissing }) { return .notVisible }
-        if detectView(f) != View(view) { return .wrongView }
-        let torso = torsoLength(f)
-        let window = recent.filter { $0.t >= f.t - PostureRules.stillWindowMs }
-        for old in window {
-            for j in joints {
-                let a = f[image: j], b = old[image: j]
-                let dx = (a.x - b.x) * f.imageAspect, dy = a.y - b.y
-                if (dx * dx + dy * dy).squareRoot() >= PostureRules.stillShare * torso { return .moving }
-            }
+        if joints.contains(where: { !PostureMath.seen(f[image: $0]) }) { return .notVisible }
+        return isMoving(f, joints) ? .moving : nil
+    }
+
+    /// specs/07 "Hareketsizlik": slice means take the detector's jitter out, the median joint a single jumping joint.
+    private func isMoving(_ f: Frame, _ joints: [LandmarkName]) -> Bool {
+        guard let torso = PostureMath.torso(f), torso > 0 else { return true }
+        let slice = PostureRules.stillWindowMs / Double(PostureRules.stillSlices)
+        var slices = [[Frame]](repeating: [], count: PostureRules.stillSlices)
+        for g in recent + [f] {
+            let age = f.t - g.t
+            if age >= 0, age < PostureRules.stillWindowMs { slices[Swift.min(Int(age / slice), slices.count - 1)].append(g) }
         }
-        return nil
+        let drifts = joints.map { j -> Double in
+            let means = slices.compactMap { frames -> PostureMath.P? in
+                let seen = frames.map { $0[image: j] }.filter(PostureMath.seen)
+                guard !seen.isEmpty else { return nil }
+                let n = Double(seen.count)
+                return PostureMath.P(x: seen.reduce(0) { $0 + $1.x } / n * f.imageAspect, y: seen.reduce(0) { $0 + $1.y } / n)
+            }
+            var most = 0.0
+            for i in means.indices { for k in means.indices where k > i { most = Swift.max(most, PostureMath.dist(means[i], means[k])) } }
+            return most
+        }
+        return (Self.median(drifts) ?? 0) >= PostureRules.stillShare * torso
+    }
+
+    /// A frame in which no one was chosen: nobody there, or two people alike. It never passes.
+    public mutating func pushNoPerson(t: Double, ambiguous: Bool) {
+        advance(t: t, issue: ambiguous ? .ambiguousPerson : .notVisible, frame: nil)
     }
 
     public mutating func push(_ s: PostureSample) {
+        advance(t: s.frame.t, issue: gate(s), frame: s.frame)
+    }
+
+    private mutating func advance(t: Double, issue: Issue?, frame: Frame?) {
         switch phase {
         case .done, .retry: return
         default: break
         }
-        let t = s.frame.t
-        let issue = gate(s)
         lastIssue = issue
-        recent.append(s.frame)
+        if let frame { recent.append(frame) }
         recent.removeAll { $0.t < t - PostureRules.stillWindowMs }
         if let start = measureStart {
             total += 1
-            if issue == nil { passed.append(PostureMath.measures(s.frame, view: view, tiltDeg: tiltDeg)) }
-            if t - start >= PostureRules.measureMs {
-                let ratio = total == 0 ? 0 : Double(passed.count) / Double(total)
-                if ratio < PostureRules.minPassing {
-                    phase = .retry
-                } else {
-                    var values: [PostureMeasure: Double] = [:]
-                    for m in PostureMeasure.of(view) {
-                        let v = passed.compactMap { $0[m] }.filter(\.isFinite)
-                        if let med = Self.median(v) { values[m] = med }
-                    }
-                    phase = .done(PostureRun(view: view, values: values, quality: ratio))
-                }
-            } else {
+            if issue == nil, let frame { passed.append(PostureMath.measures(frame, view: view, tiltDeg: tiltDeg)) }
+            if t - start < PostureRules.measureMs {
                 phase = .measuring(progress: (t - start) / PostureRules.measureMs)
+                return
             }
+            let ratio = Double(passed.count) / Double(total)
+            if ratio < PostureRules.minPassing {
+                phase = .retry
+                return
+            }
+            var values: [PostureMeasure: Double] = [:]
+            for m in PostureMeasure.of(view) {
+                let v = passed.compactMap { $0[m] }.filter(\.isFinite)
+                if 2 * v.count >= passed.count, let med = Self.median(v) { values[m] = med }
+            }
+            phase = .done(PostureRun(view: view, values: values, quality: ratio))
             return
         }
         if issue == nil {
+            lastPass = t
             let since = stillSince ?? t
             stillSince = since
             if t - since >= PostureRules.stillWaitMs {
@@ -279,6 +328,8 @@ public struct PostureWindow: Sendable {
             } else {
                 phase = .waiting(progress: (t - since) / PostureRules.stillWaitMs)
             }
+        } else if let last = lastPass, stillSince != nil, t - last <= PostureRules.graceMs {
+            return  // a short dropout: the progress stays
         } else {
             stillSince = nil
             phase = .waiting(progress: 0)

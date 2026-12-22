@@ -18,7 +18,7 @@ Antrenman dışındaki ekranlar (H, G) kartlı, modern bir düzen kullanır. Vur
 - **Gösterim figürü kartta:** hareket kartları hareketin gösterimini (04) küçük ve döngüyle oynatır. "Hareketi azalt" açıksa ilk kare sabit kalır.
 - **İkonlar:** her bölüm başlığı ve kart bir SF Symbol taşır. İkonların VoiceOver etiketi vardır ya da süs olarak gizlenir.
 - **Erişilebilirlik:**
-  - kartlar tek VoiceOver öğesidir: ad, görünüm (önden/yandan), varsa "taslak" ve "sayılmıyor";
+  - kartlar tek VoiceOver öğesidir: ad, görünüm (önden/yandan), varsa "ölçüm denemede";
   - dokunma hedefi ≥ 44 pt;
   - Dynamic Type'ta kartlar uzar, metin kesilmez (en çok 2 satırlık `howTo` dışında).
 - Oyun öğesi yoktur (00): rozet, seri ateşi, konfeti, övgü metni yok. Kartlar bilgi verir, kutlamaz.
@@ -42,10 +42,10 @@ Alt sekme çubuğu (antrenman dışında): **Antrenman** · **İlerleme** · **A
 ## H) Ana sayfa (Antrenman sekmesi)
 | # | Ekran | İçerik |
 |---|---|---|
-| H1 | Antrenman | Kaydırılan kart düzeni ("Görsel dil"). Sıra: (1) **Bugün** kartı, bugünün önerisi (v1.0: haftalık plandan; MVP: son yapılana göre). Büyük ad, süre ve "Başla" düğmesi. (2) **Teknik**: eskiv kartları yatay kaydırılır; her kartta gösterim figürü, ad, görünüm ikonu, "taslak" etiketi (TestFlight). Altında ikinci yatay sıra **Vuruş ve blok** (`teep`, `knee_strike`, `check`; 04 "Ek hareketler"). (3) **Refleks** kartı: son medyan RT büyük rakamla (yoksa yazılmaz), "Başla" seviye seçimine götürür. (4) **Kondisyon**: hareketler 04 "Temel vücut ağırlığı hareketleri" tablosunun gruplarıyla (Bacak, İtme, Çekirdek, Kardiyo) iki sütunlu karolarda; boş grup gösterilmez; rehberli hareketler "sayılmıyor" etiketiyle (06), önce rehberli şablonlar "ölçüm denemede" etiketiyle (04 "Ek hareketler"). Her grupta en çok 4 karo görünür; daha fazlası varsa grubun başlığında "Tümü (N)" bağlantısı H5'i o grupla açar. Bölümün sonunda "Tüm hareketler" düğmesi H5'i açar. "Kondisyon" hazır antrenmanı grubun üstünde bir karttır. (5) **Hazır antrenmanlar**: yatay kartlar, süre ve blok sayısıyla. Kilitli içerik kilit ikonuyla (v1.0) |
-| H2 | Eskiv seçimi | Şablon listesi: ad, kısa `howTo`, kamera yönü (önden/yandan) ikonu, "taslak" etiketi (`draft`) TestFlight'ta |
+| H1 | Antrenman | Kaydırılan kart düzeni ("Görsel dil"). Sıra (2026-12-22, sadeleştirildi): (1) **Bugün** kartı, bugünün önerisi (v1.0: haftalık plandan; MVP: son yapılana göre). Büyük ad, süre ve "Başla" düğmesi. (2) **Refleks** kartı: son medyan RT büyük rakamla (yoksa süre), "Başla" seviye seçimine götürür. (3) **Hazır antrenmanlar**: yatay kartlar, süre ve blok sayısıyla. (4) **Antrenmanlarım** (H8). (5) **Hareketler**: altı grup karosu, iki sütunda: Eskiv, Vuruş ve blok, Bacak, İtme, Çekirdek, Kardiyo; her karoda ikon, ad ve hareket sayısı. Karo H5'i o grupla açar. Bölüm başlığındaki "Tümü (N)" H5'i süzgeçsiz açar. Tek tek hareket kartı H1'de yoktur. Kilitli içerik kilit ikonuyla (v1.0) |
+| H2 | Eskiv seçimi | Şablon listesi: ad, kısa `howTo`, kamera yönü (önden/yandan) ikonu |
 | H3 | Refleks seviyesi ve antrenman başı seçimleri | Seviye kartları (05 tablosu sade dille: "Tek işaret, yavaş", "2'li kombinasyon" …), önerilen seviye vurgulu. Antrenmanda eskiv seçimi varsa (06 "Seçim") önce o sorulur: listeden tam sayıda eskiv işaretlenir, sonra "Devam" |
-| H5 | Hareket kütüphanesi | Bütün şablonlar tek listede: arama (ad, TR/EN), grup süzgeci (Hepsi, Eskiv, Vuruş ve blok, Bacak, İtme, Çekirdek, Kardiyo) ve görünüm süzgeci (Hepsi, Önden, Yandan). Her satırda küçük gösterim figürü, ad, kısa `howTo` (2 satır), görünüm ikonu, "taslak" ve "ölçüm denemede" etiketleri. Satıra dokunmak tek hareketlik antrenmanı açar (H1 karosuyla aynı). Sonuç yoksa "Hareket bulunamadı" |
+| H5 | Hareket kütüphanesi | Bütün şablonlar tek listede: arama (ad, TR/EN), grup süzgeci (Hepsi, Eskiv, Vuruş ve blok, Bacak, İtme, Çekirdek, Kardiyo) ve görünüm süzgeci (Hepsi, Önden, Yandan). Her satırda küçük gösterim figürü, ad, kısa `howTo` (2 satır), görünüm ikonu, "ölçüm denemede" etiketi. Şablonların hepsi `draft` olduğu sürece satır başına "taslak" etiketi bilgi taşımaz; yerine listenin altında bir kez "Sayım eşikleri henüz gerçek kayıtlarla ayarlanmadı" yazar (en az bir `draft` şablon varsa). Satıra dokunmak tek hareketlik antrenmanı açar (H1 karosuyla aynı). Sonuç yoksa "Hareket bulunamadı" |
 | H6 | Antrenman oluşturucu (06 Bölüm 5) | H5'teki "Antrenman oluştur" ya da "Antrenmanlarım"dan açılır. Üstte ad alanı. Liste: her hareket satırında gösterim figürü, ad, "set × tekrar" (tutuşta "set × sn"), dinlenme; satıra dokununca ayar sayfası (set, tekrar/sn, dinlenme adımlayıcıları). Sürükleyerek sıralama, kaydırarak silme. "Hareket ekle" H5'i seçim kipinde açar: satırlar işaretlenir, "Ekle (N)" ile döner. Altta tahmini süre. "Kaydet" (geçersizse pasif, nedeni altında). Isınma ve soğuma listede sabit, gri satırlardır |
 | H7 | Antrenman sihirbazı (06 Bölüm 5) | Adımlar: (1) boy ve kilo (profilden dolu; kilo HealthKit'ten öneri), VKİ sayısı ve açıklaması, "Tıbbi tavsiye değildir"; (2) seviye; (3) odak; (4) süre. Sonra önizleme: blok listesi, tahmini süre, "Yeniden oluştur", "Düzenle" (H6'ya), "Kaydet". Adımlar arasında geri gidilebilir |
 | H8 | Antrenmanlarım | H1'de "Antrenmanlarım" bölümü: kullanıcı antrenmanları kart olarak (ad, süre, hareket sayısı, sihirbaz ikonu). "Başla", uzun basınca "Düzenle" ve "Sil" (onaylı). Bölüm başında "Oluştur" ve "Sihirbaz" düğmeleri. Antrenman yoksa yalnız bu iki düğme ve "Kütüphaneden kendi antrenmanını kur" metni |
@@ -100,10 +100,10 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 ## P) Postür (v1.0)
 | # | Ekran | İçerik |
 |---|---|---|
-| P1 | Hazırlık | Kıyafet, mesafe, telefon yüksekliği onayları; telefon eğimi göstergesi |
-| P2 | Ölçüm | Önden → yandan; sesli yönerge, ilerleme halkası, kalite uyarıları (07) |
-| P0 | Giriş (T8.7) | İlerleme sekmesinde "Duruş gözlemi" kartı: son ölçümün tarihi ve belirgin farkların sayısı, yoksa "2 dakikalık duruş gözlemi" + "Başla". Kart P1'i açar; geçmiş sonuçlar kartın altında tarih listesi |
-| P3 | Sonuç | Ölçü başına bant + kısa metin + iskelet üstünde çizgi (fotoğraf yok); "Programına eklediklerimiz"; sağlık uyarısı; "Ayrıntılar" (sayılar) |
+| P1 | Hazırlık | Kart düzeni: üç adımın özeti (önden, bir kez daha, yandan), kıyafet, saç, ayakkabı ve telefon onayları (dokununca işaretlenen satırlar), telefon eğimi göstergesi. "Başla" altta sabittir |
+| P2 | Ölçüm | Önden → yandan; üstte adım göstergesi (1/3, 2/3, 3/3) ve yönerge, altta ilerleme halkası ve tek satır kalite ipucu (07) |
+| P0 | Giriş (T8.7) | İlerleme sekmesinde "Duruş gözlemi" kartı: son ölçümün tarihi ve belirgin farkların sayısı, yoksa "2 dakikalık duruş gözlemi" + "Başla". Kart grafiklerin altındadır ve P1'i açar; "Geçmiş ölçümler" bağlantısı sonuçların tarih listesini ayrı sayfada açar |
+| P3 | Sonuç | "Önden" ve "Yandan" kartlarında ölçü başına bant + kısa metin + iskelet üstünde çizgi (fotoğraf yok); "Programına eklediklerimiz"; sağlık uyarısı; "Ayrıntılar" (sayılar) |
 
 ## A) Ayarlar
 Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarısı sesi ve sonuç tonları, işaret kanalı (ses ve ekran / yalnız ses / yalnız ekran; işaret kapatılamaz; arka kamerada "yalnız ekran" seçilemez, 05 "İşaret kanalı"), teknik tempo (yavaş/normal), Apple Sağlık (durum + sistem ayarlarına git), verilerimi dışa aktar, tüm verilerimi sil, satın alımları geri yükle (v1.0), gizlilik politikası, kullanım koşulları, tıbbi uyarı, sürüm. Beta: **Geliştirici** bölümü (tanı paneli, kayıt modu ve mod açıkken onun içinde Hareket Stüdyosu, sahte kamera — Debug).
@@ -153,8 +153,8 @@ Dil, tema, gard yönü, seviye/hedef, kilo/boy, kamera (ön/arka), form uyarıs�
 - AC-12.7: R2'de hedef balonu çizilmez; T2'de eskiv şablonlarında çizilir; `overlay.targetLine` taşıyan kondisyon şablonlarında hedef çizgisi çizilir.
 - AC-12.10: (T8.4) Tutuş setinde sayaç `sn / hedef sn` biçimindedir ve durum metinleri (`training.hold.get_ready`, `training.hold.holding`, `hold.started`, `hold.broken`) TR ve EN String Catalog'dadır (test).
 - AC-12.11: (06 Bölüm 5, 07) H6, H7, H8 ve P0–P3 metinleri TR ve EN String Catalog'dadır ve yasaklı ifade testinden geçer; H5'in seçim kipinde seçilen hareketler oluşturucuya sırasıyla eklenir (test).
-- AC-12.9: H5'te her şablon tam bir kez listelenir ve tam bir gruba aittir; grup ve görünüm süzgeçleri ile arama (TR ve EN adlarında, büyük/küçük harf ve Türkçe harf duyarsız) doğru alt kümeyi verir; `trial` şablonları "ölçüm denemede" etiketi taşır; H1'de bir grupta en çok 4 karo görünür (uygulama testi).
-- AC-12.8: H1'de her kondisyon şablonu 04 tablosundaki grubunda tam bir kez yer alır; grupsuz şablon yoktur; grup sırası Bacak, İtme, Çekirdek, Kardiyo'dur. Eskiv şablonları Teknik bölümündedir; `teep`, `knee_strike` ve `check` "Vuruş ve blok" sırasındadır (uygulama testi). Kart metinleri yasaklı ifade testinden geçer.
+- AC-12.9: H5'te her şablon tam bir kez listelenir ve tam bir gruba aittir; grup ve görünüm süzgeçleri ile arama (TR ve EN adlarında, büyük/küçük harf ve Türkçe harf duyarsız) doğru alt kümeyi verir; `trial` şablonları "ölçüm denemede" etiketi taşır (uygulama testi).
+- AC-12.8: H1'in grup karolarının sayıları toplamı bütün şablonların sayısıdır; her şablon tam bir gruptadır, boş grup gösterilmez; sıra Eskiv, Vuruş ve blok, Bacak, İtme, Çekirdek, Kardiyo'dur. Kondisyon grupları 04 tablosuna uyar (uygulama testi). Kart metinleri yasaklı ifade testinden geçer.
 
 ## Açık sorular
 1. Arka kamera öntanımlı olmalı mı? Daha geniş görüş ve daha iyi kalite, ama kullanıcı ekranı göremez (ses yeterli olabilir).

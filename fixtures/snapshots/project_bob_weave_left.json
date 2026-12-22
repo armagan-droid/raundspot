@@ -2,7 +2,7 @@
  "goldenVersion": 1,
  "generatedBy": "SoloEngine 0.0.1",
  "rulePack": "bob_weave_left",
- "rulePackVersion": 1,
+ "rulePackVersion": 2,
  "rulePackFile": "exercises/bob_weave_left.json",
  "setup": {
   "view": "front",

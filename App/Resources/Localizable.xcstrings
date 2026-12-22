@@ -811,23 +811,6 @@
         }
       }
     },
-    "home.conditioning": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conditioning"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kondisyon"
-          }
-        }
-      }
-    },
     "home.group.cardio": {
       "extractionState": "manual",
       "localizations": {
@@ -892,6 +875,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "İtme"
+          }
+        }
+      }
+    },
+    "home.moves": {
+      "comment": "H1 movement groups section",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moves"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hareketler"
           }
         }
       }
@@ -978,23 +979,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vuruş ve blok"
-          }
-        }
-      }
-    },
-    "home.technique": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Technique"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teknik"
           }
         }
       }
@@ -1137,6 +1121,24 @@
         }
       }
     },
+    "library.draft_note": {
+      "comment": "H5 footer while templates are draft",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Counting thresholds are not yet tuned with real recordings."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sayım eşikleri henüz gerçek kayıtlarla ayarlanmadı."
+          }
+        }
+      }
+    },
     "library.empty": {
       "comment": "Movement library and home groups (specs/12 H1, H5).",
       "extractionState": "manual",
@@ -1223,23 +1225,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kamera"
-          }
-        }
-      }
-    },
-    "list.draft": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "draft"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "taslak"
           }
         }
       }
@@ -2393,6 +2378,24 @@
         }
       }
     },
+    "posture.history": {
+      "comment": "P0 link to the past results",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past observations"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçmiş ölçümler"
+          }
+        }
+      }
+    },
     "posture.intro": {
       "comment": "P0 without results",
       "extractionState": "manual",
@@ -2893,6 +2896,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Başla"
+          }
+        }
+      }
+    },
+    "posture.step.again": {
+      "comment": "P1 step 2",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a step, come back, front once more"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir adım at, geri gel, bir kez daha önden"
+          }
+        }
+      }
+    },
+    "posture.step.front": {
+      "comment": "P1 step 1",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Front: look ahead and stand still for 6 seconds"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önden: karşıya bak, 6 saniye kıpırdamadan dur"
+          }
+        }
+      }
+    },
+    "posture.step.side": {
+      "comment": "P1 step 3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Side: turn your left side to the camera"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yandan: sol yanını kameraya dön"
+          }
+        }
+      }
+    },
+    "posture.step_of %lld %lld": {
+      "comment": "P2 step indicator",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$lld of %2$lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adım %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "posture.steps": {
+      "comment": "P1 steps title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three short measurements"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üç kısa ölçüm"
           }
         }
       }

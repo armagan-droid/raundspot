@@ -84,4 +84,58 @@ import Testing
             #expect(String(localized: String.LocalizationValue("posture.band." + b.rawValue)) != "posture.band." + b.rawValue)
         }
     }
+
+    /// AC-7.8 through the app's own path: noisy frames at 2.5 m lead from the first front run to a stored result.
+    @Test func aNoisyPersonGetsAResult() throws {
+        let c = try SoloStore.container(inMemory: true)
+        let m = PostureModel(source: StillSource(), context: c.mainContext)
+        m.setTilt(gravityX: 0, gravityY: -1)
+        var person = StandingBody()
+        var t = 0.0
+        func feed(_ view: CameraView, until done: () -> Bool) {
+            let end = t + 15_000
+            while t < end, !done() {
+                m.receive([person.frame(view, t: t)], t)
+                t += 1000.0 / 30
+            }
+        }
+        m.startFront(0)
+        #expect(m.step == 1)
+        feed(.front) { m.stage == .stepAway }
+        #expect(m.stage == .stepAway && m.step == 2)
+        m.startFront(1)
+        feed(.front) { m.stage == .side }
+        #expect(m.stage == .side && m.step == 3)
+        feed(.side) { if case .result = m.stage { true } else { false } }
+        guard case .result = m.stage else { Issue.record("\(m.stage) \(String(describing: m.window?.lastIssue))"); return }
+        let rec = try #require(try c.mainContext.fetch(FetchDescriptor<PostureRecord>()).first)
+        #expect(rec.bands["shoulder_tilt"] == "balanced" && rec.bands["head_forward"] == "balanced")
+    }
+
+    /// Nobody in the picture: the screen says why it waits, and the voice says it after 3 s, then every 8 s.
+    @Test func anEmptyPictureGivesAHint() throws {
+        let c = try SoloStore.container(inMemory: true)
+        let m = PostureModel(source: StillSource(), context: c.mainContext)
+        m.startFront(0)
+        m.receive([], 100)
+        #expect(m.window?.lastIssue == .notVisible)
+        var v = PostureHintVoice()
+        var spoken: [Double] = []
+        for t in stride(from: 0.0, through: 20_000, by: 100) where v.push(.notVisible, t: t) != nil { spoken.append(t) }
+        #expect(spoken == [3000, 11_000, 19_000])
+        #expect(v.push(nil, t: 20_100) == nil && v.push(.moving, t: 20_200) == nil)
+    }
+
+    /// The tilt is read while measuring (the phone starts in the hand), and from the nearest quarter turn in landscape.
+    @Test func theTiltIsLiveAndWorksInLandscape() throws {
+        let c = try SoloStore.container(inMemory: true)
+        let m = PostureModel(source: StillSource(), context: c.mainContext)
+        m.startSide()
+        m.setTilt(gravityX: sin(4 * .pi / 180), gravityY: -cos(4 * .pi / 180))
+        #expect(Swift.abs((m.window?.tiltDeg ?? 0) + 4) < 1e-9)
+        m.setTilt(gravityX: 1, gravityY: 0)
+        #expect(Swift.abs(m.tiltDeg) < 1e-9)
+        m.setTilt(gravityX: 0.01, gravityY: 0.02)  // lying flat: the last reading stays
+        #expect(Swift.abs(m.tiltDeg) < 1e-9)
+    }
 }

@@ -17,7 +17,7 @@ Postür ekranlarında, seslerinde ve mağaza metninde:
 1. **Hazırlık ekranı:** dar ya da vücuda oturan kıyafet, saç toplu, ayakkabısız, 2–3 m mesafe, düz zemin, telefon bel hizasında ve dik. Bunlar kullanıcı onayıdır; kamera yalnız mesafe ve tüm vücudun göründüğünü denetler.
 2. **Önden:** "Rahat dur, kollar yanda, karşıya bak." 3 sn hareketsizlik bekleme, ardından 3 sn ölçüm.
 3. **Yandan:** "Sol yanını kameraya dön." (Yakın taraf sol; sağ yan isteğe bağlı ikinci ölçüm.) Aynı süreler.
-4. **Kalite kapıları** (ölçüm penceresinin her karesi için): ilgili eklemlerin hepsi görünür (2B güven eşiği, 03), görünüm doğru (`front`/`side`), hareketsizlik (eklemlerin görüntüdeki sapması gövde boyunun %2'sinden az), kişi seçimi belirsiz değil. Karelerin < %80'i geçerse ölçüm tekrarlanır.
+4. **Kalite kapıları** (ölçüm penceresinin her karesi için): ilgili eklemlerin hepsi görünür (güven ≥ 0,3), görünüm doğru (`front`/`side`), hareketsizlik (aşağıda "Pencere"), kişi seçimi belirsiz değil. Karelerin < %80'i geçerse ölçüm tekrarlanır.
 5. **Değer:** her ölçü için geçerli karelerin **medyanı**.
 6. **Tekrarlanabilirlik:** önden ölçüm iki kez alınır (arada "bir adım at, geri gel"); iki ölçüm arasındaki fark ölçünün tolerans değerini aşarsa "Ölçümler tutarsız, bir kez daha deneyelim" ve üçüncü ölçüm; yine aşarsa o ölçü "belirsiz" sayılır ve programa etki etmez.
 
@@ -63,8 +63,14 @@ Postür ekranlarında, seslerinde ve mağaza metninde:
   - `head_shift`: |burun.x − omuz ortası.x| / omuz genişliği. `knee_inward`: iki dizin `kneeInwardRatio`'sunun büyüğü (04 ile aynı tanım; içe doğru pozitif).
   - Yandan "ön" yönü burnun yakın kulağa göre tarafıdır (yukarıdaki kural). `head_forward` = (kulak.x − omuz.x)·ön / gövde boyu; `shoulder_forward` = (omuz.x − kalça.x)·ön / gövde boyu; `trunk_lean` = kalça→omuz doğrusunun dikeyden açısı; `knee_lock` = dizin kalça–ayak bileği doğrusundan geriye (ön yönün tersine) dik uzaklığı / kalça–ayak bileği uzunluğu. Yalnız geriye uzaklık sayılır, öne uzaklık 0'dır. Yakın taraf görünürlüğü yüksek taraftır.
   - Gövde boyu: omuz ortası ile kalça ortası arası 2B uzaklık (04 `diffY` ile aynı).
-- **Pencere:** 30 fps'te 3 sn hareketsizlik beklenir, sonra 3 sn ölçülür. Hareketsizlik, son 1 sn'deki eklem sapmalarının en büyüğünün gövde boyunun %2'sinden az olmasıdır. Kapıdan geçen karelerin oranı < %80 ise ölçüm tekrarlanır (kullanıcıya "Kıpırdamadan dur" denir).
-- **Eğim düzeltmesi:** uygulama telefonun dikeye göre yan eğimini (derece, saat yönü pozitif) verir. Önden açılar ölçülmeden önce görüntü noktaları bu açı kadar ters döndürülür. Eğim > 3° ise P1 ve P2'de "Telefonu dik koy" gösterilir.
+- **Pencere (düzeltme 2026-12-22):** 3 sn hareketsizlik beklenir, sonra 3 sn ölçülür. İlk sürümde (T8.7) ölçüm cihazda hiç tamamlanmıyordu; kurallar gerçek Vision verisine göre yeniden yazıldı:
+  - **Hareketsizlik:** son 1 sn altı eşit dilime bölünür ve her eklemin dilim ortalaması alınır. Eklemin sapması, dilim ortalamaları arasındaki en büyük uzaklıktır. Eklem sapmalarının **medyanı** gövde boyunun %5'inden azsa kişi hareketsizdir. (Eski kural ham noktalarda %2 idi. 2,5 m'de bu ~3 pikseldir; Vision'ın titremesi ve ayakta doğal salınım bunu aşar.)
+  - **Kısa kesinti:** bekleme sırasında 500 ms'ye kadar süren kapı hatası sayacı sıfırlamaz.
+  - **Eklemler:** önden burun, omuzlar, kalçalar, dizler, bilekler; yandan burun ve yakın taraf kulak, omuz, kalça, diz, bilek. Gözler aranmaz; görünmezse yalnız `head_tilt` belirsiz olur. Güveni 0,3'ün altındaki eklem hiçbir ölçüde kullanılmaz. Bir ölçü, geçen karelerin en az yarısında hesaplanabiliyorsa değer alır.
+  - **Görünüm:** en-boy düzeltmeli omuz genişliği / gövde boyu. Önden: iki omuz görünür ve oran ≥ 0,45. Yandan: uzak omuz görünmüyor ya da oran ≤ 0,35. (Vision örtülen omzu vermeyebilir; `detectView` bunu "önden" sayıyordu.)
+  - Kapıdan geçen karelerin oranı < %80 ise ölçüm tekrarlanır (kullanıcıya "Kıpırdamadan dur" denir). Kişinin görünmediği ya da belirsiz olduğu kareler de geçmeyen karedir ve ipucu verir.
+  - **Sesli ipucu:** aynı sorun 3 sn sürerse ipucu söylenir, en erken 8 sn sonra yinelenir (kural 5).
+- **Eğim düzeltmesi:** uygulama telefonun dikeye göre yan eğimini (derece, saat yönü pozitif; yatay telefonda en yakın çeyrek dönüşe göre) **her karede** verir: ölçüm başlatılırken telefon henüz eldedir. Önden ve yandan ölçülerden önce görüntü noktaları bu açı kadar ters döndürülür. Eğim > 3° ise P1 ve P2'de "Telefonu dik koy" gösterilir.
 - **Tekrarlanabilirlik:** önden ölçüm iki kez alınır. İki değer arasındaki fark toleransı aşan ölçüde üçüncü ölçüm alınır ve en yakın iki değerin ortalaması kullanılır. Yine fark varsa ölçü `null`'dur (belirsiz). Yandan ölçüm bir kez alınır; tolerans kuralı yandan uygulanmaz.
 - **Bant sınırları:** alt sınır dahil üst banta girer (ör. `shoulder_tilt` 2,0° → hafif fark; 4,0° hafif; 4,0'ın üstü belirgin).
 - **Ekranlar ve kayıt:** P1–P3 (12), sonuç `PostureAssessment`'tır (11). Giriş noktaları: İlerleme sekmesinde "Duruş gözlemi" kartı (son sonuç ya da "Ölç"), Ayarlar'da "Duruş gözlemi sonuçlarını sil". O8 ve 4 haftalık hatırlatma haftalık programla (T8.6) gelir. Program etkisi T8.6'ya kadar yalnız "Programına eklediklerimiz" metni yerine "Bulguların haftalık programın gelince kullanılacak" der.
@@ -78,6 +84,8 @@ Postür ekranlarında, seslerinde ve mağaza metninde:
 - AC-7.5: Telefon eğimi düzeltmesi: 5° eğik sentetik görüntüde düzeltme sonrası omuz açısı ±0,5° içinde.
 - AC-7.6: Postür sonucu silinince program bir sonraki üretimde bayraksız üretilir.
 - AC-7.7: (T8.7) Bant sınırları, yan görünümde ön yönü (sola ve sağa bakan sentetik vücut aynı sonucu verir), `knee_lock`'un yalnız geriye uzaklığı sayması ve bayrağın yalnız tekrarlanabilir "belirgin fark"tan çıkması birim testle kapsanır. Kayıt ve silme uygulama testindedir.
+
+- AC-7.8: Gerçekçi veri: 2,5 m'deki kişi (gövde görüntü yüksekliğinin %14'ü), eklem başına gauss gürültüsü (σ 0,002) ve %1 salınımla önden ve yandan pencere 8 sn içinde biter; omuz açısı ±1,5° içindedir. Uzak taraf eklemleri hiç verilmediğinde de yandan ölçüm biter. 300 ms'lik kesinti beklemeyi sıfırlamaz. Kişi yokken ipucu vardır.
 
 ## Açık sorular
 1. Bantlar ve bayrak → program eşlemesi bir fizyoterapist ya da antrenörün görüşünden geçmeli mi? (Hoca dışında bir uzman.)

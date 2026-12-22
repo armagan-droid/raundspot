@@ -5,35 +5,54 @@ import SwiftUI
 
 // specs/12 P0–P3. Language rules: specs/07 "Dil kuralları" (forbidden-phrase test).
 
-/// P0: the İlerleme tab's card, then the past results by date.
+/// P0: the İlerleme tab's card. The measuring screen is presented by the page, not by this list row.
 struct PostureSection: SwiftUI.View {
     @Query(sort: \PostureRecord.takenAt, order: .reverse) private var records: [PostureRecord]
-    @Environment(\.modelContext) private var context
-    @State private var measuring = false
+    let measure: () -> Void
 
     var body: some SwiftUI.View {
         Section("posture.title") {
-            VStack(alignment: .leading, spacing: 8) {
-                if let last = records.first {
-                    Text("posture.last \(last.takenAt.formatted(date: .abbreviated, time: .omitted))").font(.headline)
-                    Text("posture.marked_count \(last.bands.values.filter { $0 == PostureBand.marked.rawValue }.count)")
-                        .font(.callout).foregroundStyle(.secondary)
-                } else {
-                    Text("posture.intro").font(.headline)
+            HStack(spacing: 14) {
+                Image(systemName: "figure.stand").font(.title).foregroundStyle(Theme.accent).frame(width: 36).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    if let last = records.first {
+                        Text("posture.last \(last.takenAt.formatted(date: .abbreviated, time: .omitted))").font(.headline)
+                        Text("posture.marked_count \(last.bands.values.filter { $0 == PostureBand.marked.rawValue }.count)")
+                            .font(.callout).foregroundStyle(.secondary)
+                    } else {
+                        Text("posture.intro").font(.headline)
+                    }
                 }
-                Button { measuring = true } label: { Label("posture.start", systemImage: "figure.stand") }
-                    .buttonStyle(AccentButtonStyle())
+                Spacer(minLength: 0)
+                Button("posture.start", action: measure).buttonStyle(AccentButtonStyle())
             }
             .padding(.vertical, 4)
-            ForEach(records) { r in
-                NavigationLink { PostureResultView(record: r).navigationTitle(Text(r.takenAt, style: .date)) } label: {
+            if !records.isEmpty {
+                NavigationLink("posture.history") { PostureHistory() }
+            }
+        }
+    }
+}
+
+/// The past results by date.
+struct PostureHistory: SwiftUI.View {
+    @Query(sort: \PostureRecord.takenAt, order: .reverse) private var records: [PostureRecord]
+
+    var body: some SwiftUI.View {
+        List(records) { r in
+            NavigationLink {
+                ScrollView { PostureResultView(record: r).padding(20) }
+                    .background(Theme.pageBackground)
+                    .navigationTitle(Text(r.takenAt, style: .date))
+            } label: {
+                LabeledContent {
+                    Text("posture.marked_count \(r.bands.values.filter { $0 == PostureBand.marked.rawValue }.count)")
+                } label: {
                     Text(r.takenAt, style: .date)
                 }
             }
         }
-        .fullScreenCover(isPresented: $measuring) {
-            PostureFlowView(model: PostureModel(source: CameraFrameSource(position: .front), context: context))
-        }
+        .navigationTitle(Text("posture.history"))
     }
 }
 
@@ -41,9 +60,11 @@ struct PostureSection: SwiftUI.View {
 struct PostureFlowView: SwiftUI.View {
     @State var model: PostureModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State private var checks = Set<Int>()
 
     static let prepItems: [LocalizedStringKey] = ["posture.prep.clothes", "posture.prep.hair", "posture.prep.shoes", "posture.prep.phone"]
+    static let steps: [LocalizedStringKey] = ["posture.step.front", "posture.step.again", "posture.step.side"]
 
     var body: some SwiftUI.View {
         NavigationStack {
@@ -67,58 +88,135 @@ struct PostureFlowView: SwiftUI.View {
         switch model.stage {
         case .prep: prep
         case .result:
-            if let r = model.savedRecord { ScrollView { PostureResultView(record: r).padding() }.navigationTitle(Text("posture.title")) }
-        case .cameraDenied: Text("training.camera.denied").padding()
-        case .cameraFailed: Text("training.camera.failed").padding()
+            if let r = model.savedRecord {
+                ScrollView { PostureResultView(record: r).padding(20) }
+                    .background(Theme.pageBackground)
+                    .navigationTitle(Text("posture.title"))
+            }
+        case .cameraDenied:
+            VStack(spacing: 20) {
+                Text("training.camera.denied").font(.title3).multilineTextAlignment(.center)
+                Button("training.camera.settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .buttonStyle(AccentButtonStyle())
+            }
+            .padding(32)
+        case .cameraFailed: Text("training.camera.failed").font(.title3).multilineTextAlignment(.center).padding(32)
         default: measuring
         }
     }
 
-    /// P1: the user's confirmations and the tilt gauge.
+    /// P1: the steps, the user's confirmations and the tilt gauge; "Başla" stays at the bottom.
     private var prep: some SwiftUI.View {
-        Form {
-            Section {
-                ForEach(Self.prepItems.indices, id: \.self) { i in
-                    Toggle(isOn: Binding(get: { checks.contains(i) }, set: { if $0 { checks.insert(i) } else { checks.remove(i) } })) {
-                        Text(Self.prepItems[i])
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 12) {
+                    SectionTitle(title: "posture.steps", symbol: "list.number")
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(Self.steps.indices, id: \.self) { i in
+                            HStack(spacing: 12) {
+                                Text(verbatim: "\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(.white)
+                                    .frame(width: 28, height: 28).background(Theme.accent, in: .circle)
+                                Text(Self.steps[i])
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
                     }
+                    .card()
                 }
-            } header: { Text("posture.prep.title") } footer: { Text("posture.prep.footer") }
-            Section {
-                TiltGauge(deg: model.tiltDeg)
-                if model.tiltWarning { Text("posture.tilt.warning").foregroundStyle(.orange) }
+                VStack(alignment: .leading, spacing: 12) {
+                    SectionTitle(title: "posture.prep.title", symbol: "checklist")
+                    VStack(spacing: 0) {
+                        ForEach(Self.prepItems.indices, id: \.self) { i in
+                            if i > 0 { Divider() }
+                            checkRow(i)
+                        }
+                        Divider()
+                        TiltGauge(deg: model.tiltDeg)
+                            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                        if model.tiltWarning {
+                            Label("posture.tilt.warning", systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(.orange)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .card()
+                    Text("posture.prep.footer").font(.footnote).foregroundStyle(.secondary)
+                    Text("posture.disclaimer").font(.footnote).foregroundStyle(.secondary)
+                }
             }
-            Section {
-                Button { Task { await model.begin() } } label: { Label("posture.start", systemImage: "play.fill").frame(maxWidth: .infinity) }
-                    .buttonStyle(AccentButtonStyle())
-                    .disabled(checks.count < Self.prepItems.count)
-            } footer: {
-                Text("posture.disclaimer")
-            }
+            .padding(20)
+        }
+        .background(Theme.pageBackground)
+        .safeAreaInset(edge: .bottom) {
+            let ready = checks.count == Self.prepItems.count
+            Button { Task { await model.begin() } } label: { Label("posture.start", systemImage: "play.fill").frame(maxWidth: .infinity) }
+                .buttonStyle(AccentButtonStyle())
+                .disabled(!ready)
+                .opacity(ready ? 1 : 0.45)
+                .padding(.horizontal, 20).padding(.vertical, 12)
+                .background(.bar)
         }
         .navigationTitle(Text("posture.title"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// P2: camera, skeleton, instruction, progress and the gate's hint.
+    private func checkRow(_ i: Int) -> some SwiftUI.View {
+        let on = checks.contains(i)
+        return Button { if on { checks.remove(i) } else { checks.insert(i) } } label: {
+            HStack(spacing: 12) {
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(on ? Theme.accent : .secondary)
+                    .accessibilityHidden(true)
+                Text(Self.prepItems[i]).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 52)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// P2: camera, skeleton, step and instruction above, progress and one hint below.
     private var measuring: some SwiftUI.View {
         ZStack {
             Color.black.ignoresSafeArea()
-            if let camera = (model.source as? CameraFrameSource)?.camera {
-                CameraPreview(camera: camera).ignoresSafeArea()
+            // the preview and the skeleton share one frame, so the lines sit on the body
+            ZStack {
+                if let camera = (model.source as? CameraFrameSource)?.camera { CameraPreview(camera: camera) }
+                SkeletonOverlay(frame: model.frame, aspect: model.aspect, mirrored: model.source.isFrontCamera, minVisibility: PostureRules.minVisibility)
             }
-            SkeletonOverlay(frame: model.frame, aspect: model.aspect, mirrored: model.source.isFrontCamera, minVisibility: PostureRules.minVisibility)
+            .ignoresSafeArea()
             VStack(spacing: 12) {
-                Text(model.instruction).font(.title2.bold()).multilineTextAlignment(.center).foregroundStyle(.white)
-                    .padding().background(.black.opacity(0.5), in: .rect(cornerRadius: 14))
-                if model.tiltWarning { Text("posture.tilt.warning").font(.headline).foregroundStyle(.orange) }
+                VStack(spacing: 8) {
+                    if let step = model.step {
+                        Text("posture.step_of \(step) \(Self.steps.count)").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.8))
+                    }
+                    Text(model.instruction).font(.title.bold()).multilineTextAlignment(.center).foregroundStyle(.white)
+                }
+                .padding(16)
+                .frame(maxWidth: .infinity)
+                .background(.black.opacity(0.6), in: .rect(cornerRadius: Theme.cornerRadius))
                 Spacer()
                 if let w = model.window {
+                    if let hint = hint(w) {
+                        Text(hint).font(.title2.bold()).multilineTextAlignment(.center).foregroundStyle(.yellow)
+                            .padding(.horizontal, 16).padding(.vertical, 10)
+                            .background(.black.opacity(0.6), in: .rect(cornerRadius: 14))
+                    }
                     ProgressRing(progress: Self.progress(w.phase), measuring: Self.isMeasuring(w.phase))
-                    if let issue = w.lastIssue { Text(Self.hint(issue)).font(.headline).foregroundStyle(.white) }
+                        .padding(10).background(.black.opacity(0.5), in: .circle)
                 }
             }
-            .padding()
+            .padding(20)
         }
+        .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    /// One line at a time: the gate's problem first, then the phone's tilt.
+    private func hint(_ w: PostureWindow) -> LocalizedStringKey? {
+        if let issue = w.lastIssue { return Self.hint(issue) }
+        return model.tiltWarning ? "posture.tilt.warning" : nil
     }
 
     static func progress(_ p: PostureWindow.Phase) -> Double {
@@ -151,7 +249,7 @@ private struct ProgressRing: SwiftUI.View {
                 .rotationEffect(.degrees(-90))
             Text(measuring ? "posture.measuring" : "posture.waiting").font(.caption.bold()).foregroundStyle(.white)
         }
-        .frame(width: 96, height: 96)
+        .frame(width: 112, height: 112)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(measuring ? "posture.measuring" : "posture.waiting"))
         .accessibilityValue(Text("\(Int(progress * 100))%"))
@@ -169,39 +267,78 @@ private struct TiltGauge: SwiftUI.View {
     }
 }
 
-/// P3: each measure's band and text, the figure, the findings, the disclaimer and the numbers.
+/// P3: the figure, the findings, each view's measures with their bands, the disclaimer and the numbers.
 struct PostureResultView: SwiftUI.View {
     let record: PostureRecord
     @State private var details = false
 
     var body: some SwiftUI.View {
-        VStack(alignment: .leading, spacing: 16) {
-            PostureFigure(record: record).frame(height: 220).frame(maxWidth: .infinity)
-            ForEach(PostureMeasure.allCases, id: \.self) { m in
-                let band = PostureStore.band(record, m)
-                HStack {
-                    Text(Self.name(m))
-                    Spacer()
-                    Text(Self.band(band)).foregroundStyle(band == .marked ? .orange : band == .unclear ? .secondary : .primary)
-                }
-                .accessibilityElement(children: .combine)
-            }
+        VStack(alignment: .leading, spacing: 20) {
+            PostureFigure(record: record).frame(height: 200).card()
             let flags = record.flags.compactMap(PostureMeasure.init(rawValue:))
             if !flags.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text("posture.findings").font(.headline)
                     ForEach(flags, id: \.self) { Text(Self.finding($0)) }
-                    Text("posture.program_later").font(.callout).foregroundStyle(.secondary)
+                    Text("posture.program_later").font(.footnote).foregroundStyle(.secondary)
                 }
+                .card()
             }
-            Text("posture.disclaimer").font(.callout).padding().background(Theme.cardSurface, in: .rect(cornerRadius: 12))
+            measures("list.view.front", "person.fill", .front)
+            measures("list.view.side", "figure.walk", .side)
+            Text("posture.disclaimer").font(.footnote).foregroundStyle(.secondary)
             DisclosureGroup("posture.details", isExpanded: $details) {
-                ForEach(PostureMeasure.allCases, id: \.self) { m in
-                    LabeledContent(Self.name(m), value: record.measures[m.rawValue].map { $0.formatted(.number.precision(.fractionLength(m.tolerance < 1 ? 3 : 1))) }
-                                   ?? String(localized: "posture.band.unclear"))
+                VStack(spacing: 10) {
+                    ForEach(PostureMeasure.allCases, id: \.self) { m in
+                        LabeledContent(Self.name(m), value: record.measures[m.rawValue].map { $0.formatted(.number.precision(.fractionLength(m.tolerance < 1 ? 3 : 1))) }
+                                       ?? String(localized: "posture.band.unclear"))
+                    }
+                    LabeledContent("posture.quality", value: record.quality.formatted(.percent.precision(.fractionLength(0))))
                 }
-                LabeledContent("posture.quality", value: record.quality.formatted(.percent.precision(.fractionLength(0))))
+                .font(.callout)
+                .padding(.top, 10)
             }
+            .card()
+        }
+    }
+
+    private func measures(_ title: LocalizedStringKey, _ symbol: String, _ view: CameraView) -> some SwiftUI.View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle(title: title, symbol: symbol)
+            VStack(spacing: 0) {
+                let all = PostureMeasure.of(view)
+                ForEach(all, id: \.self) { m in
+                    if m != all.first { Divider() }
+                    let band = PostureStore.band(record, m)
+                    HStack {
+                        Text(Self.name(m))
+                        Spacer(minLength: 8)
+                        Label(Self.band(band), systemImage: Self.symbol(band)).font(.callout).foregroundStyle(Self.color(band))
+                    }
+                    .frame(minHeight: 44)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .card(padding: 14)
+        }
+    }
+
+    /// Icon and text beside the color (specs/12: color alone says nothing).
+    static func symbol(_ b: PostureBand) -> String {
+        switch b {
+        case .balanced: "checkmark.circle.fill"
+        case .mild: "circle.lefthalf.filled"
+        case .marked: "exclamationmark.circle.fill"
+        case .unclear: "questionmark.circle"
+        }
+    }
+
+    static func color(_ b: PostureBand) -> Color {
+        switch b {
+        case .balanced: .green
+        case .mild: .primary
+        case .marked: .orange
+        case .unclear: .secondary
         }
     }
 
@@ -220,7 +357,7 @@ struct PostureFigure: SwiftUI.View {
             switch PostureStore.band(record, m) {
             case .marked: (m, .orange)
             case .mild: (m, .yellow)
-            case .balanced: (m, Theme.accent)
+            case .balanced: (m, .green)
             case .unclear: (m, .gray)
             }
         })

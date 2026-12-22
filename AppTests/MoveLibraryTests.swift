@@ -46,19 +46,21 @@ import Testing
 
     @Test func trialTemplatesAreLabelled() throws {
         let burpee = try #require(packs.first { $0.pack.id == "burpee" })
-        #expect(MoveCard.spoken(burpee).contains(String(localized: "list.trial")))
+        #expect(MoveRow.spoken(burpee).contains(String(localized: "list.trial")))
         let squat = try #require(packs.first { $0.pack.id == "squat" })
-        #expect(!MoveCard.spoken(squat).contains(String(localized: "list.trial")))
+        #expect(!MoveRow.spoken(squat).contains(String(localized: "list.trial")))
     }
 
-    @Test func homeShowsAtMostFourTilesAGroupAndBigGroupsLinkToTheLibrary() {
-        #expect(ExerciseCatalog.tilesPerGroup == 4)
-        let groups = ExerciseCatalog.grouped(packs.filter { !ExerciseCatalog.techniqueIds.contains($0.pack.id) })
-        #expect(groups.contains { $0.packs.count > ExerciseCatalog.tilesPerGroup }, "some group needs the library link")
+    /// AC-12.8: H1's tiles cover every template once, in order, without empty groups.
+    @Test func homeTilesCoverEveryTemplate() {
+        let tiles = LibraryGroup.tiles(packs)
+        #expect(tiles.map(\.group) == [.eskiv, .strikes, .legs, .push, .core, .cardio])
+        #expect(tiles.map(\.count).reduce(0, +) == packs.count)
+        #expect(LibraryGroup.tiles(packs.filter { $0.pack.id == "squat" }).map(\.group) == [.legs])
     }
 
     @Test func libraryTextsAreTranslated() throws {
-        let keys = ["home.all %lld", "library.title", "library.search", "library.empty", "library.all", "library.group.eskiv",
+        let keys = ["home.all %lld", "home.moves", "library.draft_note", "library.title", "library.search", "library.empty", "library.all", "library.group.eskiv",
                     "library.view", "list.trial", "home.strikes"]
         for lang in ["tr", "en"] {
             let path = try #require(Bundle.main.path(forResource: lang, ofType: "lproj"), "\(lang)")

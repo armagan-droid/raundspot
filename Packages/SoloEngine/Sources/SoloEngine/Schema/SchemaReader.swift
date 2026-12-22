@@ -204,7 +204,7 @@ enum JSRegex {
 
     static func isDigit(_ c: UInt16) -> Bool { c >= 0x30 && c <= 0x39 }
 
-    /// `^(at_turn|at_start|during_rep):\s*\S`
+    /// `^(at_turn|at_start|during_rep|during_hold|never_in_rep):\s*\S`
     static func matchesCheck(_ s: String) -> Bool {
         let u = Array(s.utf16)
         for position in CheckPosition.allCases {

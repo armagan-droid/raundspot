@@ -8,16 +8,19 @@ struct ProgressHome: SwiftUI.View {
     @Environment(\.modelContext) private var context
     @Query(sort: \StoredSession.startedAt, order: .reverse) private var sessions: [StoredSession]
     @Query private var customWorkouts: [CustomWorkoutRecord]
+    @State private var posture: PostureModel?
 
     var body: some SwiftUI.View {
         NavigationStack {
             List {
-                PostureSection()
                 if sessions.isEmpty {
-                    Text("progress.empty").foregroundStyle(.secondary)
+                    Label("progress.empty", systemImage: "chart.line.uptrend.xyaxis").foregroundStyle(.secondary)
                 } else {
                     tiles
                     overview
+                }
+                PostureSection { posture = PostureModel(source: CameraFrameSource(position: .front), context: context) }
+                if !sessions.isEmpty {
                     eskivSection
                     Section("progress.history") {
                         let custom = WorkoutNames.custom(customWorkouts)
@@ -34,6 +37,7 @@ struct ProgressHome: SwiftUI.View {
             .listStyle(.insetGrouped)
             .navigationTitle(Text("tab.progress"))
         }
+        .fullScreenCover(item: $posture) { PostureFlowView(model: $0) }
     }
 
     // G1, top (specs/12 "Görsel dil"): three numbers

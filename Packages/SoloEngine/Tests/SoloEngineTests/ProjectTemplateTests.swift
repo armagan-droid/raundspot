@@ -95,7 +95,8 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
                 // the slips gained `too_wide` (specs/04, 2026-12-05)
                 #expect(p.version == (id.hasPrefix("slip") ? 3 : 2), "\(id)")
             } else {
-                #expect(p.derivedFrom == nil && p.version == 1, "\(id)")
+                // bob & weave: `never_in_rep` (specs/04, 2026-12-22)
+                #expect(p.derivedFrom == nil && p.version == (id.hasPrefix("bob_weave") ? 2 : 1), "\(id)")
             }
         }
     }
