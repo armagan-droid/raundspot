@@ -107,9 +107,6 @@ enum ExerciseCatalog {
         static func of(_ id: String) -> Group? { allCases.first { members[$0]!.contains(id) } }
     }
 
-    /// H1 shows at most this many tiles per group; the rest are in H5 (specs/12, AC-12.9).
-    static let tilesPerGroup = 4
-
     /// The conditioning templates by group, in the table's order; empty groups left out.
     static func grouped(_ packs: [LoadedRulePack]) -> [(group: Group, packs: [LoadedRulePack])] {
         let byId = Dictionary(uniqueKeysWithValues: packs.map { ($0.pack.id, $0) })

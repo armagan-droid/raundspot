@@ -44,12 +44,14 @@ public indirect enum Expr: Sendable, Equatable {
     case compare(CompareOp, ValueNode, ValueNode)
 }
 
-/// Fault check positions (ref 04 "Hata konumu"); `during_hold` is specs/04's `hold` type. `sequence:` is v1.0 (specs/04).
+/// Fault check positions (ref 04 "Hata konumu"); `during_hold` is specs/04's `hold` type, `never_in_rep` its "hiç olmadıysa" position. `sequence:` is v1.0 (specs/04).
 public enum CheckPosition: String, CaseIterable, Sendable, Equatable {
     case atTurn = "at_turn"
     case atStart = "at_start"
     case duringRep = "during_rep"
     case duringHold = "during_hold"
+    /// A fault when the condition held in no frame of the rep.
+    case neverInRep = "never_in_rep"
 
     /// The source's positions: its error message lists only these (source golden).
     static let source: [CheckPosition] = [.atTurn, .atStart, .duringRep]

@@ -43,6 +43,9 @@ Temel: ref 04 (şema, tekrar algılama, ifade dili, görünüm, görünürlük, 
 - `sagittalLean` yalnız 03'te H1 doğrulanırsa kullanılır (`lean_back_front`, önden).
 - Test kapsamı: her yeni fonksiyon için tanımsız geometri (`NaN`), işaret yönü ve aynalama birim testleri + anlık görüntü (03).
 
+### Hata konumu `never_in_rep` (2026-12-22)
+`never_in_rep: <koşul>`: tekrar tamamlanırken değerlendirilir. Koşul, tekrarın (deneme başlangıcından bitişine) görünür karelerinin hiçbirinde doğru olmadıysa hata verir; görünür kare yoksa vermez. `reps` şablonlarındadır, `holdMs` almaz, uyarı kuralları `at_turn` ile aynıdır. Kaynak ifade golden'ının konum listesi değişmez.
+
 ### v1.0
 **`lead_` / `rear_` sanal noktaları:** `near_`/`far_` gibi `LandmarkRef`'e eklenir. Çözüm seansın gard yönüne göredir: `orthodox` → lead = left, rear = right; `southpaw` → tersi. Gard yönü `ExerciseSetup`'a `stance` olarak girer. Kullanım: jab/cross ayrımı, "ön bacak teep", ön bacak check.
 
@@ -165,7 +168,7 @@ Kroşenin altından eğilip yana geçme: baş aşağı iner, alt noktada yana ka
 - Tekrar metriği: duck'ın `head_height = avg(heightOverShoulders2d(nose, left_ankle), heightOverShoulders2d(nose, right_ankle))` (azalan). Bölgeler duck ile aynı başlangıç değerleri.
 - Ek metrikler: `head_left` / `head_right` (`slip_left`'teki `lateralLean2d` tanımları).
 - Hatalar:
-  - `no_weave` (minor, **`affectsValidity: true`**, `at_turn`): alt noktada başın yana kayması yetersiz; `bob_weave_left` için `head_left < 0.15`. Yana kaymayan deneme bob & weave sayılmaz (`faulty`); refleks sınıflandırıcısı onu duck olarak değerlendirir (05). Cue: "Eğilirken yana da geç" / "Weave to the side as you dip".
+  - `no_weave` (minor, **`affectsValidity: true`**, `never_in_rep`): tekrar boyunca baş hiç yana kaymadı; `bob_weave_left` için `never_in_rep: head_left >= 0.15`. (Sürüm 2, 2026-12-22: önceki `at_turn` kuralı yalnız en alçak kareye bakıyordu. Doğru tekrarda önce eğilinir, sonra kayılır; en alçak kare çoğu kez kaymadan öncedir ve doğru tekrar hatalı sayılabiliyordu, AC-4.19.) Yana kaymayan deneme bob & weave sayılmaz (`faulty`); refleks sınıflandırıcısı onu duck olarak değerlendirir (05). Cue: "Eğilirken yana da geç" / "Weave to the side as you dip".
   - `weave_before_dip` (minor, `at_start`): denemeye yana kayarak başlama (önce slip, sonra eğilme), `head_left > 0.20` — "Önce eğil, sonra yana geç" / "Dip first, then weave".
   - `guard_dropped`: duck ile aynı.
 - `readyPose`: duck ile aynı.
@@ -402,6 +405,7 @@ Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerin
 
 - AC-4.17: (T8.4) `hold` şeması: `rep`'li ya da `hold`'suz `hold` şablonu, `hold`'lu `reps` şablonu, `hold` şablonunda `during_hold` dışı konum, `reps` şablonunda `during_hold`, `major` ya da `affectsValidity: true` tutuş hatası ve aralık dışı süreler reddedilir. `HoldTracker`: giriş (`enterMs`), tolerans (`graceMs`), `heldMs`, hata tespiti, yeniden tespit ve `reset()` birim testle kapsanır. Kaynak golden'lar yeşil kalır.
 - AC-4.18: (T8.4) "Tutuş hareketleri" tablosundaki her şablon tablodaki görünümle `vision19` 2B'de yüklenir; sentetik testleri ve gösterimi (AC-4.10 tutuş karşılığı) geçer.
+- AC-4.19: (T8.30) Taslak denetimi: `exercises/` kökündeki her şablonun TR/EN adı, `howTo`'su, her hatasının TR/EN `cue`'su ve gösterimi vardır. Gösterimi 2–3 m'deki kişi boyuna (görüntü yüksekliğinin %45'i) küçültülüp gauss gürültüsü (σ 0,0015, iki tohum) eklenince üç döngüde tekrar sayısı doğru kalır (test). Bu denetim `calibrated` yerine geçmez: o yalnız etiketli gerçek kayıtlarla verilir (yukarıda madde 6).
 
 ## Açık sorular
 1. ~~**Hoca onayı:** lean back, bob & weave ve check'in hata listesi ve cue metinleri~~ **Karar (2026-12-06):** onay kapısı kaldırıldı (00 açık soru 1). Hata listeleri ve cue'lar yaygın tekniğe göre yazılır. Açık kalan ölçüm sorusu: lean back'te çenenin içeride olması ve ağırlığın arka bacakta olması kameradan ölçülebilir mi? Kayıtlarla denenir.

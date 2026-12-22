@@ -46,9 +46,9 @@ import Testing
         }
     }
 
-    @Test func aMoveCardReadsAsOneSentence() throws {
+    @Test func aMoveRowReadsAsOneSentence() throws {
         let squat = try #require(packs.first { $0.pack.id == "squat" })
-        let spoken = MoveCard.spoken(squat)
+        let spoken = MoveRow.spoken(squat)
         #expect(spoken.contains(Lang.text(squat.pack.name)) && spoken.split(separator: ",").count >= 2)
     }
 

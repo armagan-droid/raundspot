@@ -16,6 +16,23 @@ enum LibraryGroup: String, CaseIterable, Identifiable {
         }
     }
 
+    var symbol: String {
+        switch self {
+        case .all: "square.grid.2x2.fill"
+        case .eskiv: "figure.boxing"
+        case .strikes: "figure.kickboxing"
+        case .legs, .push, .core, .cardio: ExerciseCatalog.Group(rawValue: rawValue)!.symbol
+        }
+    }
+
+    /// H1's tiles in order; empty groups left out (AC-12.8).
+    static func tiles(_ packs: [LoadedRulePack]) -> [(group: LibraryGroup, count: Int)] {
+        allCases.filter { $0 != .all }.compactMap { g in
+            let n = packs.filter { of($0.pack.id) == g }.count
+            return n == 0 ? nil : (g, n)
+        }
+    }
+
     init(_ g: ExerciseCatalog.Group) { self = LibraryGroup(rawValue: g.rawValue)! }
 
     /// The template's own group (never `.all`); nil only for a template the tables do not name.
@@ -114,6 +131,8 @@ struct MoveLibrary: SwiftUI.View {
                             .buttonStyle(.plain)
                     }
                 }
+            } footer: {
+                if shown.contains(where: { $0.pack.status == .draft }) { Text("library.draft_note") }
             }
         }
         .searchable(text: $query, prompt: Text("library.search"))
@@ -167,7 +186,6 @@ struct MoveRow: SwiftUI.View {
                 HStack(spacing: 6) {
                     Label(front ? "list.view.front" : "list.view.side", systemImage: front ? "person.fill" : "figure.walk")
                         .font(.caption).foregroundStyle(.secondary)
-                    if loaded.pack.status == .draft { Pill(text: "list.draft") }
                     if ExerciseCatalog.trial.contains(loaded.pack.id) { Pill(text: "list.trial", color: .orange) }
                 }
             }
@@ -175,7 +193,15 @@ struct MoveRow: SwiftUI.View {
         }
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(MoveCard.spoken(loaded)))
+        .accessibilityLabel(Text(Self.spoken(loaded)))
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// Name, view and trial label, in one sentence for VoiceOver.
+    static func spoken(_ loaded: LoadedRulePack) -> String {
+        let view = loaded.pack.camera.views.contains(.front) ? String(localized: "list.view.front") : String(localized: "list.view.side")
+        var parts = [Lang.text(loaded.pack.name), view]
+        if ExerciseCatalog.trial.contains(loaded.pack.id) { parts.append(String(localized: "list.trial")) }
+        return parts.joined(separator: ", ")
     }
 }

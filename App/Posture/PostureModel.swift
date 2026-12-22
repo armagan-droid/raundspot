@@ -9,7 +9,8 @@ import SwiftUI
 // (`SoloEngine/Posture`) measures; this model runs the camera, the motion
 // sensor and the steps, and stores only the numbers (specs/07 "Veri ve gizlilik").
 
-@MainActor @Observable final class PostureModel {
+@MainActor @Observable final class PostureModel: Identifiable {
+    let id = UUID()
     enum Stage: Equatable {
         /// P1.
         case prep
@@ -36,6 +37,8 @@ import SwiftUI
     private var track: PersonTrack?
     private var lowestQuality = 1.0
     private var stepTask: Task<Void, Never>?
+    /// The spoken hint's rules (specs/07 "Sesli ipucu").
+    private var hints = PostureHintVoice()
 
     let source: FrameSource
     private let context: ModelContext
@@ -60,10 +63,14 @@ import SwiftUI
         }
     }
 
-    /// Clockwise tilt of the phone seen from its screen; the front camera's unmirrored image turns the other way.
+    /// Clockwise tilt of the phone seen from its screen, from the nearest quarter turn (the image is upright in
+    /// landscape too); the front camera's unmirrored image turns the other way. A phone lying flat has no tilt to read.
     func setTilt(gravityX: Double, gravityY: Double) {
+        guard hypot(gravityX, gravityY) > 0.3 else { return }
         let device = atan2(gravityX, -gravityY) * 180 / .pi
-        tiltDeg = source.isFrontCamera ? -device : device
+        let tilt = device - (device / 90).rounded() * 90
+        tiltDeg = source.isFrontCamera ? -tilt : tilt
+        window?.tiltDeg = tiltDeg
     }
 
     // MARK: - Steps
@@ -110,7 +117,7 @@ import SwiftUI
 
     func startSide() {
         stage = .side
-        window = PostureWindow(view: .side)
+        window = PostureWindow(view: .side, tiltDeg: tiltDeg)
         say("posture.say.side")
     }
 
@@ -119,14 +126,19 @@ import SwiftUI
         track = selection.track
         frame = selection.frame
         if let f = selection.frame ?? candidates.first { aspect = f.imageAspect }
-        guard var w = window, let f = selection.frame else { return }
-        w.push(PostureSample(frame: f, ambiguousPerson: selection.ambiguous))
+        guard var w = window else { return }
+        if let f = selection.frame {
+            w.push(PostureSample(frame: f, ambiguousPerson: selection.ambiguous))
+        } else {
+            w.pushNoPerson(t: t, ambiguous: selection.ambiguous)
+        }
         window = w
+        if case .waiting = w.phase, let issue = hints.push(w.lastIssue, t: t) { say(Self.hintKey(issue)) }
         switch w.phase {
         case .done(let run): finished(run)
         case .retry:
             say("posture.say.still")
-            window = PostureWindow(view: w.view, tiltDeg: w.tiltDeg)
+            window = PostureWindow(view: w.view, tiltDeg: tiltDeg)
         default: break
         }
     }
@@ -166,6 +178,25 @@ import SwiftUI
         source.stop()
     }
 
+    static func hintKey(_ i: PostureWindow.Issue) -> String.LocalizationValue {
+        switch i {
+        case .notVisible: "posture.hint.visible"
+        case .wrongView: "posture.hint.view"
+        case .moving: "posture.say.still"
+        case .ambiguousPerson: "posture.hint.person"
+        }
+    }
+
+    /// 1–3 for the step indicator: front, front again (and a third run), side.
+    var step: Int? {
+        switch stage {
+        case .front(let i): i == 0 ? 1 : 2
+        case .stepAway: 2
+        case .side: 3
+        default: nil
+        }
+    }
+
     /// The step's spoken instruction, also on screen.
     var instruction: LocalizedStringKey {
         switch stage {
@@ -174,6 +205,26 @@ import SwiftUI
         case .side: "posture.say.side"
         default: ""
         }
+    }
+}
+
+/// When a gate problem is spoken: after it has lasted 3 s, and again at the earliest 8 s later (specs/07, rule 5).
+struct PostureHintVoice {
+    static let afterMs = 3000.0
+    static let cooldownMs = 8000.0
+    private var issue: PostureWindow.Issue?
+    private var since = 0.0
+    private var lastSpoken = -Double.infinity
+
+    /// The issue to speak now, if any.
+    mutating func push(_ i: PostureWindow.Issue?, t: Double) -> PostureWindow.Issue? {
+        if i != issue {
+            issue = i
+            since = t
+        }
+        guard let i, t - since >= Self.afterMs, t - lastSpoken >= Self.cooldownMs else { return nil }
+        lastSpoken = t
+        return i
     }
 }
 

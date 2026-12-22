@@ -63,7 +63,19 @@ struct AccentButtonStyle: ButtonStyle {
     }
 }
 
-/// A small labelled pill: draft, not counted.
+/// The second choice beside an accent button.
+struct QuietButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some SwiftUI.View {
+        configuration.label
+            .font(.headline)
+            .foregroundStyle(Theme.accent)
+            .padding(.horizontal, 22)
+            .frame(minHeight: 44)
+            .background(Theme.accent.opacity(configuration.isPressed ? 0.24 : 0.14), in: .capsule)
+    }
+}
+
+/// A small labelled pill, e.g. "ölçüm denemede".
 struct Pill: SwiftUI.View {
     let text: LocalizedStringKey
     var color: Color = .yellow

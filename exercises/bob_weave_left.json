@@ -1,6 +1,6 @@
 {
   "id": "bob_weave_left",
-  "version": 1,
+  "version": 2,
   "status": "draft",
   "name": {
     "tr": "Eskiv: bob & weave, sola (boks)",
@@ -126,7 +126,7 @@
         "en": "No weave"
       },
       "severity": "minor",
-      "check": "at_turn: head_left < 0.15",
+      "check": "never_in_rep: head_left >= 0.15",
       "cue": {
         "tr": "Eğilirken yana da geç",
         "en": "Weave to the side as you dip"

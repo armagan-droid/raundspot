@@ -78,4 +78,29 @@ import Vision
         let text = try await Self.shownText(VStack { EnergyEstimate(kcal: 237) }.padding(), language: language)
         #expect(text.contains("kcal") && text.contains(language == "tr" ? "tahmin" : "estimate"), "Y1 [\(language)]: \(text)")
     }
+
+    /// H1, İlerleme and P1–P3 as tidied (specs/12): no raw key, and each page's own words are on it.
+    @Test(arguments: languages) func tidiedScreens(_ language: String) async throws {
+        let tr = language == "tr"
+        let home = try await Self.shownText(RootView(), language: language, size: CGSize(width: 393, height: 1500))
+        #expect(home.contains(tr ? "hareketler" : "moves") && home.contains(tr ? "çekirdek" : "core"), "H1 [\(language)]: \(home)")
+        #expect(!home.contains(tr ? "taslak" : "draft"))
+        let progress = try await Self.shownText(ProgressHome(), language: language)
+        #expect(progress.contains(tr ? "duruş gözlemi" : "posture observation"), "G1 [\(language)]: \(progress)")
+        let c = try SoloStore.container(inMemory: true)
+        let model = PostureModel(source: PostureFlowTests.StillSource(), context: c.mainContext)
+        let prep = try await Self.shownText(PostureFlowView(model: model), language: language)
+        #expect(prep.contains(tr ? "hazırlık" : "before you start"), "P1 [\(language)]: \(prep)")
+        model.startFront(0)
+        var person = StandingBody()
+        model.receive([person.frame(.front, t: 0)], 0)
+        _ = try await Self.shownText(VStack { PostureFlowView(model: model) }, language: language)
+        let front: [PostureMeasure: Double?] = [.shoulderTilt: 5, .hipTilt: 1, .headTilt: 3.5, .headShift: 0.02, .kneeInward: 0.01]
+        let side = PostureRun(view: .side, values: [.headForward: 0.25, .shoulderForward: 0.05, .trunkLean: 3], quality: 0.9)
+        let rec = PostureStore.save(PostureAssessor.result(front: front, side: side, quality: 0.9), tiltDeg: 0, context: c.mainContext)
+        let result = try await Self.shownText(ScrollView { PostureResultView(record: rec).padding(20) }.background(Theme.pageBackground), language: language,
+                                              size: CGSize(width: 393, height: 1300))
+        #expect(result.contains(tr ? "belirgin fark" : "marked") || result.contains("clear"), "P3 [\(language)]: \(result)")
+        #expect(result.contains(tr ? "sağlık değerlendirmesi değildir" : "not a health"), "P3 [\(language)]: \(result)")
+    }
 }

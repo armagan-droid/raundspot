@@ -126,7 +126,7 @@ struct MyWorkoutsSection: SwiftUI.View {
             SectionTitle(title: "mine.title", symbol: "person.crop.square")
             HStack(spacing: 12) {
                 Button(action: create) { Label("mine.create", systemImage: "plus") }.buttonStyle(AccentButtonStyle())
-                Button(action: wizard) { Label("mine.wizard", systemImage: "wand.and.stars") }.buttonStyle(AccentButtonStyle())
+                Button(action: wizard) { Label("mine.wizard", systemImage: "wand.and.stars") }.buttonStyle(QuietButtonStyle())
             }
             if records.isEmpty {
                 Text("mine.empty").font(.callout).foregroundStyle(.secondary)

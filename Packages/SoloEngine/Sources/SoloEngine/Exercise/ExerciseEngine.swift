@@ -290,6 +290,15 @@ public final class ExerciseEngine {
                 var candidates: [Int] = []
                 for (i, f) in faults.enumerated() {
                     if !f.enabled || current.detected.contains(i) || f.fault.position == .duringRep { continue }
+                    if f.fault.position == .neverInRep {
+                        // specs/04: no verdict when the rep had no visible frame
+                        let seen = current.frames.values.filter { $0.visible[i] }
+                        if !seen.isEmpty, !seen.contains(where: { f.fault.expr.evaluate($0.values) == true }) {
+                            current.detected.insert(i)
+                            candidates.append(i)
+                        }
+                        continue
+                    }
                     let rec = current.frames[f.fault.position == .atTurn ? a.turn.t : a.start.t]
                     if let rec, rec.visible[i], f.fault.expr.evaluate(rec.values) == true {
                         current.detected.insert(i)
