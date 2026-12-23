@@ -87,6 +87,7 @@ struct MoveLibrary: SwiftUI.View {
     @State private var view: LibraryView = .all
     @State private var query = ""
     @State private var picked: [String] = []
+    @Environment(\.estimateWeightKg) private var weightKg
 
     var body: some SwiftUI.View {
         let shown = MoveLibraryFilter.filter(packs, group: group, view: view, query: query)
@@ -132,7 +133,10 @@ struct MoveLibrary: SwiftUI.View {
                     }
                 }
             } footer: {
-                if shown.contains(where: { $0.pack.status == .draft }) { Text("library.draft_note") }
+                VStack(alignment: .leading, spacing: 6) {
+                    if !shown.isEmpty { Text(weightKg == nil ? "energy.no_weight" : "energy.explain") }
+                    if shown.contains(where: { $0.pack.status == .draft }) { Text("library.draft_note") }
+                }
             }
         }
         .searchable(text: $query, prompt: Text("library.search"))
@@ -166,6 +170,7 @@ enum MovePicks {
 /// One H5 row: small demo, name, short how-to, view and labels.
 struct MoveRow: SwiftUI.View {
     let loaded: LoadedRulePack
+    @Environment(\.estimateWeightKg) private var weightKg
 
     var body: some SwiftUI.View {
         let front = loaded.pack.camera.views.contains(.front)
@@ -188,20 +193,22 @@ struct MoveRow: SwiftUI.View {
                         .font(.caption).foregroundStyle(.secondary)
                     if ExerciseCatalog.trial.contains(loaded.pack.id) { Pill(text: "list.trial", color: .orange) }
                 }
+                MoveEnergyLabel(exerciseId: loaded.pack.id)
             }
             Spacer(minLength: 0)
         }
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(Self.spoken(loaded)))
+        .accessibilityLabel(Text(Self.spoken(loaded, weightKg: weightKg)))
         .accessibilityAddTraits(.isButton)
     }
 
-    /// Name, view and trial label, in one sentence for VoiceOver.
-    static func spoken(_ loaded: LoadedRulePack) -> String {
+    /// Name, view, trial label and calorie estimate, in one sentence for VoiceOver.
+    static func spoken(_ loaded: LoadedRulePack, weightKg: Double? = nil) -> String {
         let view = loaded.pack.camera.views.contains(.front) ? String(localized: "list.view.front") : String(localized: "list.view.side")
         var parts = [Lang.text(loaded.pack.name), view]
         if ExerciseCatalog.trial.contains(loaded.pack.id) { parts.append(String(localized: "list.trial")) }
+        if let n = MoveEnergyLabel.tenMinutes(loaded.pack.id, weightKg: weightKg) { parts.append(String(localized: "energy.ten_minutes \(n)")) }
         return parts.joined(separator: ", ")
     }
 }

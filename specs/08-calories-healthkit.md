@@ -24,6 +24,21 @@ net (aktif) kcal = (MET − 1) × kilo (kg) × süre (saat)
 - Tablo veridir (`exercises/energy/met.json`); her satır Compendium kodunu taşır. "Doğrulanacak" satırlar T6.1'de Compendium'un 2024 tablosundan kontrol edilip kodlarıyla güncellenir.
 - 60 yaş ve üstü için 2024 Older Adult Compendium farklı bir taban (2,7 mL/kg/dk) kullanır; MVP'de ayrıca ele alınmaz (açık soru).
 
+### Hareket başına MET (T8.31, 2026-12-23)
+`met.json` içindeki `moves` tablosu her şablona kendi MET değerini verir. Hareketin seti (`technique`, `conditioning`) bu değerle hesaplanır; hareketin satırı yoksa segmentin değeri kullanılır. Böylece kütüphanede görünen değer ile seans sonundaki tahmin aynı tabloya dayanır (önceden plank da burpee de 7,5 sayılıyordu). Dinlenme, ısınma, soğuma, refleks ve raunt değişmez.
+
+| MET | Compendium 2024 | Satırda adı geçen (`verified`) | En yakın satıra konan (`assumption`) |
+|---|---|---|---|
+| 7,5 | 02020 kalistenik, yüksek efor | `jumping_jack`, `burpee` | `jump_squat`, `tuck_jump`, `knee_drive`, `butt_kick`, `skater`, `mountain_climber` |
+| 5,3 | 15425 dövüş sanatları, yavaş tempo | eskivler, `teep`, `knee_strike`, `check` | — |
+| 3,8 | 02022 kalistenik, orta efor | `pushup`, `situp`, `forward_lunge`, `reverse_lunge` | `squat`, `sumo_squat`, `split_squat`, `side_lunge`, `curtsy_lunge`, `decline_pushup`, `pike_pushup`, `chair_dips` |
+| 3,0 | 02056 vücut ağırlığıyla direnç, genel | — | `incline_pushup`, `knee_pushup` |
+| 2,8 | 02024 kalistenik, hafif efor | `crunch`, `plank` | `side_plank`, `leg_raise`, `superman`, `glute_bridge`, `donkey_kick`, `good_morning`, `wall_sit` |
+| 2,3 | 02101 esneme, hafif | — | `single_leg_balance`, `guard_hold` |
+- Compendium tek tek hareketleri değil, efor sınıflarını ölçer; aynı sınıftaki hareketler aynı değeri alır. Hareketin tablosu tekrar hızını bilmez.
+- `burpee`, `mountain_climber` ve sıçramalı squat 02214'te (11,0; Tabata, yüksek efor) de geçer. O satır yüksek yoğunluklu aralıklı antrenmanı anlatır; fazla göstermemek için 02020 seçildi.
+- Yeni şablon, `moves` satırı olmadan doğrulamadan geçmez (`solo-calibrate validate`).
+
 ## Kilo
 1. HealthKit'te `bodyMass` okuma izni varsa son kayıt (90 günden yeni) kullanılır. Değer her hesapta HealthKit'ten okunur ve uygulamada saklanmaz (10 veri envanteri); profile kopyalanmaz.
 2. Yoksa profilde kullanıcının girdiği kilo (isteğe bağlı, ilk açılışta sorulur, "şimdi değil" denebilir).
@@ -66,6 +81,7 @@ Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 
 ## Gösterim
 - "≈ 135 kcal (tahmin)" — 5'e yuvarlanır. Altında yöntem. Dokununca açıklama: "Kalori; hareket türü, süre ve kilona göre tahmin edilir. Gerçek değer kişiden kişiye değişir."
+- **Hareket başına (T8.31):** H5 satırlarında ve H6/H7 hareket satırlarında "10 dk ≈ 35 kcal (tahmin)": hareketin on aktif dakikası için net değer, `(MET − 1) × kilo / 6`, 5'e yuvarlanır (en az 5). Dinlenme dahil değildir. "kcal/dk" yazılmaz (AC-6.12: hız birimi gösterilmez). Kilo "Kilo" bölümündeki sırayla alınır; H7 önizlemesinde sihirbaza girilen kilo kullanılır. Kilo yoksa satırda değer yoktur; H5 listesinin altında bir kez "Kilonu girersen kalori tahmini görürsün." yazar. Kilo varsa aynı yerde kalori açıklaması yazar.
 - Haftalık özette toplam aktif kalori; grafik yok (MVP).
 
 ## Kabul kriterleri
@@ -76,6 +92,8 @@ Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 - AC-8.5: 3 dk'dan kısa iptal edilen seans HealthKit'e yazılmaz.
 - AC-8.6: HealthKit izni reddedilince hiçbir akış kesilmez (UI testi).
 - AC-8.7: Her kalori gösteriminde "tahmin" ibaresi vardır (snapshot testi).
+- AC-8.8: Her şablonun `moves` tablosunda bir satırı vardır ve tabloda şablonsuz satır yoktur (`validate` ve test). Hareketli bir set kendi MET değeriyle, satırı olmayan hareket segmentin değeriyle hesaplanır; dinlenmesiz art arda gelen iki farklı hareket ayrı segmenttir (birim testi).
+- AC-8.9: H5 satırı kilo varken "10 dk ≈ … kcal (tahmin)" / "10 min ≈ … kcal (estimate)" gösterir ve VoiceOver'da okur; kilo yokken değer göstermez (uygulama testi, TR ve EN).
 
 ## Açık sorular
 1. Refleks seti MET değeri (7,8) varsayımdır; pilotta nabız bandı takan birkaç kullanıcıyla kontrol edilmeli.

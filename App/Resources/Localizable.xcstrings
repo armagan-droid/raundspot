@@ -671,6 +671,24 @@
         }
       }
     },
+    "energy.explain": {
+      "comment": "specs/08 Gösterim",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calories are estimated from the type of movement, the time and your weight. The real value differs from person to person."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalori; hareket türü, süre ve kilona göre tahmin edilir. Gerçek değer kişiden kişiye değişir."
+          }
+        }
+      }
+    },
     "energy.no_weight": {
       "comment": "specs/08 Gösterim",
       "extractionState": "manual",
@@ -685,6 +703,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kilonu girersen kalori tahmini görürsün."
+          }
+        }
+      }
+    },
+    "energy.ten_minutes %lld": {
+      "comment": "specs/08 Gösterim",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 min ≈ %lld kcal (estimate)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 dk ≈ %lld kcal (tahmin)"
           }
         }
       }

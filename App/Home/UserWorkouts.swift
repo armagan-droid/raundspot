@@ -314,6 +314,7 @@ struct BuilderRow: SwiftUI.View {
                     Text("builder.rest \(item.restSec)")
                 }
                 .font(.caption).foregroundStyle(.secondary)
+                MoveEnergyLabel(exerciseId: item.exerciseId)
             }
         }
         .accessibilityElement(children: .combine)
@@ -473,6 +474,7 @@ struct WorkoutWizardView: SwiftUI.View {
             Section {
                 Label("builder.warmup", systemImage: "figure.cooldown").foregroundStyle(.secondary)
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in BuilderRow(item: item, loaded: byId[item.exerciseId]) }
+                    .environment(\.estimateWeightKg, weight)
                 Label("builder.cooldown", systemImage: "wind").foregroundStyle(.secondary)
             }
             Section {

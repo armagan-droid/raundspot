@@ -153,4 +153,12 @@ import Testing
         #expect(CLI.run([]) { lines.append($0) } == 2)
         #expect(CLI.run(["report", "--files", good.path]) { lines.append($0) } == 2)
     }
+
+    /// AC-8.8: a template without a `moves` row, and a row without a template, are errors.
+    @Test func everyTemplateNeedsItsMET() throws {
+        let met = #"{"formatVersion":1,"segments":{},"moves":{"ghost":{"met":3,"code":"1","status":"verified"}}}"#
+        let squat = try String(contentsOf: Self.repoExercises.appendingPathComponent("squat.json"), encoding: .utf8)
+        let errors = try Validator.validate(directory: makeDirectory(["squat.json": squat, "energy/met.json": met])).errors
+        #expect(errors == ["energy/met.json: no moves row for 'squat' (specs/08)", "energy/met.json: moves.ghost: no template in exercises/ (specs/08)"])
+    }
 }

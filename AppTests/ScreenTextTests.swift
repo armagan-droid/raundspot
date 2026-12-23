@@ -10,7 +10,7 @@ import Vision
 /// Snapshot tests of what a screen shows: the screen is drawn in a window and its picture is read with Vision's
 /// on-device text recognition (no network), in TR and EN.
 /// - AC-10.6: the medical notice on the first launch (O2), at every workout's start (S2) and in Settings.
-/// - AC-8.7: every calorie display (Y1's `EnergyEstimate`, the only one) says "estimate".
+/// - AC-8.7: every calorie display (Y1's `EnergyEstimate`, a move's `MoveEnergyLabel`) says "estimate".
 @MainActor @Suite(.serialized) struct ScreenTextTests {
     nonisolated static let languages = ["tr", "en"]
 
@@ -77,6 +77,20 @@ import Vision
     @Test(arguments: languages) func caloriesAreAlwaysAnEstimate(_ language: String) async throws {
         let text = try await Self.shownText(VStack { EnergyEstimate(kcal: 237) }.padding(), language: language)
         #expect(text.contains("kcal") && text.contains(language == "tr" ? "tahmin" : "estimate"), "Y1 [\(language)]: \(text)")
+    }
+
+    /// AC-8.9: H5's rows say ten minutes' kcal as an estimate with a weight, and nothing without one.
+    @Test(arguments: languages) func movesShowTheirCalories(_ language: String) async throws {
+        let tr = language == "tr"
+        let packs = ["burpee", "squat"].compactMap(ExerciseCatalog.pack)
+        let library = NavigationStack { MoveLibrary(packs: packs, start: { _ in }) }
+        let with = try await Self.shownText(library.environment(\.estimateWeightKg, 70), language: language)
+        #expect(with.contains(tr ? "75 kcal (tahmin)" : "75 kcal (estimate)"), "H5 [\(language)]: \(with)")
+        #expect(with.contains(tr ? "35 kcal (tahmin)" : "35 kcal (estimate)"), "H5 [\(language)]: \(with)")
+        let without = try await Self.shownText(library, language: language)
+        #expect(!without.contains("kcal") && without.contains(tr ? "kilonu girersen" : "enter your weight"), "H5 [\(language)]: \(without)")
+        let burpee = try #require(packs.first)
+        #expect(MoveRow.spoken(burpee, weightKg: 70).contains("kcal") && !MoveRow.spoken(burpee).contains("kcal"))
     }
 
     /// H1, İlerleme and P1–P3 as tidied (specs/12): no raw key, and each page's own words are on it.

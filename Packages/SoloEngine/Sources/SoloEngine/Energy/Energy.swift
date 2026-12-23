@@ -17,6 +17,8 @@ public struct METTable: Sendable, Equatable {
     }
 
     public var rows: [String: Row]
+    /// Template id → its own MET (specs/08 "Hareket başına MET").
+    public var moves: [String: Row] = [:]
 
     public func met(_ kind: String) -> Double? { rows[kind]?.met }
 
@@ -24,20 +26,26 @@ public struct METTable: Sendable, Equatable {
         guard json["formatVersion"]?.numberValue == 1, let segs = json["segments"]?.objectValue else {
             throw EnergyError(message: "met.json: formatVersion 1 and segments")
         }
+        return METTable(rows: try parseRows(segs, "segments"), moves: try json["moves"]?.objectValue.map { try parseRows($0, "moves") } ?? [:])
+    }
+
+    private static func parseRows(_ object: JSONObject, _ path: String) throws -> [String: Row] {
         var rows: [String: Row] = [:]
-        for (kind, v) in segs.entries {
+        for (kind, v) in object.entries {
             guard let met = v["met"]?.numberValue, met >= 1, met < 25,
                   let status = v["status"]?.stringValue, ["verified", "assumption", "unverified"].contains(status) else {
-                throw EnergyError(message: "met.json: segments.\(kind)")
+                throw EnergyError(message: "met.json: \(path).\(kind)")
             }
             rows[kind] = Row(met: met, code: v["code"]?.stringValue, status: status)
         }
-        return METTable(rows: rows)
+        return rows
     }
 }
 
 public struct EnergySegment: Sendable, Equatable {
     public var kind: String
+    /// The template of a set; nil for rest, warm-up, reflex…
+    public var move: String?
     public var durationMs: Double
 }
 
@@ -45,15 +53,17 @@ public struct EnergySegment: Sendable, Equatable {
 public struct EnergyTimeline: Sendable, Equatable {
     public private(set) var segments: [EnergySegment] = []
     private var currentKind: String?
+    private var currentMove: String?
     private var currentSince: Double = 0
     private var pausedKind: String?
 
     public init() {}
 
-    public mutating func enter(_ kind: String, at t: Double) {
+    public mutating func enter(_ kind: String, move: String? = nil, at t: Double) {
         close(at: t)
         pausedKind = nil
         currentKind = kind
+        currentMove = move
         currentSince = t
     }
 
@@ -76,7 +86,7 @@ public struct EnergyTimeline: Sendable, Equatable {
     }
 
     private mutating func close(at t: Double) {
-        if let k = currentKind, t > currentSince { segments.append(EnergySegment(kind: k, durationMs: t - currentSince)) }
+        if let k = currentKind, t > currentSince { segments.append(EnergySegment(kind: k, move: currentMove, durationMs: t - currentSince)) }
         currentKind = nil
     }
 }
@@ -134,10 +144,16 @@ public enum Energy {
         guard let kg = weightKg else { return nil }
         var total = 0.0
         for s in segments {
-            guard let met = table.met(s.kind) else { throw EnergyError(message: "no MET for '\(s.kind)'") }
+            guard let met = s.move.flatMap({ table.moves[$0]?.met }) ?? table.met(s.kind) else { throw EnergyError(message: "no MET for '\(s.kind)'") }
             total += (met - 1) * kg * s.durationMs / 3_600_000
         }
         return total
+    }
+
+    /// Net kcal of ten active minutes of a move, rounded to 5 and at least 5 (specs/08 "Gösterim"); nil without a weight or a row.
+    public static func tenMinutes(move: String, weightKg: Double?, table: METTable) -> Int? {
+        guard let kg = weightKg, kg > 0, let met = table.moves[move]?.met else { return nil }
+        return max(5, display((met - 1) * kg / 6))
     }
 
     /// specs/08: heart rate when the coverage is enough, age and sex are known and the equations are verified.
