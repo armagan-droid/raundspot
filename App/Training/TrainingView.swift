@@ -460,7 +460,7 @@ struct FatigueComparisonView: SwiftUI.View {
     }
 }
 
-/// Y1's calorie line (specs/08 "Gösterim"): always called an estimate, with its method (AC-8.7). The only place kcal is shown.
+/// Y1's calorie line (specs/08 "Gösterim"): always called an estimate, with its method (AC-8.7).
 struct EnergyEstimate: SwiftUI.View {
     let kcal: Double?
 
@@ -470,6 +470,28 @@ struct EnergyEstimate: SwiftUI.View {
             Text("energy.method.met").font(.caption).foregroundStyle(.secondary)
         } else {
             Text("energy.no_weight").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// The weight for the moves' calorie estimates, by specs/08's order; nil shows none.
+    @Entry var estimateWeightKg: Double?
+}
+
+/// A move's net kcal in ten active minutes (specs/08 "Gösterim", AC-8.9); nothing without a weight.
+struct MoveEnergyLabel: SwiftUI.View {
+    let exerciseId: String
+    @Environment(\.estimateWeightKg) private var weightKg
+    private static let table = ExerciseCatalog.metTable()
+
+    static func tenMinutes(_ id: String, weightKg: Double?) -> Int? {
+        table.flatMap { Energy.tenMinutes(move: id, weightKg: weightKg, table: $0) }
+    }
+
+    var body: some SwiftUI.View {
+        if let n = Self.tenMinutes(exerciseId, weightKg: weightKg) {
+            Label("energy.ten_minutes \(n)", systemImage: "flame").font(.caption).foregroundStyle(.secondary)
         }
     }
 }

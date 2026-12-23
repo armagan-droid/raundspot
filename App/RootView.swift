@@ -145,6 +145,7 @@ struct RootView: SwiftUI.View {
                 }
             }
         }
+        .environment(\.estimateWeightKg, estimateWeightKg)
     }
 
     private func library(_ group: LibraryGroup) -> MoveLibrary {
@@ -252,8 +253,12 @@ struct RootView: SwiftUI.View {
     /// The profile's settings, with the weight by specs/08's order: HealthKit (≤ 90 days), then the profile.
     private var trainingSettings: TrainingSettings {
         var s = TrainingSettings(profiles.first)
-        s.weightKg = Energy.weight(healthKit: healthWeight, profile: profiles.first?.weightKg, now: Date())
+        s.weightKg = estimateWeightKg
         return s
+    }
+
+    private var estimateWeightKg: Double? {
+        Energy.weight(healthKit: healthWeight, profile: profiles.first?.weightKg, now: Date())
     }
 
     /// Apple Health when the user allowed workouts (specs/08); nil otherwise, and nothing stops.

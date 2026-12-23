@@ -64,6 +64,7 @@ import UIKit
     private let metTable = ExerciseCatalog.metTable()
     private var energy = EnergyTimeline()
     private var energyKind: String?
+    private var energyMove: String?
     /// The block being timed: its index, its first segment and when it started (host ms).
     private var energyBlock: (index: Int, firstSegment: Int, at: Double)?
     private let health: HealthWorkout?
@@ -704,6 +705,14 @@ import UIKit
         }
     }
 
+    /// The set's template, whose own MET counts (specs/08 "Hareket başına MET"); nil outside a set.
+    private func energyMove(_ s: SessionSnapshot) -> String? {
+        switch s.state {
+        case .active, .confirm: workout.blocks[safe: s.blockIndex]?.exerciseId
+        default: nil
+        }
+    }
+
     private func date(_ ms: Double) -> Date { Date().addingTimeInterval((ms - clock.nowMs) / 1000) }
 
     private func energyTransition(from before: SessionSnapshot) {
@@ -729,9 +738,11 @@ import UIKit
             energyBlock = (s.blockIndex, energy.segments.count, t)
         }
         let kind = s.state == .paused ? energyKind : energyKind(s)
-        if s.state != .paused, kind != energyKind {
-            if let kind { energy.enter(kind, at: t) } else { energy.finish(at: t) }
+        let move = s.state == .paused ? energyMove : energyMove(s)
+        if s.state != .paused, kind != energyKind || move != energyMove {
+            if let kind { energy.enter(kind, move: move, at: t) } else { energy.finish(at: t) }
             energyKind = kind
+            energyMove = move
         }
         if s.state.isTerminal {
             energy.finish(at: t)

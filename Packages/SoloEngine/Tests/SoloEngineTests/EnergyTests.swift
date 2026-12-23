@@ -35,6 +35,40 @@ import Testing
         #expect(try Energy.netKcal(segs, weightKg: nil, table: Self.table()) == nil)
     }
 
+    /// AC-8.8: every template has a row, and every row a template.
+    @Test func everyMoveHasItsMET() throws {
+        let ids = try FileManager.default.contentsOfDirectory(at: Repo.exercises, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" }.map { $0.deletingPathExtension().lastPathComponent }
+        let t = try Self.table()
+        #expect(Set(t.moves.keys) == Set(ids))
+        #expect(t.moves.values.allSatisfy { $0.met > 1 && $0.code != nil })
+    }
+
+    /// AC-8.8: a set counts with its move's MET; without a row, with the segment's. Two moves in a row are two segments.
+    @Test func aSetCountsWithItsMove() throws {
+        var line = EnergyTimeline()
+        let min = 60_000.0
+        line.enter("conditioning", move: "plank", at: 0)
+        line.enter("conditioning", move: "burpee", at: min)
+        line.pause(at: 2 * min)
+        line.resume(at: 5 * min)                                  // still the burpee
+        line.enter("conditioning", move: "unknown", at: 6 * min)
+        line.enter("rest", at: 7 * min)
+        line.finish(at: 8 * min)
+        #expect(line.segments.map(\.move) == ["plank", "burpee", "burpee", "unknown", nil])
+        let kcal = try #require(try Energy.netKcal(line.segments, weightKg: 60, table: Self.table()))
+        #expect(abs(kcal - (1.8 + 6.5 * 2 + 6.5 + 0.5)) < 1e-9)
+    }
+
+    @Test func tenMinutesOfAMove() throws {
+        let t = try Self.table()
+        #expect(Energy.tenMinutes(move: "burpee", weightKg: 70, table: t) == 75)     // 75.8
+        #expect(Energy.tenMinutes(move: "squat", weightKg: 70, table: t) == 35)      // 32.7
+        #expect(Energy.tenMinutes(move: "guard_hold", weightKg: 10, table: t) == 5) // never 0
+        #expect(Energy.tenMinutes(move: "burpee", weightKg: nil, table: t) == nil)
+        #expect(Energy.tenMinutes(move: "unknown", weightKg: 70, table: t) == nil)
+    }
+
     /// AC-8.3: 69 % of the active minutes with a sample → MET; 70 % → heart rate; no age or sex → MET; unverified → MET.
     @Test func heartRateMethodChoice() {
         let active = [0.0...(100 * 60_000)]

@@ -44,7 +44,7 @@ public enum Validator {
             case 2 where parts[0] == "programs" && parts[1] == "wizard.json":
                 report.errors += validateWizard(file, relative: relative, root: root)
             case 2 where parts[0] == "energy":
-                report.errors += validateEnergy(file, relative: relative)
+                report.errors += validateEnergy(file, relative: relative, root: root)
             case 2 where parts[0] == "reflex":
                 report.errors += validateCatalog(file, relative: relative, root: root)
             case 2 where parts[0] == "demos":
@@ -122,12 +122,17 @@ public enum Validator {
         return errors
     }
 
-    /// specs/08: `met.json` and `keytel.json`.
-    static func validateEnergy(_ file: URL, relative: String) -> [String] {
+    /// specs/08: `met.json` (every template in `moves`, and no other; AC-8.8) and `keytel.json`.
+    static func validateEnergy(_ file: URL, relative: String, root: URL) -> [String] {
         do {
             let json = try JSONValue.parse(contentsOf: file)
             switch file.lastPathComponent {
-            case "met.json": _ = try METTable.parse(json)
+            case "met.json":
+                let moves = Set(try METTable.parse(json).moves.keys)
+                let templates = Set(try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+                    .filter { $0.pathExtension == "json" }.map { $0.deletingPathExtension().lastPathComponent })
+                return templates.subtracting(moves).sorted().map { "\(relative): no moves row for '\($0)' (specs/08)" }
+                    + moves.subtracting(templates).sorted().map { "\(relative): moves.\($0): no template in exercises/ (specs/08)" }
             case "keytel.json": _ = try KeytelEquations.parse(json)
             default: return ["\(relative): unknown energy file"]
             }
