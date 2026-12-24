@@ -42,11 +42,15 @@ import Vision
         return text
     }
 
+    /// Whether the read text has the words. Text recognition mixes up ı/i and ğ/g ("hazırlik"), so both sides are folded
+    /// as in H5's search; the catalog's spelling is not this test's subject.
+    static func reads(_ text: String, _ words: String) -> Bool { MoveLibraryFilter.fold(text).contains(MoveLibraryFilter.fold(words)) }
+
     static func medical(_ language: String) -> String { language == "tr" ? "tıbbi tavsiye değildir" : "not medical advice" }
 
     @Test(arguments: languages) func firstLaunchShowsTheMedicalNotice(_ language: String) async throws {
         let text = try await Self.shownText(OnboardingView(step: .safety), language: language)
-        #expect(text.contains(Self.medical(language)), "O2 [\(language)]: \(text)")
+        #expect(Self.reads(text, Self.medical(language)), "O2 [\(language)]: \(text)")
     }
 
     @Test(arguments: languages) func workoutStartShowsTheMedicalNotice(_ language: String) async throws {
@@ -56,12 +60,12 @@ import Vision
         defer { model.close() }
         #expect(!model.spaceConfirmed)
         let text = try await Self.shownText(TrainingView(model), language: language)
-        #expect(text.contains(Self.medical(language)), "S2 [\(language)]: \(text)")
+        #expect(Self.reads(text, Self.medical(language)), "S2 [\(language)]: \(text)")
     }
 
     @Test(arguments: languages) func settingsShowTheMedicalNotice(_ language: String) async throws {
         let text = try await Self.shownText(SettingsView(), language: language, size: CGSize(width: 393, height: 1600))
-        #expect(text.contains(Self.medical(language)), "A [\(language)]: \(text)")
+        #expect(Self.reads(text, Self.medical(language)), "A [\(language)]: \(text)")
     }
 
     /// AC-6.13: Y1's fresh and fatigued reflex, numbers only, in both languages; the workout is listed.
@@ -69,14 +73,14 @@ import Vision
         let c = ReflexFatigueComparison(fresh: .init(hits: 14, total: 15, medianRtMs: 380), tired: .init(hits: 11, total: 15, medianRtMs: 450),
                                         hitPointsChange: -20, rtChangeMs: 70)
         let text = try await Self.shownText(VStack { FatigueComparisonView(c: c) }.padding(), language: language)
-        #expect(text.contains(language == "tr" ? "dinç" : "fresh") && text.contains("14/15") && text.contains("450 ms"), "Y1 [\(language)]: \(text)")
-        #expect(text.contains("+70 ms"), "Y1 [\(language)]: \(text)")
+        #expect(Self.reads(text, language == "tr" ? "dinç" : "fresh") && Self.reads(text, "14/15") && Self.reads(text, "450 ms"), "Y1 [\(language)]: \(text)")
+        #expect(Self.reads(text, "+70 ms"), "Y1 [\(language)]: \(text)")
         #expect(ExerciseCatalog.workouts(ExerciseCatalog.load()).contains { $0.id == "yorgun_refleks" })
     }
 
     @Test(arguments: languages) func caloriesAreAlwaysAnEstimate(_ language: String) async throws {
         let text = try await Self.shownText(VStack { EnergyEstimate(kcal: 237) }.padding(), language: language)
-        #expect(text.contains("kcal") && text.contains(language == "tr" ? "tahmin" : "estimate"), "Y1 [\(language)]: \(text)")
+        #expect(Self.reads(text, "kcal") && Self.reads(text, language == "tr" ? "tahmin" : "estimate"), "Y1 [\(language)]: \(text)")
     }
 
     /// AC-8.9: H5's rows say ten minutes' kcal as an estimate with a weight, and nothing without one.
@@ -85,10 +89,10 @@ import Vision
         let packs = ["burpee", "squat"].compactMap(ExerciseCatalog.pack)
         let library = NavigationStack { MoveLibrary(packs: packs, start: { _ in }) }
         let with = try await Self.shownText(library.environment(\.estimateWeightKg, 70), language: language)
-        #expect(with.contains(tr ? "75 kcal (tahmin)" : "75 kcal (estimate)"), "H5 [\(language)]: \(with)")
-        #expect(with.contains(tr ? "35 kcal (tahmin)" : "35 kcal (estimate)"), "H5 [\(language)]: \(with)")
+        #expect(Self.reads(with, tr ? "75 kcal (tahmin)" : "75 kcal (estimate)"), "H5 [\(language)]: \(with)")
+        #expect(Self.reads(with, tr ? "35 kcal (tahmin)" : "35 kcal (estimate)"), "H5 [\(language)]: \(with)")
         let without = try await Self.shownText(library, language: language)
-        #expect(!without.contains("kcal") && without.contains(tr ? "kilonu girersen" : "enter your weight"), "H5 [\(language)]: \(without)")
+        #expect(!Self.reads(without, "kcal") && Self.reads(without, tr ? "kilonu girersen" : "enter your weight"), "H5 [\(language)]: \(without)")
         let burpee = try #require(packs.first)
         #expect(MoveRow.spoken(burpee, weightKg: 70).contains("kcal") && !MoveRow.spoken(burpee).contains("kcal"))
     }
@@ -97,7 +101,7 @@ import Vision
     @Test(arguments: languages) func theFigureIsAsked(_ language: String) async throws {
         let text = try await Self.shownText(OnboardingView(step: .stance), language: language)
         let words = language == "tr" ? ["gösterim figürü", "kadın", "erkek"] : ["demo figure", "woman", "man"]
-        for w in words { #expect(text.contains(w), "O3 [\(language)]: \(text)") }
+        for w in words { #expect(Self.reads(text, w), "O3 [\(language)]: \(text)") }
         let library = NavigationStack { MoveLibrary(packs: ["squat", "slip_left", "pushup", "teep"].compactMap(ExerciseCatalog.pack), start: { _ in }) }
         _ = try await Self.shownText(VStack { library }.environment(\.figureStyle, .female), language: language)
     }
@@ -106,14 +110,14 @@ import Vision
     @Test(arguments: languages) func tidiedScreens(_ language: String) async throws {
         let tr = language == "tr"
         let home = try await Self.shownText(RootView(), language: language, size: CGSize(width: 393, height: 1500))
-        #expect(home.contains(tr ? "hareketler" : "moves") && home.contains(tr ? "çekirdek" : "core"), "H1 [\(language)]: \(home)")
-        #expect(!home.contains(tr ? "taslak" : "draft"))
+        #expect(Self.reads(home, tr ? "hareketler" : "moves") && Self.reads(home, tr ? "çekirdek" : "core"), "H1 [\(language)]: \(home)")
+        #expect(!Self.reads(home, tr ? "taslak" : "draft"))
         let progress = try await Self.shownText(ProgressHome(), language: language)
-        #expect(progress.contains(tr ? "duruş gözlemi" : "posture observation"), "G1 [\(language)]: \(progress)")
+        #expect(Self.reads(progress, tr ? "duruş gözlemi" : "posture observation"), "G1 [\(language)]: \(progress)")
         let c = try SoloStore.container(inMemory: true)
         let model = PostureModel(source: PostureFlowTests.StillSource(), context: c.mainContext)
         let prep = try await Self.shownText(PostureFlowView(model: model), language: language)
-        #expect(prep.contains(tr ? "hazırlık" : "before you start"), "P1 [\(language)]: \(prep)")
+        #expect(Self.reads(prep, tr ? "hazırlık" : "before you start"), "P1 [\(language)]: \(prep)")
         model.startFront(0)
         var person = StandingBody()
         model.receive([person.frame(.front, t: 0)], 0)
@@ -123,7 +127,7 @@ import Vision
         let rec = PostureStore.save(PostureAssessor.result(front: front, side: side, quality: 0.9), tiltDeg: 0, context: c.mainContext)
         let result = try await Self.shownText(ScrollView { PostureResultView(record: rec).padding(20) }.background(Theme.pageBackground), language: language,
                                               size: CGSize(width: 393, height: 1300))
-        #expect(result.contains(tr ? "belirgin fark" : "marked") || result.contains("clear"), "P3 [\(language)]: \(result)")
-        #expect(result.contains(tr ? "sağlık değerlendirmesi değildir" : "not a health"), "P3 [\(language)]: \(result)")
+        #expect(Self.reads(result, tr ? "belirgin fark" : "marked") || Self.reads(result, "clear"), "P3 [\(language)]: \(result)")
+        #expect(Self.reads(result, tr ? "sağlık değerlendirmesi değildir" : "not a health"), "P3 [\(language)]: \(result)")
     }
 }
