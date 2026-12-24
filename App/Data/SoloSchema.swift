@@ -12,7 +12,7 @@ import SwiftData
 // Every schema change adds a new `VersionedSchema`, a stage in
 // `SoloMigrationPlan` and a migration test (AC-11.1). v1.0 entities
 // (RoundSummary, WeekPlan, EntitlementCache) come with their own schema
-// version; V3 added CustomWorkout and PostureAssessment.
+// version; V3 added CustomWorkout and PostureAssessment, V4 the profile's figure.
 
 enum SoloSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
@@ -458,9 +458,60 @@ enum SoloSchemaV3: VersionedSchema {
     }
 }
 
+/// v1.0 (2026-12-24): the demo figure on the profile (specs/04 "Sporcu figürü"); a lightweight migration from V3.
+/// Only the profile changes; the other entities are shared.
+enum SoloSchemaV4: VersionedSchema {
+    static let versionIdentifier = Schema.Version(4, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [Profile.self, SoloSchemaV2.Session.self, SoloSchemaV2.SessionBlock.self, SoloSchemaV2.SetRecord.self, SoloSchemaV2.Attempt.self,
+         SoloSchemaV2.ReflexTrial.self, SoloSchemaV3.CustomWorkout.self, SoloSchemaV3.PostureAssessment.self]
+    }
+
+    /// The single profile (onboarding, settings).
+    @Model final class Profile {
+        @Attribute(.unique) var id: UUID
+        var createdAt: Date
+        var language: String          // tr | en | system
+        var stance: String            // orthodox | southpaw
+        var level: String             // beginner | intermediate | advanced
+        var goal: String              // defense | conditioning | balanced
+        /// Entered by hand only; HealthKit weight is not stored (specs/08).
+        var weightKg: Double?
+        var heightCm: Double?
+        var adultConfirmedAt: Date?
+        var disclaimerShownVersion: Int?
+        var healthScreeningShownAt: Date?
+        var camera: String            // front | back
+        var faultCueVoice: Bool
+        var resultTones: Bool
+        var techniqueTempo: String    // slow | normal
+        var cueChannel: String = CueChannel.voiceScreen.rawValue  // voice_screen | voice | screen
+        var reflexLevel: Int
+        var sportPack: String
+        /// The demos' body, chosen by the user (specs/04 "Sporcu figürü"); nil until chosen.
+        var figure: String?           // female | male
+
+        init(id: UUID = UUID(), createdAt: Date) {
+            self.id = id
+            self.createdAt = createdAt
+            language = "system"
+            stance = "orthodox"
+            level = "beginner"
+            goal = "balanced"
+            camera = "front"
+            faultCueVoice = true
+            resultTones = true
+            techniqueTempo = "slow"  // specs/05: slow by default
+            reflexLevel = 1
+            sportPack = "muay_thai"
+        }
+    }
+}
+
 typealias CustomWorkoutRecord = SoloSchemaV3.CustomWorkout
 typealias PostureRecord = SoloSchemaV3.PostureAssessment
-typealias Profile = SoloSchemaV2.Profile
+typealias Profile = SoloSchemaV4.Profile
 typealias StoredSession = SoloSchemaV2.Session
 typealias StoredBlock = SoloSchemaV2.SessionBlock
 typealias StoredSet = SoloSchemaV2.SetRecord
@@ -468,16 +519,17 @@ typealias StoredAttempt = SoloSchemaV2.Attempt
 typealias StoredReflexTrial = SoloSchemaV2.ReflexTrial
 
 enum SoloMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SoloSchemaV1.self, SoloSchemaV2.self, SoloSchemaV3.self] }
+    static var schemas: [any VersionedSchema.Type] { [SoloSchemaV1.self, SoloSchemaV2.self, SoloSchemaV3.self, SoloSchemaV4.self] }
     static var stages: [MigrationStage] {
         [.lightweight(fromVersion: SoloSchemaV1.self, toVersion: SoloSchemaV2.self),
-         .lightweight(fromVersion: SoloSchemaV2.self, toVersion: SoloSchemaV3.self)]
+         .lightweight(fromVersion: SoloSchemaV2.self, toVersion: SoloSchemaV3.self),
+         .lightweight(fromVersion: SoloSchemaV3.self, toVersion: SoloSchemaV4.self)]
     }
 }
 
 enum SoloStore {
     /// The current schema: the last one of the migration plan.
-    static var schema: Schema { Schema(versionedSchema: SoloSchemaV3.self) }
+    static var schema: Schema { Schema(versionedSchema: SoloSchemaV4.self) }
 
     /// The app's store. `inMemory` for tests and previews. The file is protected
     /// until first unlock so a backgrounded session can still write (specs/10).

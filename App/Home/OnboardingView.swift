@@ -15,6 +15,7 @@ struct OnboardingView: SwiftUI.View {
     @State private var adult = false
     @State private var answers: [Bool?] = [nil, nil, nil]
     @State private var stance = "orthodox"
+    @State private var figure: String?
     @State private var years = "beginner"
     @State private var goal = "balanced"
     @State private var weightText = ""
@@ -68,6 +69,8 @@ struct OnboardingView: SwiftUI.View {
             }
             .pickerStyle(.inline)
             Button("onboarding.stance.unsure") { stance = "orthodox" }
+            Text("figure.title").font(.headline)
+            FigurePicker(figure: $figure)
             Text("onboarding.stance.later").font(.caption).foregroundStyle(.secondary)
         case .level:
             Text("onboarding.level.title").font(.title.bold())
@@ -155,6 +158,7 @@ struct OnboardingView: SwiftUI.View {
             return p
         }()
         p.stance = stance
+        p.figure = figure
         p.level = years
         p.goal = goal
         p.weightKg = weight

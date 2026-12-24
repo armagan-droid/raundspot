@@ -10,6 +10,7 @@ import Testing
         let c = try SoloStore.container(inMemory: true)
         let p = Profile(createdAt: Date(timeIntervalSince1970: 1_800_000_000))
         p.weightKg = 70
+        p.figure = "female"
         c.mainContext.insert(p)
         let info = RecordContext(workoutVersion: nil, sport: "muay_thai", stance: "orthodox", appVersion: "t",
                                  blockKind: { _ in "reflex" }, catalog: { _ in ("muay_thai", 1, 1) })
@@ -40,7 +41,7 @@ import Testing
             #expect(Set(d.keys) == DataPortability.fields[kind], "\(kind)")
         }
         keys(root, "root")
-        #expect(root["exportVersion"] as? Int == 3)
+        #expect(root["exportVersion"] as? Int == 4)
         keys(root["profile"], "profile")
         let session = try #require((root["sessions"] as? [[String: Any]])?.first)
         keys(session, "session")
@@ -53,6 +54,7 @@ import Testing
         #expect((set["trials"] as? [Any])?.count == 1 && (set["attempts"] as? [Any])?.count == 1)
         // the cue channel (specs/05 "İşaret kanalı"): the profile's and each trial's
         #expect((root["profile"] as? [String: Any])?["cueChannel"] as? String == "voice_screen")
+        #expect((root["profile"] as? [String: Any])?["figure"] as? String == "female")
         #expect(((set["trials"] as? [[String: Any]])?.first)?["cueChannel"] as? String == "screen")
         keys((root["customWorkouts"] as? [Any])?.first, "customWorkout")
         keys((root["postureAssessments"] as? [Any])?.first, "posture")

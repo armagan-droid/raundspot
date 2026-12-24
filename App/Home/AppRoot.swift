@@ -11,6 +11,10 @@ struct AppRoot: SwiftUI.View {
     @Query private var profiles: [Profile]
 
     var body: some SwiftUI.View {
+        content.environment(\.figureStyle, profiles.first?.figure.flatMap(FigureStyle.init))
+    }
+
+    @ViewBuilder private var content: some SwiftUI.View {
         if AppStart.needsOnboarding(profiles: profiles) {
             OnboardingView()
         } else {

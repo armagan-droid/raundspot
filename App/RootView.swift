@@ -46,6 +46,15 @@ struct RootView: SwiftUI.View {
                     if let today = HomeSuggestion.pick(last: sessions.first?.workoutId, workouts: workouts, packs: byId) {
                         todayCard(today, byId)
                     }
+                    // asked once, of a profile from before the figures (specs/04 "Sporcu figürü")
+                    if let p = profiles.first, p.figure == nil {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("figure.title").font(.headline)
+                            Text("figure.why").font(.caption).foregroundStyle(.secondary)
+                            FigurePicker(figure: Binding(get: { p.figure }, set: { p.figure = $0; try? context.save() }))
+                        }
+                        .card()
+                    }
                     if let reflex = workouts.first(where: { $0.id == "refleks" }) {
                         VStack(alignment: .leading, spacing: 12) {
                             SectionTitle(title: "home.reflex", symbol: "bolt.fill")

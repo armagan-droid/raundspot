@@ -1,7 +1,7 @@
 import SoloEngine
 import SwiftUI
 
-/// Looping stick-figure demo (specs/04 "Gösterim animasyonu", specs/12 S1 and T1):
+/// Looping demo with the athlete figure (specs/04 "Gösterim animasyonu", specs/12 S1 and T1):
 /// the template's live marks on the main figure, the start pose as a faint
 /// outline, and a second (side) figure for movements in depth. Same transform
 /// as the preview: mirrored on the front camera.
@@ -14,6 +14,7 @@ struct DemoPanel: SwiftUI.View {
     var ink: Color = .white
     var stillWhenReduced = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.figureStyle) private var figureStyle
 
     var body: some SwiftUI.View {
         // "Hareketi azalt": slower; the motion itself is the content
@@ -21,11 +22,11 @@ struct DemoPanel: SwiftUI.View {
             let t = stillWhenReduced && reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate * 1000 * (reduceMotion ? 0.6 : 1)
             let blink = GuideDrawing.blink(context.date, reduceMotion: reduceMotion)
             HStack(spacing: 8) {
-                figure(demo.frames, pose: demo.pose(atMs: t), marks: guides.isEmpty ? nil : guides[demo.position(atMs: t).index],
+                figure(demo.frames, view: demo.view, pose: demo.pose(atMs: t), marks: guides.isEmpty ? nil : guides[demo.position(atMs: t).index],
                        blink: blink, label: demo.extra == nil || !showsExtra ? nil : "demo.view.front")
                 if showsExtra, let extra = demo.extra, let pose = demo.extraPose(atMs: t) {
                     // the side figure faces right; mirroring it would only swap the facing
-                    figure(extra.frames, pose: pose, marks: nil, blink: blink, label: "demo.view.side", mirror: false)
+                    figure(extra.frames, view: extra.view, pose: pose, marks: nil, blink: blink, label: "demo.view.side", mirror: false)
                 }
             }
         }
@@ -33,7 +34,7 @@ struct DemoPanel: SwiftUI.View {
         .accessibilityLabel(Text("demo.accessibility"))
     }
 
-    private func figure(_ frames: [[LandmarkName: GuidePoint]], pose: [LandmarkName: GuidePoint],
+    private func figure(_ frames: [[LandmarkName: GuidePoint]], view: CameraView, pose: [LandmarkName: GuidePoint],
                         marks: (head: HeadGuide?, line: TargetLineGuide?)?, blink: Double,
                         label: LocalizedStringKey?, mirror: Bool? = nil) -> some SwiftUI.View {
         let mirrored = mirror ?? self.mirrored
@@ -50,8 +51,10 @@ struct DemoPanel: SwiftUI.View {
                 }
                 let unit: () -> CGFloat = { k }
                 let map = GuideDrawing.Map(mirrored: false, scale: 0.35, place: place, unit: unit)
-                Self.stick(frames[0], &ctx, map, color: ink.opacity(0.22), width: 4)
-                Self.stick(pose, &ctx, map, color: ink, width: 5)
+                let athlete = AthleteFigure(frames: frames, view: view, style: figureStyle, map: map)
+                // small cards leave the start pose out: at that size it only blurs the figure
+                if showsExtra { athlete.drawGhost(frames[0], &ctx, map, color: ink) }
+                athlete.draw(pose, &ctx, map)
                 if let marks {
                     if let h = marks.head { GuideDrawing.head(h, &ctx, map, blink: blink) }
                     if let l = marks.line { GuideDrawing.line(l, &ctx, map, blink: blink) }
@@ -68,6 +71,7 @@ struct DemoPanel: SwiftUI.View {
         (.leftHip, .rightHip), (.leftHip, .leftKnee), (.leftKnee, .leftAnkle), (.rightHip, .rightKnee), (.rightKnee, .rightAnkle),
     ]
 
+    /// The bare joints, for the pose editor (specs/12 X10).
     static func stick(_ pose: [LandmarkName: GuidePoint], _ ctx: inout GraphicsContext, _ m: GuideDrawing.Map,
                               color: Color, width: CGFloat) {
         func pt(_ n: LandmarkName) -> CGPoint { m.pt(pose[n]!) }
@@ -92,7 +96,7 @@ struct DemoPanel: SwiftUI.View {
                 minX = min(minX, p.x); maxX = max(maxX, p.x); minY = min(minY, p.y); maxY = max(maxY, p.y)
             }
         }
-        let pad = 0.08
+        let pad = 0.11  // hands, feet and the ponytail reach past the joints
         return CGRect(x: minX - pad, y: minY - pad, width: maxX - minX + 2 * pad, height: maxY - minY + 2 * pad)
     }
 }
