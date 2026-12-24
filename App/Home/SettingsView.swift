@@ -69,6 +69,10 @@ struct SettingsView: SwiftUI.View {
                 Text("stance.orthodox").tag("orthodox")
                 Text("stance.southpaw").tag("southpaw")
             }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("figure.title")
+                FigurePicker(figure: $p.figure)
+            }
             Picker("onboarding.level.title", selection: $p.level) {
                 Text("level.beginner").tag("beginner")
                 Text("level.intermediate").tag("intermediate")

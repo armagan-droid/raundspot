@@ -7,7 +7,7 @@ Kamera ve sağlık verisi kullanan bir uygulama olarak gizlilik hem güven hem m
 |---|---|---|---|
 | Kamera kareleri | Bellek | Kare işlenene kadar | Hayır |
 | Eklem koordinatları (canlı) | Bellek | Set boyunca | Hayır |
-| Profil (gard yönü, seviye, hedef, dil, isteğe bağlı kilo, boy) | SwiftData | Kullanıcı silene kadar | Hayır (iCloud yedeği hariç, aşağıda) |
+| Profil (gard yönü, seviye, hedef, dil, isteğe bağlı kilo, boy, gösterim figürü seçimi) | SwiftData | Kullanıcı silene kadar | Hayır (iCloud yedeği hariç, aşağıda) |
 | Antrenman kayıtları (set, deneme, tepki süresi, hata türü) | SwiftData | Kullanıcı silene kadar | Hayır |
 | Postür ölçüleri (v1.0) | SwiftData | Kullanıcı silene kadar | Hayır |
 | HealthKit'e yazılan antrenman, aktif enerji ve (bağlı nabız sensörü varsa) nabız | HealthKit | Kullanıcının Sağlık ayarları | Apple'ın Sağlık eşitlemesi (kullanıcı kontrolünde) |

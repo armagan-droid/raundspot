@@ -8,7 +8,7 @@ enum DataPortability {
         "root": ["exportVersion", "exportedAt", "profile", "sessions", "customWorkouts", "postureAssessments"],
         "profile": ["id", "createdAt", "language", "stance", "level", "goal", "weightKg", "heightCm", "adultConfirmedAt",
                     "disclaimerShownVersion", "healthScreeningShownAt", "camera", "faultCueVoice", "resultTones", "techniqueTempo",
-                    "cueChannel", "reflexLevel", "sportPack"],
+                    "cueChannel", "reflexLevel", "sportPack", "figure"],
         "session": ["id", "workoutId", "workoutVersion", "sport", "startedAt", "endedAt", "status", "warmupSkipped", "activeMs",
                     "energyKcal", "energyMethod", "healthKitWorkoutUUID", "stance", "appVersion", "degradations", "blocks"],
         "block": ["id", "position", "kind", "exerciseId", "exerciseVersion", "catalogId", "catalogVersion", "level", "status", "sets"],
@@ -21,7 +21,7 @@ enum DataPortability {
         "posture": ["id", "takenAt", "measures", "bands", "flags", "quality", "tiltDeg"],
     ]
 
-    /// `exportVersion: 3` JSON (2: the cue channel; 3: user workouts and posture observations, specs/11 V3) of the profile and every session (specs/10, specs/11): no landmark, no image.
+    /// `exportVersion: 4` JSON (2: the cue channel; 3: user workouts and posture observations; 4: the demo figure) of the profile and every session (specs/10, specs/11): no landmark, no image.
     @MainActor static func export(_ context: ModelContext, now: Date = Date()) throws -> Data {
         let iso = ISO8601DateFormatter()
         func d(_ x: Date?) -> Any { x.map { iso.string(from: $0) } ?? NSNull() }
@@ -32,7 +32,7 @@ enum DataPortability {
                 "goal": p.goal, "weightKg": o(p.weightKg), "heightCm": o(p.heightCm), "adultConfirmedAt": d(p.adultConfirmedAt),
                 "disclaimerShownVersion": o(p.disclaimerShownVersion), "healthScreeningShownAt": d(p.healthScreeningShownAt),
                 "camera": p.camera, "faultCueVoice": p.faultCueVoice, "resultTones": p.resultTones, "techniqueTempo": p.techniqueTempo,
-                "cueChannel": p.cueChannel, "reflexLevel": p.reflexLevel, "sportPack": p.sportPack,
+                "cueChannel": p.cueChannel, "reflexLevel": p.reflexLevel, "sportPack": p.sportPack, "figure": o(p.figure),
             ] as [String: Any]
         } ?? NSNull()
         let sessions = try context.fetch(FetchDescriptor<StoredSession>(sortBy: [SortDescriptor(\.startedAt)])).map { s -> [String: Any] in
@@ -77,7 +77,7 @@ enum DataPortability {
             ["id": a.id.uuidString, "takenAt": d(a.takenAt), "measures": a.measures, "bands": a.bands, "flags": a.flags, "quality": a.quality,
              "tiltDeg": a.tiltDeg]
         }
-        let root: [String: Any] = ["exportVersion": 3, "exportedAt": iso.string(from: now), "profile": profile, "sessions": sessions,
+        let root: [String: Any] = ["exportVersion": 4, "exportedAt": iso.string(from: now), "profile": profile, "sessions": sessions,
                                    "customWorkouts": workouts, "postureAssessments": postures]
         return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
     }

@@ -93,6 +93,15 @@ import Vision
         #expect(MoveRow.spoken(burpee, weightKg: 70).contains("kcal") && !MoveRow.spoken(burpee).contains("kcal"))
     }
 
+    /// O3 asks whose figure shows the movements (specs/04 "Sporcu figürü").
+    @Test(arguments: languages) func theFigureIsAsked(_ language: String) async throws {
+        let text = try await Self.shownText(OnboardingView(step: .stance), language: language)
+        let words = language == "tr" ? ["gösterim figürü", "kadın", "erkek"] : ["demo figure", "woman", "man"]
+        for w in words { #expect(text.contains(w), "O3 [\(language)]: \(text)") }
+        let library = NavigationStack { MoveLibrary(packs: ["squat", "slip_left", "pushup", "teep"].compactMap(ExerciseCatalog.pack), start: { _ in }) }
+        _ = try await Self.shownText(VStack { library }.environment(\.figureStyle, .female), language: language)
+    }
+
     /// H1, İlerleme and P1–P3 as tidied (specs/12): no raw key, and each page's own words are on it.
     @Test(arguments: languages) func tidiedScreens(_ language: String) async throws {
         let tr = language == "tr"
