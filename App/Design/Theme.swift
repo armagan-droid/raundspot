@@ -25,11 +25,12 @@ enum Theme {
     static let cornerRadius: CGFloat = 24
     static let margin: CGFloat = 20
 
-    static func rgb(_ h: Int) -> Color { Color(uiColor: ui(h)) }
-    private static func dynamic(dark: Int, light: Int) -> Color {
-        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+    nonisolated static func rgb(_ h: Int) -> Color { Color(uiColor: ui(h)) }
+    /// SwiftUI resolves these on its render thread while something animates, so nothing here may belong to the main actor.
+    private nonisolated static func dynamic(dark: Int, light: Int) -> Color {
+        Color(uiColor: UIColor { @Sendable traits in traits.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
     }
-    private static func ui(_ h: Int) -> UIColor {
+    private nonisolated static func ui(_ h: Int) -> UIColor {
         UIColor(red: CGFloat(h >> 16 & 255) / 255, green: CGFloat(h >> 8 & 255) / 255, blue: CGFloat(h & 255) / 255, alpha: 1)
     }
 

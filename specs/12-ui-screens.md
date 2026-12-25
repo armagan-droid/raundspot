@@ -156,6 +156,7 @@ Dil, tema, gard yönü, gösterim figürü (kadın/erkek, 04), seviye/hedef, kil
 - AC-12.12: (T8.33) Turuncu yüzeydeki yazı, turuncu yazı ve soluk yazı, zemin ve kart üstünde, koyu ve açık temada en az 4,5:1 kontrast taşır (uygulama testi).
 - AC-12.13: (T8.33) H1'de bugünün antrenmanı ve refleks "Diğer antrenmanlar"da tekrarlanmaz, her hazır antrenman H1'de tam bir kez başlatılabilir; şeritte blok sayısı kadar parça vardır; her hazır antrenmanın ve hareketin figürü vardır (uygulama testi).
 - AC-12.14: (T8.33) G1'deki önceki aralık yalnız aynı seviye ve aynı işaret kanalından, bu hafta hariç hesaplanır; iki haftadan az veri varsa gösterilmez (uygulama testi).
+- AC-12.15: (T8.34) Temanın bütün renkleri arka plandaki bir iş parçacığından da çözülebilir: SwiftUI animasyon sürerken rengi ana iş parçacığının dışında sorar (uygulama testi).
 - AC-12.9: H5'te her şablon tam bir kez listelenir ve tam bir gruba aittir; grup ve görünüm süzgeçleri ile arama (TR ve EN adlarında, büyük/küçük harf ve Türkçe harf duyarsız) doğru alt kümeyi verir; `trial` şablonları "ölçüm denemede" etiketi taşır (uygulama testi).
 - AC-12.8: H5'in grup düğmelerinin kapsadığı şablonların toplamı bütün şablonların sayısıdır; her şablon tam bir gruptadır, boş grup gösterilmez; sıra Eskiv, Vuruş ve blok, Bacak, İtme, Çekirdek, Kardiyo'dur. Kondisyon grupları 04 tablosuna uyar (uygulama testi). Kart metinleri yasaklı ifade testinden geçer.
 

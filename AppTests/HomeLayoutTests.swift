@@ -92,6 +92,20 @@ import Testing
         }
     }
 
+    /// AC-12.15: SwiftUI's render thread asks for the colors while something animates (the posture crash of build 202612251348).
+    @Test func colorsResolveOffTheMainThread() async {
+        let colors = [Theme.accent, Theme.onAccent, Theme.accentText, Theme.warning, Theme.onWarning, Theme.success, Theme.pageBackground,
+                      Theme.cardSurface, Theme.quietSurface, Theme.line, Theme.muted, Theme.faint].map { UIColor($0) }
+        let resolved = await withCheckedContinuation { done in
+            DispatchQueue.global().async { @Sendable in
+                done.resume(returning: colors.map { c in
+                    [UIUserInterfaceStyle.dark, .light].map { c.resolvedColor(with: UITraitCollection(userInterfaceStyle: $0)) }
+                }.count)
+            }
+        }
+        #expect(resolved == colors.count)
+    }
+
     /// AC-12.12: WCAG contrast of the texts on accent, page and card, in dark and light.
     @Test func textColorsAreReadable() {
         func lum(_ c: Color, _ s: UIUserInterfaceStyle) -> Double {
