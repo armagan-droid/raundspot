@@ -21,7 +21,7 @@ struct LevelPicker: SwiftUI.View {
                             Text("reflex.level \(lv.level)").font(.headline)
                             if lv.level == suggested {
                                 Text("reflex.level.suggested").font(.caption.bold()).padding(.horizontal, 6).padding(.vertical, 2)
-                                    .background(.green.opacity(0.25), in: .capsule)
+                                    .background(Theme.success.opacity(0.3), in: .capsule)
                             }
                         }
                         Text(Self.describe(lv)).font(.callout).foregroundStyle(.secondary)
@@ -29,8 +29,9 @@ struct LevelPicker: SwiftUI.View {
                     .frame(minHeight: 44)
                 }
                 .foregroundStyle(.primary)
-                .listRowBackground(lv.level == suggested ? Color.green.opacity(0.08) : nil)
+                .listRowBackground(lv.level == suggested ? Theme.quietSurface : Theme.cardSurface)
             }
+            .themedPage()
             .navigationTitle(Text("reflex.level.title"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("training.cancel") { dismiss() } } }
         }

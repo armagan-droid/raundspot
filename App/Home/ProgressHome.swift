@@ -276,8 +276,10 @@ struct SessionDetail: SwiftUI.View {
                         }
                     }
                 }
+                .listRowBackground(Theme.cardSurface)
             }
         }
+        .themedPage()
         .navigationTitle(Text(name))
     }
 

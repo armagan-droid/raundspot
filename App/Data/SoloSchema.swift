@@ -458,7 +458,7 @@ enum SoloSchemaV3: VersionedSchema {
     }
 }
 
-/// v1.0 (2026-12-24): the demo figure on the profile (specs/04 "Sporcu figürü"); a lightweight migration from V3.
+/// v1.0 (2026-12-24): the drawn body on the profile (specs/07 "Vücut çizimi"); a lightweight migration from V3.
 /// Only the profile changes; the other entities are shared.
 enum SoloSchemaV4: VersionedSchema {
     static let versionIdentifier = Schema.Version(4, 0, 0)
@@ -489,7 +489,7 @@ enum SoloSchemaV4: VersionedSchema {
         var cueChannel: String = CueChannel.voiceScreen.rawValue  // voice_screen | voice | screen
         var reflexLevel: Int
         var sportPack: String
-        /// The demos' body, chosen by the user (specs/04 "Sporcu figürü"); nil until chosen.
+        /// The demos' body, chosen by the user (specs/07 "Vücut çizimi"); nil until chosen.
         var figure: String?           // female | male
 
         init(id: UUID = UUID(), createdAt: Date) {

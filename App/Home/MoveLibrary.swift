@@ -191,7 +191,7 @@ struct MoveTile: SwiftUI.View {
                 if let n = MoveEnergyLabel.tenMinutes(loaded.pack.id, weightKg: weightKg) {
                     Text("energy.ten_minutes \(n)").font(.caption).foregroundStyle(Theme.muted)
                 }
-                if ExerciseCatalog.trial.contains(loaded.pack.id) { Pill(text: "list.trial", color: .orange).padding(.top, 4) }
+                if ExerciseCatalog.trial.contains(loaded.pack.id) { Pill(text: "list.trial", color: Theme.warning).padding(.top, 4) }
             }
         }
         .padding(12)

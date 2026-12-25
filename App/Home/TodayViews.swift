@@ -23,8 +23,9 @@ struct TodayHero: SwiftUI.View {
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 18) {
             ZStack(alignment: .topLeading) {
-                MoveFigure(id: suggestion.figureMove, ghost: true)
+                MoveFigure(id: suggestion.figureMove)
                     .frame(width: width * 0.72, height: 380)
+                    .background { RetroStripes().frame(width: width * 0.8, height: 300) }
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .offset(x: width * 0.1)
                 VStack(alignment: .leading, spacing: 4) {
@@ -64,7 +65,7 @@ struct WorkoutStrip: SwiftUI.View {
     private static func color(_ k: Kind) -> Color {
         switch k {
         case .easy: Theme.faint
-        case .moves: .primary
+        case .moves: Theme.second
         case .reflex: Theme.accent
         }
     }

@@ -51,7 +51,9 @@ struct PostureHistory: SwiftUI.View {
                     Text(r.takenAt, style: .date)
                 }
             }
+            .listRowBackground(Theme.cardSurface)
         }
+        .themedPage()
         .navigationTitle(Text("posture.history"))
     }
 }
@@ -62,6 +64,10 @@ struct PostureFlowView: SwiftUI.View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @State private var checks = Set<Int>()
+    @Query private var profiles: [Profile]
+    @Environment(\.modelContext) private var context
+    /// Asked when the page opened without a choice; it stays while the user looks at both.
+    @State private var asksFigure = false
 
     static let prepItems: [LocalizedStringKey] = ["posture.prep.clothes", "posture.prep.hair", "posture.prep.shoes", "posture.prep.phone"]
     static let steps: [LocalizedStringKey] = ["posture.step.front", "posture.step.again", "posture.step.side"]
@@ -78,7 +84,10 @@ struct PostureFlowView: SwiftUI.View {
                     }
                 }
         }
-        .onAppear { model.startMotion() }
+        .onAppear {
+            model.startMotion()
+            asksFigure = profiles.first.map { $0.figure == nil } ?? false
+        }
         .onDisappear { model.stop() }
     }
 
@@ -114,6 +123,11 @@ struct PostureFlowView: SwiftUI.View {
                 VStack(alignment: .leading, spacing: 12) {
                     SectionTitle(title: "posture.steps", symbol: "list.number")
                     VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 0) {
+                            BodyFigure(view: .front).frame(maxWidth: .infinity)
+                            BodyFigure(view: .side).frame(maxWidth: .infinity)
+                        }
+                        .frame(height: 210)
                         ForEach(Self.steps.indices, id: \.self) { i in
                             HStack(spacing: 12) {
                                 Text(verbatim: "\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(Theme.onAccent)
@@ -124,6 +138,13 @@ struct PostureFlowView: SwiftUI.View {
                         }
                     }
                     .card()
+                }
+                if asksFigure, let p = profiles.first {
+                    VStack(alignment: .leading, spacing: 12) {
+                        SectionTitle(title: "figure.title", symbol: "figure.stand")
+                        Text("figure.why").font(.footnote).foregroundStyle(Theme.muted)
+                        FigurePicker(figure: Binding(get: { p.figure }, set: { p.figure = $0; try? context.save() }))
+                    }
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     SectionTitle(title: "posture.prep.title", symbol: "checklist")
@@ -136,7 +157,7 @@ struct PostureFlowView: SwiftUI.View {
                         TiltGauge(deg: model.tiltDeg)
                             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                         if model.tiltWarning {
-                            Label("posture.tilt.warning", systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(.orange)
+                            Label("posture.tilt.warning", systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(Theme.warningText)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
@@ -154,7 +175,7 @@ struct PostureFlowView: SwiftUI.View {
                 .buttonStyle(AccentButtonStyle(wide: true))
                 .disabled(!ready)
                 .padding(.horizontal, 20).padding(.vertical, 12)
-                .background(.bar)
+                .background(Theme.pageBackground)
         }
         .navigationTitle(Text("posture.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -176,14 +197,14 @@ struct PostureFlowView: SwiftUI.View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// P2: camera, skeleton, step and instruction above, progress and one hint below.
+    /// P2: camera, measured points, step and instruction above, progress and one hint below.
     private var measuring: some SwiftUI.View {
         ZStack {
             Color.black.ignoresSafeArea()
-            // the preview and the skeleton share one frame, so the lines sit on the body
+            // the preview and the marks share one frame, so the lines sit on the body
             ZStack {
                 if let camera = (model.source as? CameraFrameSource)?.camera { CameraPreview(camera: camera) }
-                SkeletonOverlay(frame: model.frame, aspect: model.aspect, mirrored: model.source.isFrontCamera, minVisibility: PostureRules.minVisibility)
+                PostureMarks(frame: model.frame, view: model.window?.view, aspect: model.aspect, mirrored: model.source.isFrontCamera)
             }
             .ignoresSafeArea()
             VStack(spacing: 12) {
@@ -259,7 +280,7 @@ private struct TiltGauge: SwiftUI.View {
     let deg: Double
     var body: some SwiftUI.View {
         HStack {
-            Image(systemName: "iphone").rotationEffect(.degrees(deg)).font(.title).foregroundStyle(Swift.abs(deg) > PostureRules.tiltWarningDeg ? .orange : Theme.accent)
+            Image(systemName: "iphone").rotationEffect(.degrees(deg)).font(.title).foregroundStyle(Swift.abs(deg) > PostureRules.tiltWarningDeg ? Theme.warningText : Theme.accentText)
             Text("posture.tilt \(Int(deg.rounded()))")
         }
         .accessibilityElement(children: .combine)
@@ -273,7 +294,12 @@ struct PostureResultView: SwiftUI.View {
 
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 20) {
-            PostureFigure(record: record).frame(height: 200).card()
+            HStack(spacing: 0) {
+                BodyFigure(view: .front, record: record).frame(maxWidth: .infinity)
+                BodyFigure(view: .side, record: record).frame(maxWidth: .infinity)
+            }
+            .frame(height: 380)
+            .card(padding: 12)
             let flags = record.flags.compactMap(PostureMeasure.init(rawValue:))
             if !flags.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -334,10 +360,10 @@ struct PostureResultView: SwiftUI.View {
 
     static func color(_ b: PostureBand) -> Color {
         switch b {
-        case .balanced: .green
-        case .mild: .primary
-        case .marked: .orange
-        case .unclear: .secondary
+        case .balanced: Theme.successText
+        case .mild: Theme.warningText
+        case .marked: Theme.accentText
+        case .unclear: Theme.muted
         }
     }
 
@@ -346,45 +372,42 @@ struct PostureResultView: SwiftUI.View {
     static func finding(_ m: PostureMeasure) -> LocalizedStringKey { LocalizedStringKey("posture.finding." + m.rawValue) }
 }
 
-/// A plain front figure with the shoulder and hip lines at the measured angles (no photo, specs/07).
-struct PostureFigure: SwiftUI.View {
-    let record: PostureRecord
+/// What P2 measures, on the camera picture: the joints and the measured lines, no skeleton (specs/07 "Vücut çizimi").
+private struct PostureMarks: SwiftUI.View {
+    let frame: Frame?
+    let view: CameraView?
+    let aspect: Double
+    let mirrored: Bool
 
     var body: some SwiftUI.View {
-        // colors resolved here: the canvas closure is not on the main actor
-        let colors = Dictionary(uniqueKeysWithValues: [PostureMeasure.shoulderTilt, .hipTilt, .kneeInward].map { m -> (PostureMeasure, Color) in
-            switch PostureStore.band(record, m) {
-            case .marked: (m, .orange)
-            case .mild: (m, .yellow)
-            case .balanced: (m, .green)
-            case .unclear: (m, .gray)
-            }
-        })
-        let shoulder = record.measures["shoulder_tilt"] ?? 0, hip = record.measures["hip_tilt"] ?? 0
+        let lineColor = Theme.accent, dotColor = Theme.warning
         Canvas { ctx, size in
-            let cx = size.width / 2, s = size.height
-            func line(_ a: CGPoint, _ b: CGPoint, _ color: Color, _ w: CGFloat = 4) {
-                var p = Path()
-                p.move(to: a)
-                p.addLine(to: b)
-                ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: w, lineCap: .round))
+            guard let frame, let view else { return }
+            let rect = SkeletonOverlay.contentRect(size: size, aspect: aspect)
+            func point(_ n: LandmarkName) -> CGPoint? {
+                let l = frame[image: n]
+                guard l.visibility >= PostureRules.minVisibility, l.x.isFinite, l.y.isFinite else { return nil }
+                return CGPoint(x: rect.minX + (mirrored ? 1 - l.x : l.x) * rect.width, y: rect.minY + l.y * rect.height)
             }
-            func tilted(_ y: CGFloat, half: CGFloat, deg: Double) -> (CGPoint, CGPoint) {
-                let dy = half * CGFloat(tan(deg * .pi / 180))
-                return (CGPoint(x: cx - half, y: y + dy), CGPoint(x: cx + half, y: y - dy))
+            let chains: [[LandmarkName]]
+            if view == .front {
+                chains = [[.leftEye, .rightEye], [.leftShoulder, .rightShoulder], [.leftHip, .rightHip], [.leftKnee], [.rightKnee], [.leftAnkle], [.rightAnkle]]
+            } else {
+                // the side nearer to the camera is the one seen better
+                let left = frame[image: .leftShoulder].visibility >= frame[image: .rightShoulder].visibility
+                chains = [left ? [.leftEar, .leftShoulder, .leftHip, .leftKnee, .leftAnkle] : [.rightEar, .rightShoulder, .rightHip, .rightKnee, .rightAnkle]]
             }
-            func color(_ m: PostureMeasure) -> Color { colors[m] ?? .gray }
-            let sh = tilted(s * 0.28, half: s * 0.14, deg: shoulder)
-            let hp = tilted(s * 0.58, half: s * 0.10, deg: hip)
-            ctx.stroke(Path(ellipseIn: CGRect(x: cx - s * 0.06, y: s * 0.06, width: s * 0.12, height: s * 0.14)), with: .color(.secondary), lineWidth: 3)
-            let neck = CGPoint(x: cx, y: s * 0.22)
-            line(neck, CGPoint(x: (sh.0.x + sh.1.x) / 2, y: (sh.0.y + sh.1.y) / 2), .secondary, 3)
-            line(CGPoint(x: (sh.0.x + sh.1.x) / 2, y: (sh.0.y + sh.1.y) / 2), CGPoint(x: (hp.0.x + hp.1.x) / 2, y: (hp.0.y + hp.1.y) / 2), .secondary, 3)
-            for (a, b) in [(sh.0, hp.0), (sh.1, hp.1)] { line(a, CGPoint(x: a.x, y: b.y - s * 0.1), .secondary, 3) }
-            for p in [hp.0, hp.1] { line(p, CGPoint(x: p.x, y: s * 0.96), color(.kneeInward), 3) }
-            line(sh.0, sh.1, color(.shoulderTilt), 6)
-            line(hp.0, hp.1, color(.hipTilt), 6)
+            for c in chains {
+                let p = c.compactMap(point)
+                if p.count > 1 {
+                    var path = Path()
+                    path.addLines(p)
+                    ctx.stroke(path, with: .color(lineColor), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                }
+                for q in p { ctx.fill(Path(ellipseIn: CGRect(x: q.x - 6, y: q.y - 6, width: 12, height: 12)), with: .color(dotColor)) }
+            }
         }
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

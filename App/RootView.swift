@@ -107,15 +107,6 @@ struct RootView: SwiftUI.View {
                     } else {
                         Text("list.empty")
                     }
-                    // asked once, of a profile from before the figures (specs/04 "Sporcu figürü")
-                    if let p = profiles.first, p.figure == nil {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("figure.title").font(.headline)
-                            Text("figure.why").font(.caption).foregroundStyle(Theme.muted)
-                            FigurePicker(figure: Binding(get: { p.figure }, set: { p.figure = $0; try? context.save() }))
-                        }
-                        .card()
-                    }
                     if let reflex = workouts.first(where: { $0.id == "refleks" }) {
                         let last = ProgressStats.lastReflex(sessions), isToday = suggestion?.workoutId == reflex.id
                         if last?.medianMs != nil || !isToday {
