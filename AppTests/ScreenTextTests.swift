@@ -15,20 +15,22 @@ import Vision
     nonisolated static let languages = ["tr", "en"]
 
     /// The words a screen shows, lower-cased, read from its picture.
-    static func shownText<V: SwiftUI.View>(_ view: V, language: String, size: CGSize = CGSize(width: 393, height: 852)) async throws -> String {
-        let container = try SoloStore.container(inMemory: true)
-        let host = UIHostingController(rootView: view.environment(\.locale, Locale(identifier: language)).modelContainer(container))
+    static func shownText<V: SwiftUI.View>(_ view: V, language: String, size: CGSize = CGSize(width: 393, height: 852),
+                                                store: ModelContainer? = nil, name: String? = nil, dark: Bool = false) async throws -> String {
+        let container = try store ?? SoloStore.container(inMemory: true)
+        let host = UIHostingController(rootView: view.tint(Theme.accentText).environment(\.locale, Locale(identifier: language)).modelContainer(container))
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(origin: .zero, size: size)
         window.rootViewController = host
+        window.overrideUserInterfaceStyle = dark ? .dark : .light
         window.makeKeyAndVisible()
         defer { window.isHidden = true }
         try await Task.sleep(for: .milliseconds(400))
         let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in _ = window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
         let cg = try #require(image.cgImage)
         if let dir = ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] {
-            try? image.pngData()?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("screen-\(V.self)-\(language).png".replacingOccurrences(of: "<", with: "_").replacingOccurrences(of: ">", with: "_").replacingOccurrences(of: " ", with: "")))
+            try? image.pngData()?.write(to: URL(fileURLWithPath: dir).appendingPathComponent("screen-\(name ?? "\(V.self)")-\(language).png".replacingOccurrences(of: "<", with: "_").replacingOccurrences(of: ">", with: "_").replacingOccurrences(of: " ", with: "")))
         }
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
@@ -61,6 +63,10 @@ import Vision
         #expect(!model.spaceConfirmed)
         let text = try await Self.shownText(TrainingView(model), language: language)
         #expect(Self.reads(text, Self.medical(language)), "S2 [\(language)]: \(text)")
+        // the card in H5 leaves the how-to out: it is here, before the user agrees
+        #expect(Self.reads(text, language == "tr" ? "nasıl yapılır" : "how to do it"), "S2 [\(language)]: \(text)")
+        #expect(Self.reads(text, "2×2") || Self.reads(text, "2x2"), "S2 [\(language)]: \(text)")
+        #expect(Self.reads(text, language == "tr" ? "alan güvenli" : "the space is safe"), "S2 [\(language)]: \(text)")
     }
 
     @Test(arguments: languages) func settingsShowTheMedicalNotice(_ language: String) async throws {
@@ -94,7 +100,7 @@ import Vision
         let without = try await Self.shownText(library, language: language)
         #expect(!Self.reads(without, "kcal") && Self.reads(without, tr ? "kilonu girersen" : "enter your weight"), "H5 [\(language)]: \(without)")
         let burpee = try #require(packs.first)
-        #expect(MoveRow.spoken(burpee, weightKg: 70).contains("kcal") && !MoveRow.spoken(burpee).contains("kcal"))
+        #expect(MoveTile.spoken(burpee, weightKg: 70).contains("kcal") && !MoveTile.spoken(burpee).contains("kcal"))
     }
 
     /// O3 asks whose figure shows the movements (specs/04 "Sporcu figürü").
@@ -110,7 +116,8 @@ import Vision
     @Test(arguments: languages) func tidiedScreens(_ language: String) async throws {
         let tr = language == "tr"
         let home = try await Self.shownText(RootView(), language: language, size: CGSize(width: 393, height: 1500))
-        #expect(Self.reads(home, tr ? "hareketler" : "moves") && Self.reads(home, tr ? "çekirdek" : "core"), "H1 [\(language)]: \(home)")
+        #expect(Self.reads(home, tr ? "diğer antrenmanlar" : "other workouts") && Self.reads(home, tr ? "antrenmanlarım" : "my workouts"), "H1 [\(language)]: \(home)")
+        #expect(Self.reads(home, tr ? "refleks çalış" : "train reflexes"), "H1 [\(language)]: \(home)")
         #expect(!Self.reads(home, tr ? "taslak" : "draft"))
         let progress = try await Self.shownText(ProgressHome(), language: language)
         #expect(Self.reads(progress, tr ? "duruş gözlemi" : "posture observation"), "G1 [\(language)]: \(progress)")
@@ -129,5 +136,64 @@ import Vision
                                               size: CGSize(width: 393, height: 1300))
         #expect(Self.reads(result, tr ? "belirgin fark" : "marked") || Self.reads(result, "clear"), "P3 [\(language)]: \(result)")
         #expect(Self.reads(result, tr ? "sağlık değerlendirmesi değildir" : "not a health"), "P3 [\(language)]: \(result)")
+    }
+
+    /// H1 and G1 with a history (specs/12): the last set's median and level, the earlier weeks' range, this week's count.
+    @Test(arguments: languages) func pagesWithAHistory(_ language: String) async throws {
+        let tr = language == "tr"
+        let store = try SoloStore.container(inMemory: true)
+        let make = ProgressStatsTests()
+        let week = 7 * 86_400.0, now = Date()
+        let set = [455.0, 430, 468, 410, 398, 442, 425, 377, 412, 520, 405, 391, 408, 402, 436]
+        for (back, ms) in [(1, 429.0), (2, 424), (3, 440), (5, 452)] {
+            try make.session(store, at: now.addingTimeInterval(-Double(back) * week), reflex: (1, [(.correct, ms), (.wrong, ms)]))
+        }
+        try make.session(store, at: now.addingTimeInterval(-3 * week), technique: ("slip_left", [(.valid, []), (.valid, []), (.faulty, ["guard_drop"])]))
+        try make.session(store, at: now, reflex: (1, set.map { (.correct, $0) }))
+        // text recognition misreads the compressed large digits ("112"): the value is checked in the data, the picture for its last two
+        let newest = try store.mainContext.fetch(FetchDescriptor<StoredSession>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)]))
+        #expect(ProgressStats.lastReflex(newest)?.medianMs == 412)
+        let home = try await Self.shownText(RootView(), language: language, size: CGSize(width: 393, height: 1500), store: store, name: "home", dark: true)
+        #expect(Self.reads(home, "12") && Self.reads(home, tr ? "seviye 1" : "level 1"), "H1 [\(language)]: \(home)")
+        #expect(Self.reads(home, tr ? "son setteki 15" : "last set's 15") || Self.reads(home, "15"), "H1 [\(language)]: \(home)")
+        let progress = try await Self.shownText(ProgressHome(), language: language, size: CGSize(width: 393, height: 1500), store: store, name: "progress", dark: true)
+        #expect(Self.reads(progress, "12") && Self.reads(progress, "424") && Self.reads(progress, "452"), "G1 [\(language)]: \(progress)")
+    }
+
+    /// AC-10.6: the notice is read without scrolling on the smallest screen and with the phone on its side.
+    @Test(arguments: languages) func theMedicalNoticeNeedsNoScrolling(_ language: String) async throws {
+        for (name, size) in [("s2-small", CGSize(width: 375, height: 667)), ("s2-wide", CGSize(width: 667, height: 375))] {
+            let model = TrainingModel(single: try #require(ExerciseCatalog.pack("slip_left")),
+                                      source: SequenceFrameSource(sequence: try FakeCameraTests.slips(), clock: ManualClock()), clock: ManualClock())
+            defer { model.close() }
+            let text = try await Self.shownText(TrainingView(model), language: language, size: size, name: name)
+            #expect(Self.reads(text, Self.medical(language)), "\(name) [\(language)]: \(text)")
+        }
+    }
+
+    /// T1 and T2 with the fake camera: the move's name and set beside the counter.
+    @Test func theLiveSetShowsItsMove() async throws {
+        let seq = try FakeCameraTests.slips()
+        let pack = try #require(ExerciseCatalog.pack("slip_left"))
+        let clock = ManualClock(startMs: 5_000_000)
+        let source = SequenceFrameSource(sequence: seq, clock: clock)
+        let model = TrainingModel(single: pack, source: source, clock: clock)
+        defer { model.close() }
+        await model.confirmSpace()
+        func run(until done: () -> Bool) {
+            for _ in 0..<Int(60 * seq.fps) where !done() {
+                clock.advance(byMs: 1000 / seq.fps)
+                source.pump()
+                model.tick()
+            }
+        }
+        run { model.state == .ready }
+        _ = try await Self.shownText(TrainingView(model), language: "tr", name: "t1")
+        model.act(.start)
+        run { model.snapshot.counted >= 2 }
+        for (name, size) in [("t2", CGSize(width: 393, height: 852)), ("t2-wide", CGSize(width: 852, height: 393))] {
+            let text = try await Self.shownText(TrainingView(model), language: "tr", size: size, name: name)
+            #expect(Self.reads(text, "set 1/"), "\(name): \(text)")
+        }
     }
 }

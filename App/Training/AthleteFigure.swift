@@ -230,7 +230,7 @@ struct FigurePicker: SwiftUI.View {
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity)
-                    .background(Theme.accent.opacity(on ? 0.22 : 0.08), in: .rect(cornerRadius: 14))
+                    .background(Theme.quietSurface, in: .rect(cornerRadius: 14))
                     .overlay { if on { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.accent, lineWidth: 2) } }
                     .contentShape(.rect)
                 }

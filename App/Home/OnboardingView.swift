@@ -31,6 +31,7 @@ struct OnboardingView: SwiftUI.View {
                     .padding(24)
                     .frame(maxWidth: 560, alignment: .leading)
             }
+            .background(Theme.pageBackground)
             .safeAreaInset(edge: .bottom) { footer.padding() }
         }
     }
@@ -38,13 +39,13 @@ struct OnboardingView: SwiftUI.View {
     @ViewBuilder private var page: some SwiftUI.View {
         switch step {
         case .welcome:
-            Text(AppBrand.name).font(.largeTitle.bold())
+            Text(AppBrand.name).font(.display(64))
             Text("onboarding.welcome.line").font(.title3)
             Button("onboarding.language") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
         case .safety:
-            Text("onboarding.safety.title").font(.title.bold())
+            Text("onboarding.safety.title").font(.display(40))
             Label("onboarding.safety.camera", systemImage: "lock.shield")
             Label("training.safety.medical", systemImage: "cross.case")
             Toggle("onboarding.safety.adult", isOn: $adult)
@@ -62,7 +63,7 @@ struct OnboardingView: SwiftUI.View {
             }
             if answers.contains(true) { Text("onboarding.health.advice").font(.callout.bold()).foregroundStyle(.orange) }
         case .stance:
-            Text("onboarding.stance.title").font(.title.bold())
+            Text("onboarding.stance.title").font(.display(40))
             Picker("onboarding.stance.title", selection: $stance) {
                 Text("stance.orthodox").tag("orthodox")
                 Text("stance.southpaw").tag("southpaw")
@@ -73,7 +74,7 @@ struct OnboardingView: SwiftUI.View {
             FigurePicker(figure: $figure)
             Text("onboarding.stance.later").font(.caption).foregroundStyle(.secondary)
         case .level:
-            Text("onboarding.level.title").font(.title.bold())
+            Text("onboarding.level.title").font(.display(40))
             Picker("onboarding.level.title", selection: $years) {
                 Text("level.beginner").tag("beginner")
                 Text("level.intermediate").tag("intermediate")
@@ -88,20 +89,20 @@ struct OnboardingView: SwiftUI.View {
             }
             .pickerStyle(.inline)
         case .weight:
-            Text("onboarding.weight.title").font(.title.bold())
+            Text("onboarding.weight.title").font(.display(40))
             Text("onboarding.weight.why").font(.callout)
             TextField("onboarding.weight.placeholder", text: $weightText).keyboardType(.decimalPad).textFieldStyle(.roundedBorder)
         case .health:
-            Text("onboarding.healthkit.title").font(.title.bold())
+            Text("onboarding.healthkit.title").font(.display(40))
             Text("onboarding.healthkit.body").font(.callout)
             Button("onboarding.healthkit.allow") {
                 Task { _ = await LiveHealthStore().requestAuthorization() }
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(AccentButtonStyle())
             .disabled(!LiveHealthStore.isAvailable)
             Text("onboarding.healthkit.later").font(.caption).foregroundStyle(.secondary)
         case .camera:
-            Text("onboarding.camera.title").font(.title.bold())
+            Text("onboarding.camera.title").font(.display(40))
             Text("onboarding.camera.body").font(.callout)
             Button("onboarding.camera.allow") {
                 Task {
@@ -109,12 +110,12 @@ struct OnboardingView: SwiftUI.View {
                     cameraAsked = true
                 }
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(AccentButtonStyle())
             if cameraAsked, AVCaptureDevice.authorizationStatus(for: .video) != .authorized {
                 Text("training.camera.denied").font(.callout).foregroundStyle(.orange)
             }
         case .first:
-            Text("onboarding.first.title").font(.title.bold())
+            Text("onboarding.first.title").font(.display(40))
             Text("onboarding.first.body").font(.callout)
         }
     }
@@ -139,7 +140,7 @@ struct OnboardingView: SwiftUI.View {
                 Button("onboarding.not_now") { next() }
             }
             Button(step == .first ? "onboarding.finish" : "onboarding.next") { next() }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(AccentButtonStyle())
                 .disabled(!canGoOn)
         }
         .frame(minHeight: 44)

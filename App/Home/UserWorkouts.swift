@@ -123,18 +123,14 @@ struct MyWorkoutsSection: SwiftUI.View {
 
     var body: some SwiftUI.View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(title: "mine.title", symbol: "person.crop.square")
-            HStack(spacing: 12) {
-                Button(action: create) { Label("mine.create", systemImage: "plus") }.buttonStyle(AccentButtonStyle())
-                Button(action: wizard) { Label("mine.wizard", systemImage: "wand.and.stars") }.buttonStyle(QuietButtonStyle())
-            }
+            SectionTitle(title: "mine.title")
             if records.isEmpty {
-                Text("mine.empty").font(.callout).foregroundStyle(.secondary)
+                Text("mine.empty").font(.callout).foregroundStyle(Theme.muted)
             }
             ForEach(records) { r in
                 let w = UserWorkoutLibrary.workout(r)
                 let startable = w.map { UserWorkoutLibrary.isStartable($0, packs: packIds) } ?? false
-                Button { if let w, startable { start(w) } } label: { MyWorkoutCard(record: r, workout: w, startable: startable) }
+                Button { if let w, startable { start(w) } } label: { MyWorkoutRow(record: r, workout: w, startable: startable) }
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button { edit(r) } label: { Label("mine.edit", systemImage: "pencil") }
@@ -142,6 +138,11 @@ struct MyWorkoutsSection: SwiftUI.View {
                     }
                     .accessibilityAction(named: Text("mine.edit")) { edit(r) }
                     .accessibilityAction(named: Text("mine.delete")) { deleting = r }
+                Divider().overlay(Theme.line)
+            }
+            HStack(spacing: 10) {
+                Button(action: create) { Label("mine.create", systemImage: "plus") }.buttonStyle(QuietButtonStyle(wide: true))
+                Button(action: wizard) { Label("mine.wizard", systemImage: "wand.and.stars") }.buttonStyle(QuietButtonStyle(wide: true))
             }
         }
         .confirmationDialog("mine.delete.confirm", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
@@ -154,37 +155,23 @@ struct MyWorkoutsSection: SwiftUI.View {
     }
 }
 
-struct MyWorkoutCard: SwiftUI.View {
+struct MyWorkoutRow: SwiftUI.View {
     let record: CustomWorkoutRecord
     let workout: Workout?
     let startable: Bool
 
     var body: some SwiftUI.View {
-        HStack(spacing: 14) {
-            Image(systemName: record.source == "wizard" ? "wand.and.stars" : "list.bullet.rectangle")
-                .font(.title2).foregroundStyle(Theme.accent).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(record.name).font(.headline).lineLimit(2)
+        VStack(alignment: .leading, spacing: 4) {
+            WorkoutRow(name: record.name, move: workout?.figureMove, dimmed: !startable) {
                 if let w = workout {
-                    HStack(spacing: 10) {
-                        Label("list.workout.minutes \(w.estimatedMinutes)", systemImage: "clock")
-                        Label("mine.moves \(max(0, w.blocks.count - 2))", systemImage: "figure.mixed.cardio")
-                    }
-                    .font(.caption).foregroundStyle(.secondary)
+                    Text("list.workout.minutes \(w.estimatedMinutes)")
+                    Text("mine.moves \(max(0, w.blocks.count - 2))")
                 }
-                if !startable {
-                    Text("mine.missing").font(.caption).foregroundStyle(.orange)
-                }
+                if record.source == "wizard" { Image(systemName: "wand.and.stars").accessibilityHidden(true) }
             }
-            Spacer(minLength: 0)
-            if startable { Image(systemName: "play.fill").foregroundStyle(Theme.accent).accessibilityHidden(true) }
+            if !startable { Text("mine.missing").font(.caption).foregroundStyle(.orange) }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.cardSurface, in: .rect(cornerRadius: Theme.cornerRadius))
-        .contentShape(.rect(cornerRadius: Theme.cornerRadius))
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(startable ? .isButton : [])
     }
 }
 
@@ -293,10 +280,8 @@ struct BuilderRow: SwiftUI.View {
     var body: some SwiftUI.View {
         HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8).fill(Theme.accent.opacity(0.10))
-                if let demo = ExerciseCatalog.demo(for: item.exerciseId) {
-                    DemoPanel(demo: demo, guides: [], mirrored: false, showsExtra: false, ink: .primary, stillWhenReduced: true).padding(3)
-                }
+                RoundedRectangle(cornerRadius: 8).fill(Theme.quietSurface)
+                MoveFigure(id: item.exerciseId).padding(3)
             }
             .frame(width: 44, height: 44)
             .accessibilityHidden(true)
@@ -447,7 +432,7 @@ struct WorkoutWizardView: SwiftUI.View {
                     HStack {
                         label(v).foregroundStyle(.primary)
                         Spacer()
-                        if selection.wrappedValue == v { Image(systemName: "checkmark").foregroundStyle(Theme.accent) }
+                        if selection.wrappedValue == v { Image(systemName: "checkmark").foregroundStyle(Theme.accentText) }
                     }
                 }
                 .accessibilityAddTraits(selection.wrappedValue == v ? .isSelected : [])

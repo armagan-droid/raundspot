@@ -11,9 +11,9 @@ struct PostureSection: SwiftUI.View {
     let measure: () -> Void
 
     var body: some SwiftUI.View {
-        Section("posture.title") {
+        Section {
             HStack(spacing: 14) {
-                Image(systemName: "figure.stand").font(.title).foregroundStyle(Theme.accent).frame(width: 36).accessibilityHidden(true)
+                Image(systemName: "figure.stand").font(.title).foregroundStyle(Theme.accentText).frame(width: 36).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     if let last = records.first {
                         Text("posture.last \(last.takenAt.formatted(date: .abbreviated, time: .omitted))").font(.headline)
@@ -30,7 +30,7 @@ struct PostureSection: SwiftUI.View {
             if !records.isEmpty {
                 NavigationLink("posture.history") { PostureHistory() }
             }
-        }
+        } header: { PlainHeader("posture.title") }
     }
 }
 
@@ -116,7 +116,7 @@ struct PostureFlowView: SwiftUI.View {
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(Self.steps.indices, id: \.self) { i in
                             HStack(spacing: 12) {
-                                Text(verbatim: "\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(.white)
+                                Text(verbatim: "\(i + 1)").font(.headline.monospacedDigit()).foregroundStyle(Theme.onAccent)
                                     .frame(width: 28, height: 28).background(Theme.accent, in: .circle)
                                 Text(Self.steps[i])
                             }
@@ -150,10 +150,9 @@ struct PostureFlowView: SwiftUI.View {
         .background(Theme.pageBackground)
         .safeAreaInset(edge: .bottom) {
             let ready = checks.count == Self.prepItems.count
-            Button { Task { await model.begin() } } label: { Label("posture.start", systemImage: "play.fill").frame(maxWidth: .infinity) }
-                .buttonStyle(AccentButtonStyle())
+            Button { Task { await model.begin() } } label: { Label("posture.start", systemImage: "play.fill") }
+                .buttonStyle(AccentButtonStyle(wide: true))
                 .disabled(!ready)
-                .opacity(ready ? 1 : 0.45)
                 .padding(.horizontal, 20).padding(.vertical, 12)
                 .background(.bar)
         }
@@ -165,7 +164,7 @@ struct PostureFlowView: SwiftUI.View {
         let on = checks.contains(i)
         return Button { if on { checks.remove(i) } else { checks.insert(i) } } label: {
             HStack(spacing: 12) {
-                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(on ? Theme.accent : .secondary)
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(on ? Theme.accentText : .secondary)
                     .accessibilityHidden(true)
                 Text(Self.prepItems[i]).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)

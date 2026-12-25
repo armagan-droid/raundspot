@@ -25,7 +25,7 @@ enum LibraryGroup: String, CaseIterable, Identifiable {
         }
     }
 
-    /// H1's tiles in order; empty groups left out (AC-12.8).
+    /// H5's group buttons in order; empty groups left out (AC-12.8).
     static func tiles(_ packs: [LoadedRulePack]) -> [(group: LibraryGroup, count: Int)] {
         allCases.filter { $0 != .all }.compactMap { g in
             let n = packs.filter { of($0.pack.id) == g }.count
@@ -88,67 +88,68 @@ struct MoveLibrary: SwiftUI.View {
     @State private var query = ""
     @State private var picked: [String] = []
     @Environment(\.estimateWeightKg) private var weightKg
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some SwiftUI.View {
         let shown = MoveLibraryFilter.filter(packs, group: group, view: view, query: query)
-        List {
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        ForEach(LibraryGroup.allCases) { g in
+                        ForEach([.all] + LibraryGroup.tiles(packs).map(\.group)) { g in
                             Button { group = g } label: {
-                                Text(g.title).font(.subheadline.weight(group == g ? .semibold : .regular))
-                                    .padding(.horizontal, 12).padding(.vertical, 6)
-                                    .background(group == g ? Theme.accent.opacity(0.25) : Color.secondary.opacity(0.12), in: .capsule)
+                                Text(g.title).font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(group == g ? Theme.pageBackground : .primary)
+                                    .padding(.horizontal, 16).frame(minHeight: 44)
+                                    .background(group == g ? Color.primary : Theme.quietSurface, in: .capsule)
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(group == g ? .isSelected : [])
                         }
                     }
+                    .padding(.horizontal, Theme.margin)
                 }
-                Picker("library.view", selection: $view) {
-                    ForEach(LibraryView.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-            }
-            Section {
-                if shown.isEmpty {
-                    Text("library.empty").foregroundStyle(.secondary)
-                }
-                ForEach(shown, id: \.pack.id) { loaded in
-                    if picking != nil {
+                .padding(.horizontal, -Theme.margin)
+                Text(shown.isEmpty ? "library.empty" : "library.count \(shown.count)").font(.subheadline).foregroundStyle(Theme.muted)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 12) {
+                    ForEach(shown, id: \.pack.id) { loaded in
                         let on = picked.contains(loaded.pack.id)
-                        Button { picked = MovePicks.toggle(picked, loaded.pack.id, limit: pickLimit) } label: {
-                            HStack {
-                                MoveRow(loaded: loaded)
-                                Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                    .font(.title3).foregroundStyle(on ? Theme.accent : .secondary).accessibilityHidden(true)
-                            }
-                        }
+                        Button {
+                            if picking == nil { start(loaded) } else { picked = MovePicks.toggle(picked, loaded.pack.id, limit: pickLimit) }
+                        } label: { MoveTile(loaded: loaded, picked: picking == nil ? nil : on) }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
-                    } else {
-                        Button { start(loaded) } label: { MoveRow(loaded: loaded) }
-                            .buttonStyle(.plain)
                     }
                 }
-            } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     if !shown.isEmpty { Text(weightKg == nil ? "energy.no_weight" : "energy.explain") }
                     if shown.contains(where: { $0.pack.status == .draft }) { Text("library.draft_note") }
                 }
+                .font(.footnote).foregroundStyle(Theme.muted)
             }
+            .padding(.horizontal, Theme.margin)
+            .padding(.bottom, 20)
         }
-        .searchable(text: $query, prompt: Text("library.search"))
-        .navigationTitle(Text("library.title"))
+        .background(Theme.pageBackground)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("library.search"))
+        .navigationTitle(Text("home.moves"))
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Menu {
+                    Picker("library.view", selection: $view) {
+                        ForEach(LibraryView.allCases) { Text($0.title).tag($0) }
+                    }
+                } label: {
+                    Label("library.view", systemImage: view == .all ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
+                }
+            }
             if let picking {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("library.add \(picked.count)") { picking(picked) }.disabled(picked.isEmpty)
                 }
             } else if let create {
                 ToolbarItem(placement: .primaryAction) {
-                    Button(action: create) { Label("builder.title", systemImage: "plus.rectangle.on.rectangle") }
+                    Button(action: create) { Label("builder.title", systemImage: "plus") }
                 }
             }
         }
@@ -167,37 +168,37 @@ enum MovePicks {
     }
 }
 
-/// One H5 row: small demo, name, short how-to, view and labels.
-struct MoveRow: SwiftUI.View {
+/// One H5 card: the move's figure, name, view, calorie estimate and label; the how-to is on S2 and T1.
+struct MoveTile: SwiftUI.View {
     let loaded: LoadedRulePack
+    /// nil outside the picking mode.
+    var picked: Bool?
     @Environment(\.estimateWeightKg) private var weightKg
 
     var body: some SwiftUI.View {
-        let front = loaded.pack.camera.views.contains(.front)
-        HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10).fill(Theme.accent.opacity(0.10))
-                if let demo = ExerciseCatalog.demo(for: loaded.pack.id) {
-                    DemoPanel(demo: demo, guides: [], mirrored: false, showsExtra: false, ink: .primary, stillWhenReduced: true).padding(4)
+        VStack(alignment: .leading, spacing: 10) {
+            MoveFigure(id: loaded.pack.id, ghost: true)
+                .frame(maxWidth: .infinity).frame(height: 156)
+                .overlay(alignment: .topTrailing) {
+                    if let picked {
+                        Image(systemName: picked ? "checkmark.circle.fill" : "circle")
+                            .font(.title2).foregroundStyle(picked ? Theme.accentText : Theme.muted)
+                    }
                 }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Lang.text(loaded.pack.name)).font(.headline).multilineTextAlignment(.leading)
+                Text(loaded.pack.camera.views.contains(.front) ? "list.view.front" : "list.view.side").font(.footnote).foregroundStyle(Theme.muted)
+                if let n = MoveEnergyLabel.tenMinutes(loaded.pack.id, weightKg: weightKg) {
+                    Text("energy.ten_minutes \(n)").font(.caption).foregroundStyle(Theme.muted)
+                }
+                if ExerciseCatalog.trial.contains(loaded.pack.id) { Pill(text: "list.trial", color: .orange).padding(.top, 4) }
             }
-            .frame(width: 64, height: 64)
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(Lang.text(loaded.pack.name)).font(.headline)
-                if let how = loaded.pack.howTo {
-                    Text(Lang.text(how)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                }
-                HStack(spacing: 6) {
-                    Label(front ? "list.view.front" : "list.view.side", systemImage: front ? "person.fill" : "figure.walk")
-                        .font(.caption).foregroundStyle(.secondary)
-                    if ExerciseCatalog.trial.contains(loaded.pack.id) { Pill(text: "list.trial", color: .orange) }
-                }
-                MoveEnergyLabel(exerciseId: loaded.pack.id)
-            }
-            Spacer(minLength: 0)
         }
-        .contentShape(.rect)
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Theme.cardSurface, in: .rect(cornerRadius: Theme.cornerRadius))
+        .overlay { if picked == true { RoundedRectangle(cornerRadius: Theme.cornerRadius).strokeBorder(Theme.accent, lineWidth: 2) } }
+        .contentShape(.rect(cornerRadius: Theme.cornerRadius))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(Self.spoken(loaded, weightKg: weightKg)))
         .accessibilityAddTraits(.isButton)

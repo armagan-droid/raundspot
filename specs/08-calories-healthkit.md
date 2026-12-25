@@ -81,7 +81,7 @@ Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 
 ## Gösterim
 - "≈ 135 kcal (tahmin)" — 5'e yuvarlanır. Altında yöntem. Dokununca açıklama: "Kalori; hareket türü, süre ve kilona göre tahmin edilir. Gerçek değer kişiden kişiye değişir."
-- **Hareket başına (T8.31):** H5 satırlarında ve H6/H7 hareket satırlarında "10 dk ≈ 35 kcal (tahmin)": hareketin on aktif dakikası için net değer, `(MET − 1) × kilo / 6`, 5'e yuvarlanır (en az 5). Dinlenme dahil değildir. "kcal/dk" yazılmaz (AC-6.12: hız birimi gösterilmez). Kilo "Kilo" bölümündeki sırayla alınır; H7 önizlemesinde sihirbaza girilen kilo kullanılır. Kilo yoksa satırda değer yoktur; H5 listesinin altında bir kez "Kilonu girersen kalori tahmini görürsün." yazar. Kilo varsa aynı yerde kalori açıklaması yazar.
+- **Hareket başına (T8.31):** H5 kartlarında ve H6/H7 hareket satırlarında "10 dk ≈ 35 kcal (tahmin)": hareketin on aktif dakikası için net değer, `(MET − 1) × kilo / 6`, 5'e yuvarlanır (en az 5). Dinlenme dahil değildir. "kcal/dk" yazılmaz (AC-6.12: hız birimi gösterilmez). Kilo "Kilo" bölümündeki sırayla alınır; H7 önizlemesinde sihirbaza girilen kilo kullanılır. Kilo yoksa satırda değer yoktur; H5 listesinin altında bir kez "Kilonu girersen kalori tahmini görürsün." yazar. Kilo varsa aynı yerde kalori açıklaması yazar.
 - Haftalık özette toplam aktif kalori; grafik yok (MVP).
 
 ## Kabul kriterleri
@@ -93,7 +93,7 @@ Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 - AC-8.6: HealthKit izni reddedilince hiçbir akış kesilmez (UI testi).
 - AC-8.7: Her kalori gösteriminde "tahmin" ibaresi vardır (snapshot testi).
 - AC-8.8: Her şablonun `moves` tablosunda bir satırı vardır ve tabloda şablonsuz satır yoktur (`validate` ve test). Hareketli bir set kendi MET değeriyle, satırı olmayan hareket segmentin değeriyle hesaplanır; dinlenmesiz art arda gelen iki farklı hareket ayrı segmenttir (birim testi).
-- AC-8.9: H5 satırı kilo varken "10 dk ≈ … kcal (tahmin)" / "10 min ≈ … kcal (estimate)" gösterir ve VoiceOver'da okur; kilo yokken değer göstermez (uygulama testi, TR ve EN).
+- AC-8.9: H5 kartı kilo varken "10 dk ≈ … kcal (tahmin)" / "10 min ≈ … kcal (estimate)" gösterir ve VoiceOver'da okur; kilo yokken değer göstermez (uygulama testi, TR ve EN).
 
 ## Açık sorular
 1. Refleks seti MET değeri (7,8) varsayımdır; pilotta nabız bandı takan birkaç kullanıcıyla kontrol edilmeli.
