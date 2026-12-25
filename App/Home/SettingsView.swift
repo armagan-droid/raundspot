@@ -43,6 +43,8 @@ struct SettingsView: SwiftUI.View {
                 }
                 #endif
             }
+            .scrollContentBackground(.hidden)
+            .background(Theme.pageBackground)
             .navigationTitle(Text("tab.settings"))
             .confirmationDialog("settings.delete_all.confirm", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("settings.delete_all", role: .destructive) { try? DataPortability.deleteAll(context) }

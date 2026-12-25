@@ -6,7 +6,7 @@ enum AppStart {
     static func needsOnboarding(profiles: [Profile]) -> Bool { profiles.first?.adultConfirmedAt == nil }
 }
 
-/// The first launch (O1–O9), then the tabs: Antrenman · İlerleme · Ayarlar (specs/12 "Gezinme").
+/// The first launch (O1–O9), then the tabs: Bugün · Hareketler · İlerleme · Ayarlar (specs/12 "Gezinme").
 struct AppRoot: SwiftUI.View {
     @Query private var profiles: [Profile]
 
@@ -18,11 +18,7 @@ struct AppRoot: SwiftUI.View {
         if AppStart.needsOnboarding(profiles: profiles) {
             OnboardingView()
         } else {
-            TabView {
-                RootView().tabItem { Label("tab.training", systemImage: "figure.boxing") }
-                ProgressHome().tabItem { Label("tab.progress", systemImage: "chart.line.uptrend.xyaxis") }
-                SettingsView().tabItem { Label("tab.settings", systemImage: "gearshape") }
-            }
+            RootView()
         }
     }
 }

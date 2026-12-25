@@ -14,6 +14,7 @@ struct GymSpotSoloApp: App {
     }()
 
     init() {
+        Theme.styleNavigationTitles()
         #if RECORDING_MODE
         RecordingFeature.link()
         #endif
@@ -22,7 +23,7 @@ struct GymSpotSoloApp: App {
     var body: some Scene {
         WindowGroup {
             AppRoot()
-                .tint(Theme.accent)
+                .tint(Theme.accentText)
         }
         .modelContainer(store)
     }

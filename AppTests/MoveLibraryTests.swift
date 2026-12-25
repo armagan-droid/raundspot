@@ -3,7 +3,7 @@ import SoloEngine
 import Testing
 @testable import GymSpotSolo
 
-/// AC-12.9: the movement library (H5) and H1's tiles per group.
+/// AC-12.9: the movement library (H5) and its group buttons.
 @MainActor @Suite("Movement library (AC-12.9)") struct MoveLibraryTests {
     private let packs = ExerciseCatalog.load()
 
@@ -46,13 +46,13 @@ import Testing
 
     @Test func trialTemplatesAreLabelled() throws {
         let burpee = try #require(packs.first { $0.pack.id == "burpee" })
-        #expect(MoveRow.spoken(burpee).contains(String(localized: "list.trial")))
+        #expect(MoveTile.spoken(burpee).contains(String(localized: "list.trial")))
         let squat = try #require(packs.first { $0.pack.id == "squat" })
-        #expect(!MoveRow.spoken(squat).contains(String(localized: "list.trial")))
+        #expect(!MoveTile.spoken(squat).contains(String(localized: "list.trial")))
     }
 
-    /// AC-12.8: H1's tiles cover every template once, in order, without empty groups.
-    @Test func homeTilesCoverEveryTemplate() {
+    /// AC-12.8: H5's group buttons cover every template once, in order, without empty groups.
+    @Test func groupButtonsCoverEveryTemplate() {
         let tiles = LibraryGroup.tiles(packs)
         #expect(tiles.map(\.group) == [.eskiv, .strikes, .legs, .push, .core, .cardio])
         #expect(tiles.map(\.count).reduce(0, +) == packs.count)
@@ -60,7 +60,7 @@ import Testing
     }
 
     @Test func libraryTextsAreTranslated() throws {
-        let keys = ["home.all %lld", "home.moves", "library.draft_note", "library.title", "library.search", "library.empty", "library.all", "library.group.eskiv",
+        let keys = ["library.count %lld", "home.moves", "library.draft_note", "library.search", "library.empty", "library.all", "library.group.eskiv",
                     "library.view", "list.trial", "home.strikes"]
         for lang in ["tr", "en"] {
             let path = try #require(Bundle.main.path(forResource: lang, ofType: "lproj"), "\(lang)")

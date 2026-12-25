@@ -1,5 +1,6 @@
 import Foundation
 import SoloEngine
+import SwiftUI
 import Testing
 @testable import GymSpotSolo
 
@@ -48,13 +49,72 @@ import Testing
 
     @Test func aMoveRowReadsAsOneSentence() throws {
         let squat = try #require(packs.first { $0.pack.id == "squat" })
-        let spoken = MoveRow.spoken(squat)
+        let spoken = MoveTile.spoken(squat)
         #expect(spoken.contains(Lang.text(squat.pack.name)) && spoken.split(separator: ",").count >= 2)
+    }
+
+    /// AC-12.13: today's workout and the reflex card are not repeated below; every ready-made workout starts from one place.
+    @Test func everyWorkoutIsOnTheHomeOnce() throws {
+        let workouts = ExerciseCatalog.workouts(packs)
+        let byId = Dictionary(uniqueKeysWithValues: packs.map { ($0.pack.id, $0) })
+        for last in [nil, "single_squat", "user_gone"] + workouts.map(\.id) as [String?] {
+            let today = try #require(HomeSuggestion.pick(last: last, workouts: workouts, packs: byId))
+            var ids = HomeSuggestion.others(than: today, workouts: workouts).map(\.id) + ["refleks"]
+            if case .workout(let w) = today, w.id != "refleks" { ids.append(w.id) }
+            #expect(ids.sorted() == workouts.map(\.id).sorted(), "\(last ?? "first launch")")
+            #expect(ExerciseCatalog.demo(for: today.figureMove) != nil)
+        }
+    }
+
+    /// AC-12.13: one part per block, wider for longer ones; a figure for every workout.
+    @Test func theStripHasAPartPerBlock() {
+        for w in ExerciseCatalog.workouts(packs) {
+            let parts = WorkoutStrip.parts(w)
+            #expect(parts.count == w.blocks.count && parts.allSatisfy { $0.minutes >= 1 }, "\(w.id)")
+            #expect(parts.first?.kind == .easy && parts.last?.kind == .easy, "\(w.id)")
+            #expect(parts.contains { $0.kind == .reflex } == w.blocks.contains { $0.kind == "reflex" })
+            #expect(ExerciseCatalog.demo(for: w.figureMove) != nil, "\(w.id)")
+        }
+        for p in packs { #expect(ExerciseCatalog.demo(for: p.pack.id) != nil, "\(p.pack.id)") }
+    }
+
+    /// The large title never breaks a word: every ready-made and move name, both languages, narrow and wide phones.
+    @Test func largeTitlesKeepTheirWordsWhole() {
+        let names = ExerciseCatalog.workouts(packs).flatMap { [$0.name.tr, $0.name.en] } + packs.flatMap { [$0.pack.name.tr, $0.pack.name.en] }
+        for width in [167.0, 176, 200] {
+            for name in names {
+                let font = Font(DisplayTitle.font(DisplayTitle.size(name, width: width, largest: 84)))
+                for word in name.split(separator: " ") {
+                    let w = LiveLayoutTests.idealSize(Text(verbatim: String(word)).font(font).fixedSize()).width
+                    #expect(w <= width, "\(name): \(word) is \(w) wide, room \(width)")
+                }
+            }
+        }
+    }
+
+    /// AC-12.12: WCAG contrast of the texts on accent, page and card, in dark and light.
+    @Test func textColorsAreReadable() {
+        func lum(_ c: Color, _ s: UIUserInterfaceStyle) -> Double {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(c).resolvedColor(with: UITraitCollection(userInterfaceStyle: s)).getRed(&r, green: &g, blue: &b, alpha: &a)
+            let l = [r, g, b].map { $0 <= 0.03928 ? Double($0) / 12.92 : pow((Double($0) + 0.055) / 1.055, 2.4) }
+            return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
+        }
+        for s in [UIUserInterfaceStyle.dark, .light] {
+            func ratio(_ a: Color, _ b: Color) -> Double { (max(lum(a, s), lum(b, s)) + 0.05) / (min(lum(a, s), lum(b, s)) + 0.05) }
+            #expect(ratio(Theme.onAccent, Theme.accent) >= 4.5 && ratio(Theme.onWarning, Theme.warning) >= 4.5)
+            for ground in [Theme.pageBackground, Theme.cardSurface] {
+                #expect(ratio(Theme.accentText, ground) >= 4.5 && ratio(Theme.muted, ground) >= 4.5, "\(s.rawValue)")
+            }
+        }
     }
 
     /// The home's texts are in the String Catalog in both languages (specs/00 rule 8).
     @Test func homeTextsAreTranslated() throws {
-        let keys = ["home.strikes", "home.start", "home.reflex.ms", "home.reflex.last", "home.blocks %lld", "progress.stat.week", "progress.stat.rt", "progress.stat.hits"]
+        let keys = ["home.strikes", "home.start", "home.reflex.ms", "home.reflex.last", "home.blocks %lld", "progress.stat.hits", "home.other", "home.strip.easy",
+                    "home.strip.accessibility %lld", "home.reflex.start %lld", "home.reflex.cues %lld", "tab.today", "training.safety.title",
+                    "training.safety.phone", "training.safety.how", "training.finish.ask", "training.finish.workout", "progress.week.count %lld",
+                    "progress.rt.last", "progress.rt.range %lld %lld", "progress.rt.band"]
             + ExerciseCatalog.Group.allCases.map { "home.group." + $0.rawValue }
         for lang in ["tr", "en"] {
             let path = try #require(Bundle.main.path(forResource: lang, ofType: "lproj"), "\(lang)")

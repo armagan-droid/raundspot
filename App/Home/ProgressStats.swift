@@ -61,17 +61,38 @@ enum ProgressStats {
         }
     }
 
-    /// The latest reflex set's median reaction time and hit rate (H1 reflex card, G1 tiles); sessions newest first.
-    static func lastReflex(_ sessions: [StoredSession]) -> (medianMs: Int?, hitRate: Double?)? {
+    /// The latest reflex set (H1 reflex card, G1).
+    struct LastReflex: Equatable {
+        var medianMs: Int?
+        var hitRate: Double
+        var level: Int?
+        /// Cued by the screen: never compared with the sound's times (specs/05 "İşaret kanalı").
+        var screen: Bool
+        /// The set's cues in order; nil without a reaction time.
+        var reactions: [Int?]
+    }
+
+    /// Sessions newest first.
+    static func lastReflex(_ sessions: [StoredSession]) -> LastReflex? {
         for s in sessions {
             for b in s.blocks.sorted(by: { $0.position > $1.position }) where b.kind == "reflex" {
                 guard let set = b.sets.max(by: { $0.setIndex < $1.setIndex }), !set.trials.isEmpty else { continue }
-                let m = median(set.trials.compactMap { $0.reactionMs.map(Double.init) })
-                let hit = set.trials.filter { hits.contains($0.result) }.count
-                return (m.map { Int($0.rounded()) }, Double(hit) / Double(set.trials.count))
+                let trials = set.trials.sorted { $0.index < $1.index }
+                let m = median(trials.compactMap { $0.reactionMs.map(Double.init) })
+                return LastReflex(medianMs: m.map { Int($0.rounded()) },
+                                  hitRate: Double(trials.filter { hits.contains($0.result) }.count) / Double(trials.count), level: b.level,
+                                  screen: !(trials.first.flatMap { CueChannel(rawValue: $0.cueChannel) }?.measuresSound ?? true),
+                                  reactions: trials.map(\.reactionMs))
             }
         }
         return nil
+    }
+
+    /// The lowest and highest weekly median before this week, of one level and one cue channel; nil under two weeks (AC-12.14).
+    static func earlierRange(_ weeks: [Week], level: Int, screen: Bool) -> ClosedRange<Int>? {
+        let xs = weeks.dropLast().compactMap { (screen ? $0.screenMedianRtByLevel : $0.medianRtByLevel)[level] }.map { Int($0.rounded()) }
+        guard xs.count >= 2, let lo = xs.min(), let hi = xs.max() else { return nil }
+        return lo...hi
     }
 
     /// G3: per eskiv template over the last `days` days.

@@ -653,24 +653,6 @@
         }
       }
     },
-    "energy.method.met": {
-      "comment": "specs/08 Gösterim",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estimate: movement type and duration"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tahmin: hareket türü ve süre"
-          }
-        }
-      }
-    },
     "energy.explain": {
       "comment": "specs/08 Gösterim",
       "extractionState": "manual",
@@ -685,6 +667,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kalori; hareket türü, süre ve kilona göre tahmin edilir. Gerçek değer kişiden kişiye değişir."
+          }
+        }
+      }
+    },
+    "energy.method.met": {
+      "comment": "specs/08 Gösterim",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate: movement type and duration"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tahmin: hareket türü ve süre"
           }
         }
       }
@@ -880,24 +880,6 @@
         }
       }
     },
-    "home.all %lld": {
-      "comment": "Movement library and home groups (specs/12 H1, H5).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All (%lld)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tümü (%lld)"
-          }
-        }
-      }
-    },
     "home.blocks %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -1001,6 +983,24 @@
         }
       }
     },
+    "home.other": {
+      "comment": "H1 (3)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other workouts"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer antrenmanlar"
+          }
+        }
+      }
+    },
     "home.reflex": {
       "extractionState": "manual",
       "localizations": {
@@ -1014,6 +1014,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Refleks"
+          }
+        }
+      }
+    },
+    "home.reflex.cues %lld": {
+      "comment": "H1 (2) caption under the bars",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last set's %lld cues"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son setteki %lld işaret"
           }
         }
       }
@@ -1052,6 +1070,24 @@
         }
       }
     },
+    "home.reflex.start %lld": {
+      "comment": "H1 (2) button",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train reflexes, ~%lld min"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refleks çalış, ~%lld dk"
+          }
+        }
+      }
+    },
     "home.start": {
       "extractionState": "manual",
       "localizations": {
@@ -1083,6 +1119,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vuruş ve blok"
+          }
+        }
+      }
+    },
+    "home.strip.accessibility %lld": {
+      "comment": "H1 workout strip, VoiceOver",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout in %lld parts"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bölümlü antrenman"
+          }
+        }
+      }
+    },
+    "home.strip.easy": {
+      "comment": "H1 workout strip legend",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm-up, cool-down"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isınma, soğuma"
           }
         }
       }
@@ -1225,6 +1297,24 @@
         }
       }
     },
+    "library.count %lld": {
+      "comment": "H5, how many are shown",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Movements: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hareket"
+          }
+        }
+      }
+    },
     "library.draft_note": {
       "comment": "H5 footer while templates are draft",
       "extractionState": "manual",
@@ -1293,24 +1383,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hareket ara"
-          }
-        }
-      }
-    },
-    "library.title": {
-      "comment": "Movement library and home groups (specs/12 H1, H5).",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All movements"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tüm hareketler"
           }
         }
       }
@@ -1432,23 +1504,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "~%lld dk"
-          }
-        }
-      }
-    },
-    "list.workouts": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workouts"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antrenmanlar"
           }
         }
       }
@@ -3438,6 +3493,60 @@
         }
       }
     },
+    "progress.rt.band": {
+      "comment": "G1 chart caption",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grey band: the range of your earlier weeks"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gri bant: önceki haftalarının aralığı"
+          }
+        }
+      }
+    },
+    "progress.rt.last": {
+      "comment": "G1",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Median reaction time of your last reflex set."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son refleks setinin medyan tepki süresi."
+          }
+        }
+      }
+    },
+    "progress.rt.range %lld %lld": {
+      "comment": "G1: lowest and highest weekly median, same level and cue channel",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your earlier weeks ranged %1$lld–%2$lld ms."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki haftalarının aralığı %1$lld–%2$lld ms."
+          }
+        }
+      }
+    },
     "progress.stat.hits": {
       "extractionState": "manual",
       "localizations": {
@@ -3455,53 +3564,20 @@
         }
       }
     },
-    "progress.stat.rt": {
+    "progress.week.count %lld": {
+      "comment": "G1",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last median reaction (ms)"
+            "value": "Workouts this week: %lld"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son medyan tepki (ms)"
-          }
-        }
-      }
-    },
-    "progress.stat.week": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workouts this week"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu hafta antrenman"
-          }
-        }
-      }
-    },
-    "progress.weeks": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workouts per week (8 weeks)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Haftalık antrenman (8 hafta)"
+            "value": "Bu hafta %lld antrenman"
           }
         }
       }
@@ -8192,19 +8268,20 @@
         }
       }
     },
-    "tab.training": {
+    "tab.today": {
+      "comment": "Tab: H1",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Training"
+            "value": "Today"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Antrenman"
+            "value": "Bugün"
           }
         }
       }
@@ -8512,6 +8589,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bitir"
+          }
+        }
+      }
+    },
+    "training.finish.ask": {
+      "comment": "T2, the finish button's question",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What do you want to end?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neyi bitirmek istiyorsun?"
+          }
+        }
+      }
+    },
+    "training.finish.workout": {
+      "comment": "T2",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End workout"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antrenmanı bitir"
           }
         }
       }
@@ -8825,6 +8938,24 @@
         }
       }
     },
+    "training.safety.how": {
+      "comment": "S2, above the how-to of a single move",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to do it"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasıl yapılır"
+          }
+        }
+      }
+    },
     "training.safety.medical": {
       "extractionState": "manual",
       "localizations": {
@@ -8859,19 +8990,74 @@
         }
       }
     },
-    "training.safety.space": {
+    "training.safety.phone": {
+      "comment": "S2, above the setup hint",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do you have at least 2×2 m of clear space around you? No slippery floor, objects or pets."
+            "value": "Where the phone goes"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Etrafında en az 2×2 m boş alan var mı? Kaygan zemin, eşya, evcil hayvan olmasın."
+            "value": "Telefonun yeri"
+          }
+        }
+      }
+    },
+    "training.safety.space.detail": {
+      "comment": "S2",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No slippery floor, objects or pets."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaygan zemin, eşya, evcil hayvan olmasın."
+          }
+        }
+      }
+    },
+    "training.safety.space.title": {
+      "comment": "S2",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least 2×2 m of clear space"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En az 2×2 m boş alan"
+          }
+        }
+      }
+    },
+    "training.safety.title": {
+      "comment": "S2 title",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is your space ready?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alanın hazır mı?"
           }
         }
       }

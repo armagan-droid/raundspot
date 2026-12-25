@@ -7,9 +7,11 @@ enum LiveText {
     /// Line height / full screen height (AC-12.2).
     static let counterRatio: CGFloat = 0.25
     static let strikeRatio: CGFloat = 0.20
-    /// The "/target" under the count when both do not fit on one line.
+    /// The "/target" under the count.
     static let targetRatio: CGFloat = 0.08
     static let margin: CGFloat = 24
+    /// T2's move name and set, at the counter's other side.
+    static let nameWidth: CGFloat = 170
     /// The safe area at each side of a landscape iPhone (the largest, Dynamic Island).
     static let landscapeSideInset: CGFloat = 62
 
@@ -28,7 +30,7 @@ enum LiveText {
 
     struct Counter {
         var main: String
-        /// "/target" on its own line, or nil when "x/target" fits on one.
+        /// "/target", small, under the count.
         var target: String?
         var font: UIFont
         var targetFont: UIFont
@@ -36,10 +38,7 @@ enum LiveText {
 
     static func counter(counted: Int, target: Int?, screen: CGSize) -> Counter {
         let f = font(lineHeight: screen.height * counterRatio), small = font(lineHeight: screen.height * targetRatio)
-        guard let target else { return Counter(main: "\(counted)", target: nil, font: f, targetFont: small) }
-        let full = "\(counted)/\(target)"
-        if width(full, f) <= usableWidth(screen: screen) { return Counter(main: full, target: nil, font: f, targetFont: small) }
-        return Counter(main: "\(counted)", target: "/\(target)", font: f, targetFont: small)
+        return Counter(main: "\(counted)", target: target.map { "/\($0)" }, font: f, targetFont: small)
     }
 
     /// One line when it fits, else two lines split at the word boundary that keeps the wider line narrowest.

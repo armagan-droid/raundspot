@@ -11,6 +11,8 @@ struct DemoPanel: SwiftUI.View {
     let mirrored: Bool
     /// Cards (specs/12 "Görsel dil") draw the main figure only, in the text color, and hold still under "Reduce Motion".
     var showsExtra = true
+    /// The start pose behind the figure; nil follows `showsExtra` (small cards leave it out: there it only blurs the figure).
+    var showsGhost: Bool?
     var ink: Color = .white
     var stillWhenReduced = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -52,8 +54,7 @@ struct DemoPanel: SwiftUI.View {
                 let unit: () -> CGFloat = { k }
                 let map = GuideDrawing.Map(mirrored: false, scale: 0.35, place: place, unit: unit)
                 let athlete = AthleteFigure(frames: frames, view: view, style: figureStyle, map: map)
-                // small cards leave the start pose out: at that size it only blurs the figure
-                if showsExtra { athlete.drawGhost(frames[0], &ctx, map, color: ink) }
+                if showsGhost ?? showsExtra { athlete.drawGhost(frames[0], &ctx, map, color: ink) }
                 athlete.draw(pose, &ctx, map)
                 if let marks {
                     if let h = marks.head { GuideDrawing.head(h, &ctx, map, blink: blink) }

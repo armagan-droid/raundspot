@@ -35,8 +35,10 @@ import UIKit
                     let all = Self.idealSize(CounterText(counted: counted, target: target, screen: screen))
                     #expect(all.width <= LiveText.usableWidth(screen: screen) && all.height <= screen.height,
                             "\(screen) \(counted)/\(target ?? 0) overflows: \(all)")
-                    // "x/target" is shown whole: on one line, or the target under the count
-                    #expect(target == nil || l.main == "\(counted)/\(target!)" || l.target == "/\(target!)")
+                    // the move's name stands beside it (specs/12 T2)
+                    #expect(target == nil || all.width + LiveText.nameWidth <= LiveText.usableWidth(screen: screen), "\(screen) \(counted): no room for the name")
+                    // the count alone is large; the target is under it
+                    #expect(l.main == "\(counted)" && l.target == target.map { "/\($0)" })
                 }
             }
         }

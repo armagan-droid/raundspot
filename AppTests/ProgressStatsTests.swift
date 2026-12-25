@@ -57,6 +57,24 @@ import Testing
         #expect(w[6].hitRate == nil)
     }
 
+    /// AC-12.14: the earlier weeks' range keeps to one level and one cue channel, without this week, and needs two weeks.
+    @Test func theEarlierRangeIsLikeWithLike() throws {
+        let c = try SoloStore.container(inMemory: true)
+        let week = 7 * 86_400.0
+        try session(c, at: now, reflex: (1, [(.correct, 300), (.missed, nil), (.correct, 340)]))
+        try session(c, at: now.addingTimeInterval(-week), reflex: (1, [(.correct, 420)]))
+        func weeks() throws -> [ProgressStats.Week] { ProgressStats.weeks(try c.mainContext.fetch(FetchDescriptor<StoredSession>()), now: now) }
+        #expect(ProgressStats.earlierRange(try weeks(), level: 1, screen: false) == nil)
+        try session(c, at: now.addingTimeInterval(-2 * week), reflex: (1, [(.correct, 460)]))
+        try session(c, at: now.addingTimeInterval(-3 * week), reflex: (2, [(.correct, 900)]))
+        try session(c, at: now.addingTimeInterval(-3 * week), reflex: (1, [(.correct, 200)]), channel: .screen)
+        #expect(ProgressStats.earlierRange(try weeks(), level: 1, screen: false) == 420...460)
+        #expect(ProgressStats.earlierRange(try weeks(), level: 1, screen: true) == nil)
+        let newest = try c.mainContext.fetch(FetchDescriptor<StoredSession>(sortBy: [SortDescriptor(\.startedAt, order: .reverse)]))
+        let last = try #require(ProgressStats.lastReflex(newest))
+        #expect(last.medianMs == 320 && last.level == 1 && !last.screen && last.reactions == [300, nil, 340])
+    }
+
     /// AC-5.14: screen reaction times are their own series; sound ones (voice, voice and screen) are one.
     @Test func screenReactionTimesAreASeparateSeries() throws {
         let c = try SoloStore.container(inMemory: true)

@@ -7,7 +7,9 @@ struct TrainingView: SwiftUI.View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var verticalSize
     @State private var taps = 0
+    @State private var askingFinish = false
 
     init(_ model: TrainingModel) {
         _model = State(initialValue: model)
@@ -35,27 +37,78 @@ struct TrainingView: SwiftUI.View {
     // MARK: S2
 
     private var safety: some SwiftUI.View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(model.name).font(.largeTitle.bold())
-                Label("training.safety.medical", systemImage: "cross.case").font(.headline)
-                Label("training.safety.space", systemImage: "square.dashed").font(.body)
-                if !model.setupHint.isEmpty { Text(model.setupHint).font(.callout).foregroundStyle(.secondary) }
-                Button {
-                    Task { await model.confirmSpace() }
-                } label: {
-                    Text("training.safety.confirm").font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56)
+        // a single move shows itself and how it is done: H5's card has no how-to
+        let single = model.workout.id.hasPrefix("single_") ? model.workout.blocks.first?.exerciseId : nil
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model.name).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.muted)
+                        Text("training.safety.title").font(.display(56)).lineHeight(.multiple(factor: 0.88)).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    Spacer(minLength: 12)
+                    Button {
+                        model.act(.abort)
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark").font(.headline).frame(width: 44, height: 44).background(Theme.quietSurface, in: .circle)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("training.cancel"))
                 }
-                .buttonStyle(.borderedProminent)
-                Button("training.cancel") {
-                    model.act(.abort)
-                    dismiss()
+                .padding(.bottom, 12)
+                // on its side the phone has no room for it: the questions come first
+                if verticalSize != .compact {
+                    ZStack(alignment: .bottom) {
+                        ClearSpace().stroke(Theme.accentText, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round, dash: [8, 7])).frame(height: 66)
+                        MoveFigure(id: single ?? "guard_hold").frame(height: 160).padding(.bottom, 26)
+                    }
+                    .frame(maxWidth: 360)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .accessibilityHidden(true)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                safetyRow("square.dashed", "training.safety.space.title", Text("training.safety.space.detail"))
+                if model.workout.usesCamera, !model.setupHint.isEmpty { safetyRow("iphone", "training.safety.phone", Text(model.setupHint)) }
+                if single != nil, !model.howTo.isEmpty { safetyRow("figure.boxing", "training.safety.how", Text(model.howTo)) }
             }
-            .padding(24)
+            .padding(Theme.margin)
             .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
         }
+        .safeAreaInset(edge: .bottom) {
+            // the notice stays with the button: on every screen size it is read without scrolling (AC-10.6)
+            VStack(spacing: 10) {
+                Label("training.safety.medical", systemImage: "cross.case").font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { Task { await model.confirmSpace() } } label: { Label("training.safety.confirm", systemImage: "checkmark") }
+                    .buttonStyle(AccentButtonStyle(wide: true))
+            }
+            .frame(maxWidth: 560)
+            .padding(.horizontal, Theme.margin).padding(.vertical, 12)
+            .frame(maxWidth: .infinity)
+            .background(Theme.pageBackground)
+        }
+        .background(Theme.pageBackground)
+    }
+
+    private func safetyRow(_ symbol: String, _ title: LocalizedStringKey, _ detail: Text) -> some SwiftUI.View {
+        VStack(spacing: 0) {
+            Divider().overlay(Theme.line)
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                Image(systemName: symbol).font(.title3).frame(width: 28).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline)
+                    detail.font(.subheadline).foregroundStyle(Theme.muted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 12)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Live screens
@@ -90,7 +143,8 @@ struct TrainingView: SwiftUI.View {
                             .font(.title2.bold())
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 20).padding(.vertical, 12)
-                            .background(model.bandIsWarning ? Color.orange.opacity(0.85) : Color.green.opacity(0.8), in: .capsule)
+                            .foregroundStyle(Theme.onWarning)
+                            .background(model.bandIsWarning ? Theme.warning : Theme.success, in: .rect(cornerRadius: Theme.cornerRadius))
                     }
                     controls
                 }
@@ -101,7 +155,7 @@ struct TrainingView: SwiftUI.View {
                 if model.state == .active, model.reflexCount != nil { reflexLive(screen: Self.screen(geo)) }
                 if model.state == .countdown {
                     Text("\(model.secondsLeft)")
-                        .font(.system(size: max(geo.size.height * 0.35, 80), weight: .bold, design: .rounded))
+                        .font(.display(max(geo.size.height * 0.35, 80)))
                         .shadow(radius: 8)
                         .accessibilityLabel(Text("training.countdown.accessibility \(model.secondsLeft)"))
                 }
@@ -116,7 +170,7 @@ struct TrainingView: SwiftUI.View {
             .multilineTextAlignment(.center)
             .padding()
             .frame(maxWidth: 620)
-            .background(.black.opacity(0.6), in: .rect(cornerRadius: 16))
+            .background(.black.opacity(0.6), in: .rect(cornerRadius: Theme.cornerRadius))
             .onTapGesture { tapForDiagnostics() }
     }
 
@@ -137,7 +191,7 @@ struct TrainingView: SwiftUI.View {
                         .padding(6)
                         .background(.white.opacity(0.08), in: .rect(cornerRadius: 12))
                 }
-                Text("\(model.secondsLeft)").font(.system(size: 56, weight: .bold, design: .rounded)).monospacedDigit()
+                Text("\(model.secondsLeft)").font(.display(72)).monospacedDigit()
             }
         case .ready:
             card {
@@ -158,7 +212,7 @@ struct TrainingView: SwiftUI.View {
         case .rest:
             card {
                 Text("training.rest.title").font(.headline)
-                Text("\(model.secondsLeft)").font(.system(size: 64, weight: .bold, design: .rounded)).monospacedDigit()
+                Text("\(model.secondsLeft)").font(.display(80)).monospacedDigit()
                 if let summary = model.reflexSummary {
                     reflexSummary(summary)
                 } else if let last = model.lastSet {
@@ -174,6 +228,15 @@ struct TrainingView: SwiftUI.View {
                 if model.snapshot.pauseReason == .tracking { Text("training.paused.tracking").font(.callout) }
                 if model.snapshot.pauseReason == .safety { Text("training.paused.safety").font(.callout) }
             }
+        case .active, .countdown:
+            // T2: what is being done, small; the counter is on the other side
+            VStack(alignment: .leading, spacing: 2) {
+                Text(model.blockName).font(.headline)
+                if model.reflexCount == nil { Text("training.set \(model.setLabel)").font(.subheadline).foregroundStyle(.white.opacity(0.85)) }
+            }
+            .frame(maxWidth: LiveText.nameWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .shadow(radius: 6)
         default:
             EmptyView()
         }
@@ -215,7 +278,7 @@ struct TrainingView: SwiftUI.View {
             HStack {
                 Spacer()
                 if let c = model.reflexCount {
-                    Text("\(c.done)/\(c.total)").font(.system(size: 44, weight: .bold, design: .rounded)).monospacedDigit()
+                    Text("\(c.done)/\(c.total)").font(.display(52)).monospacedDigit()
                         .shadow(radius: 6).padding(.trailing, 24)
                         .accessibilityLabel(Text("reflex.count.accessibility \(c.done) \(c.total)"))
                 }
@@ -309,7 +372,7 @@ struct TrainingView: SwiftUI.View {
                         CounterText(counted: model.heldSec, target: target, screen: screen)
                         Text(model.isHolding ? "training.hold.holding" : "training.hold.get_ready")
                             .font(.title3.bold())
-                            .foregroundStyle(model.isHolding ? Theme.accent : .white)
+                            .foregroundStyle(model.isHolding ? Theme.accentText : .white)
                     }
                     .shadow(radius: 6)
                     .padding(.trailing, LiveText.margin)
@@ -346,49 +409,61 @@ struct TrainingView: SwiftUI.View {
         }
     }
 
+    /// Three large buttons while moving (specs/12 T2); the state's own choices above them otherwise.
     private var controls: some SwiftUI.View {
-        HStack(spacing: 12) {
-            Button { model.soundOn.toggle() } label: {
-                Image(systemName: model.soundOn ? "speaker.wave.2.fill" : "speaker.slash.fill").frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(Text("training.sound"))
-            if model.workout.usesCamera {
-                Button { model.showSkeleton.toggle() } label: {
-                    Image(systemName: "figure.stand").frame(width: 44, height: 44)
+        VStack(spacing: 14) {
+            HStack(spacing: 10) {
+                switch model.state {
+                case .warmup:
+                    Button("training.skip_warmup") { model.act(.skipWarmup) }.buttonStyle(QuietButtonStyle())
+                case .cooldown:
+                    Button("training.skip") { model.act(.skipBlock) }.buttonStyle(QuietButtonStyle())
+                case .ready:
+                    Button("training.start") { model.act(.start) }.buttonStyle(AccentButtonStyle())
+                    Button("training.skip") { model.act(.skipBlock) }.buttonStyle(QuietButtonStyle())
+                    if model.snapshot.pendingSkip != nil { Button("training.undo_skip") { model.act(.undoSkip) }.buttonStyle(QuietButtonStyle()) }
+                case .confirm:
+                    Button("training.continue_set") { model.act(.continueSet) }.buttonStyle(AccentButtonStyle())
+                    Button("training.end_set") { model.act(.endSet) }.buttonStyle(QuietButtonStyle())
+                case .rest:
+                    Button("training.ready_now") { model.act(.ready) }.buttonStyle(AccentButtonStyle())
+                    Button("training.skip") { model.act(.skipBlock) }.buttonStyle(QuietButtonStyle())
+                case .paused:
+                    Button("training.resume") { model.act(.resume) }.buttonStyle(AccentButtonStyle())
+                default:
+                    EmptyView()
                 }
-                .accessibilityLabel(Text("training.skeleton"))
             }
-            switch model.state {
-            case .warmup:
-                Button("training.skip_warmup") { model.act(.skipWarmup) }.buttonStyle(.bordered)
-            case .cooldown:
-                Button("training.skip") { model.act(.skipBlock) }.buttonStyle(.bordered)
-            case .ready:
-                Button("training.start") { model.act(.start) }.buttonStyle(.borderedProminent)
-                Button("training.skip") { model.act(.skipBlock) }.buttonStyle(.bordered)
-                if model.snapshot.pendingSkip != nil { Button("training.undo_skip") { model.act(.undoSkip) }.buttonStyle(.bordered) }
-            case .active:
-                Button("training.end_set") { model.act(.endSet) }.buttonStyle(.bordered)
-            case .confirm:
-                Button("training.continue_set") { model.act(.continueSet) }.buttonStyle(.borderedProminent)
-                Button("training.end_set") { model.act(.endSet) }.buttonStyle(.bordered)
-            case .rest:
-                Button("training.ready_now") { model.act(.ready) }.buttonStyle(.borderedProminent)
-                Button("training.skip") { model.act(.skipBlock) }.buttonStyle(.bordered)
-            case .paused:
-                Button("training.resume") { model.act(.resume) }.buttonStyle(.borderedProminent)
-            default:
-                EmptyView()
+            HStack {
+                round(model.soundOn ? "speaker.wave.2.fill" : "speaker.slash.fill", "training.sound") { model.soundOn.toggle() }
+                Spacer()
+                if ![.paused, .setup].contains(model.state) {
+                    round("pause.fill", "training.pause") { model.act(.pause) }
+                    Spacer()
+                }
+                if model.workout.usesCamera, [.setup, .ready, .paused].contains(model.state) {
+                    round("figure.stand", "training.skeleton") { model.showSkeleton.toggle() }
+                    Spacer()
+                }
+                round("xmark", "training.finish") {
+                    if model.state == .active { askingFinish = true } else { model.act(.abort) }
+                }
+                .confirmationDialog("training.finish.ask", isPresented: $askingFinish, titleVisibility: .visible) {
+                    Button("training.end_set") { model.act(.endSet) }
+                    Button("training.finish.workout", role: .destructive) { model.act(.abort) }
+                }
             }
-            if ![.paused, .setup].contains(model.state) {
-                Button { model.act(.pause) } label: { Image(systemName: "pause.fill").frame(width: 44, height: 44) }
-                    .accessibilityLabel(Text("training.pause"))
-            }
-            Button("training.finish") { model.act(.abort) }.buttonStyle(.bordered)
+            .frame(maxWidth: 420)
         }
-        .font(.title3)
-        .padding(10)
-        .background(.black.opacity(0.5), in: .capsule)
+    }
+
+    private func round(_ symbol: String, _ label: LocalizedStringKey, action: @escaping () -> Void) -> some SwiftUI.View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.title2.weight(.semibold)).foregroundStyle(.white)
+                .frame(width: 64, height: 64).background(.black.opacity(0.6), in: .circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
     }
 
     private var diagnostics: some SwiftUI.View {
@@ -420,12 +495,12 @@ struct TrainingView: SwiftUI.View {
         return VStack(spacing: 20) {
             Text(model.name).font(.title2)
             Text(model.state == .aborted ? "training.finished.aborted" : "training.finished.done").font(.headline)
-            Text("\(valid)").font(.system(size: 96, weight: .bold, design: .rounded))
+            Text("\(valid)").font(.display(120))
             Text("training.summary \(valid) \(faulty)").font(.headline)
             Text("training.finished.sets \(sets.count)").font(.callout)
             if let c = model.fatigueComparison { FatigueComparisonView(c: c) }
             EnergyEstimate(kcal: model.sessionKcal)
-            Button("training.close") { dismiss() }.buttonStyle(.borderedProminent).frame(minHeight: 44)
+            Button("training.close") { dismiss() }.buttonStyle(AccentButtonStyle(wide: true)).frame(maxWidth: 420)
         }
         .padding()
     }
@@ -433,10 +508,21 @@ struct TrainingView: SwiftUI.View {
     private func message(_ text: LocalizedStringKey, button: LocalizedStringKey?, action: @escaping () -> Void) -> some SwiftUI.View {
         VStack(spacing: 20) {
             Text(text).font(.title3).multilineTextAlignment(.center)
-            if let button { Button(button, action: action).buttonStyle(.borderedProminent) }
+            if let button { Button(button, action: action).buttonStyle(AccentButtonStyle()) }
             Button("training.close") { dismiss() }
         }
         .padding(32)
+    }
+}
+
+/// S2's clear space: a floor square in perspective.
+private nonisolated struct ClearSpace: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.addLines([CGPoint(x: r.minX + r.width * 0.22, y: r.minY), CGPoint(x: r.maxX - r.width * 0.22, y: r.minY),
+                        CGPoint(x: r.maxX, y: r.maxY), CGPoint(x: r.minX, y: r.maxY)])
+            p.closeSubpath()
+        }
     }
 }
 
