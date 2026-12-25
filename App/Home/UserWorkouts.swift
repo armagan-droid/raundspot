@@ -169,7 +169,7 @@ struct MyWorkoutRow: SwiftUI.View {
                 }
                 if record.source == "wizard" { Image(systemName: "wand.and.stars").accessibilityHidden(true) }
             }
-            if !startable { Text("mine.missing").font(.caption).foregroundStyle(.orange) }
+            if !startable { Text("mine.missing").font(.caption).foregroundStyle(Theme.warningText) }
         }
         .accessibilityElement(children: .combine)
     }
@@ -193,7 +193,7 @@ struct WorkoutBuilderView: SwiftUI.View {
     var body: some SwiftUI.View {
         let issues = draft.issues(kinds: kinds)
         NavigationStack {
-            List {
+            List { Group {
                 Section("builder.name") {
                     TextField("builder.name.placeholder", text: $draft.name)
                         .textInputAutocapitalization(.sentences)
@@ -217,10 +217,11 @@ struct WorkoutBuilderView: SwiftUI.View {
                 } footer: {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("builder.estimate \(draft.estimatedMinutes(steps))")
-                        if let reason = Self.reason(issues) { Text(reason).foregroundStyle(.orange) }
+                        if let reason = Self.reason(issues) { Text(reason).foregroundStyle(Theme.warningText) }
                     }
                 }
-            }
+            }.listRowBackground(Theme.cardSurface) }
+            .themedPage()
             .environment(\.editMode, .constant(.active))
             .navigationTitle(Text("builder.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -288,7 +289,7 @@ struct BuilderRow: SwiftUI.View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(loaded.map { Lang.text($0.pack.name) } ?? item.exerciseId).font(.headline)
-                    if ExerciseCatalog.trial.contains(item.exerciseId) { Pill(text: "list.trial", color: .orange) }
+                    if ExerciseCatalog.trial.contains(item.exerciseId) { Pill(text: "list.trial", color: Theme.warning) }
                 }
                 HStack(spacing: 8) {
                     if item.kind == .hold {
@@ -311,7 +312,7 @@ struct BuilderItemEditor: SwiftUI.View {
     let name: String
 
     var body: some SwiftUI.View {
-        Form {
+        Form { Group {
             Stepper(value: $item.sets, in: UserWorkoutLimits.sets) { LabeledContent("builder.sets", value: "\(item.sets)") }
             if item.kind == .hold {
                 Stepper(value: Binding(get: { item.holdSec ?? 30 }, set: { item.holdSec = $0 }), in: UserWorkoutLimits.holdSec,
@@ -326,7 +327,8 @@ struct BuilderItemEditor: SwiftUI.View {
             Stepper(value: $item.restSec, in: UserWorkoutLimits.restSec, step: UserWorkoutLimits.restStep) {
                 LabeledContent("builder.rest_label", value: "\(item.restSec)")
             }
-        }
+        }.listRowBackground(Theme.cardSurface) }
+        .themedPage()
         .navigationTitle(name)
     }
 }
@@ -366,7 +368,7 @@ struct WorkoutWizardView: SwiftUI.View {
 
     var body: some SwiftUI.View {
         NavigationStack {
-            Form {
+            Form { Group {
                 switch step {
                 case 0: bodyStep
                 case 1: choiceStep("wizard.level", WizardLevel.allCases, $level) { Text(Self.title($0)) }
@@ -374,7 +376,8 @@ struct WorkoutWizardView: SwiftUI.View {
                 case 3: choiceStep("wizard.minutes", WizardInput.durations, $minutes) { Text("list.workout.minutes \($0)") }
                 default: preview
                 }
-            }
+            }.listRowBackground(Theme.cardSurface) }
+            .themedPage()
             .navigationTitle(Text("wizard.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -413,7 +416,7 @@ struct WorkoutWizardView: SwiftUI.View {
             }
             if weightFromHealth { Text("wizard.weight.health").font(.caption).foregroundStyle(.secondary) }
         } footer: {
-            if !input.isValid, height != nil || weight != nil { Text("wizard.invalid").foregroundStyle(.orange) }
+            if !input.isValid, height != nil || weight != nil { Text("wizard.invalid").foregroundStyle(Theme.warningText) }
         }
         if input.isValid {
             Section {

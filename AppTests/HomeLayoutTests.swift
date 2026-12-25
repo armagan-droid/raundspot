@@ -94,7 +94,8 @@ import Testing
 
     /// AC-12.15: SwiftUI's render thread asks for the colors while something animates (the posture crash of build 202612251348).
     @Test func colorsResolveOffTheMainThread() async {
-        let colors = [Theme.accent, Theme.onAccent, Theme.accentText, Theme.warning, Theme.onWarning, Theme.success, Theme.pageBackground,
+        let colors = [Theme.accent, Theme.onAccent, Theme.accentText, Theme.second, Theme.warning, Theme.onWarning, Theme.warningText,
+                      Theme.success, Theme.successText, Theme.body, Theme.bodyShade, Theme.bodyCloth, Theme.bodyHair, Theme.pageBackground,
                       Theme.cardSurface, Theme.quietSurface, Theme.line, Theme.muted, Theme.faint].map { UIColor($0) }
         let resolved = await withCheckedContinuation { done in
             DispatchQueue.global().async { @Sendable in
@@ -118,7 +119,7 @@ import Testing
             func ratio(_ a: Color, _ b: Color) -> Double { (max(lum(a, s), lum(b, s)) + 0.05) / (min(lum(a, s), lum(b, s)) + 0.05) }
             #expect(ratio(Theme.onAccent, Theme.accent) >= 4.5 && ratio(Theme.onWarning, Theme.warning) >= 4.5)
             for ground in [Theme.pageBackground, Theme.cardSurface] {
-                #expect(ratio(Theme.accentText, ground) >= 4.5 && ratio(Theme.muted, ground) >= 4.5, "\(s.rawValue)")
+                for text in [Theme.accentText, Theme.muted, Theme.warningText, Theme.successText] { #expect(ratio(text, ground) >= 4.5, "\(s.rawValue)") }
             }
         }
     }

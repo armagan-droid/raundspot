@@ -17,7 +17,7 @@ struct SettingsView: SwiftUI.View {
 
     var body: some SwiftUI.View {
         NavigationStack {
-            Form {
+            Form { Group {
                 if let p = profiles.first { profileSections(p) }
                 Section("settings.data") {
                     if let exportURL {
@@ -42,9 +42,8 @@ struct SettingsView: SwiftUI.View {
                     #endif
                 }
                 #endif
-            }
-            .scrollContentBackground(.hidden)
-            .background(Theme.pageBackground)
+                }.listRowBackground(Theme.cardSurface) }
+                .themedPage()
             .navigationTitle(Text("tab.settings"))
             .confirmationDialog("settings.delete_all.confirm", isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button("settings.delete_all", role: .destructive) { try? DataPortability.deleteAll(context) }

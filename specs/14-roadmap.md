@@ -137,6 +137,7 @@ Her biri önce ilgili spec'teki "v1.0" bölümünün kesinleştirilmesini gerekt
 - [x] T8.32 Sporcu figürü: gösterimlerde çöp adam yerine kadın / erkek sporcu, profil seçimi (şema V4), O3, H1 ve Ayarlar — 04 (AC-4.20), 11 (AC-11.1), 12.
 - [x] T8.33 Yeni görünüm: Bugün, Hareketler (ayrı sekme), S2, T2 düğmeleri ve İlerleme yeniden düzenlendi; renk ve yazı dili — 12 (AC-12.8, AC-12.9, AC-12.12, AC-12.13, AC-12.14), 08 (AC-8.9). *Kalan: cihazda akıcılık.*
 - [x] T8.34 Çökme düzeltmesi: tema renkleri arka plandaki çizimde de çözülür (202612251348 sürümünde duruş ölçümünde çökme) — 12 (AC-12.15).
+- [x] T8.35 80-90'lar renkleri; gösterimlerde yeniden çöp adam; duruş gözleminde gerçek vücut hatlı çizim — 12 (AC-12.12), 04 (AC-4.20), 07 (AC-7.9). *Kalan: cihazda doğrulama.*
 - Durum (2026-12-21, T8.7): `SoloEngine/Posture/Posture.swift` (dokuz ölçü, kalite kapısı, 3+3 sn pencere ve medyan, tekrarlanabilirlik, bantlar, bayraklar) ve `SoloEngineTesting/PostureBody` sentetik vücudu; uygulamada `App/Posture` (P0 İlerleme kartı, P1 onaylar ve eğim göstergesi, P2 kamera ve sesli yönerge, P3 sonuç, çizim ve ayrıntılar), Ayarlar'da sonuçları silme. Bantlar taslaktır. **Açık:** telefon eğimi işaretinin (ön kamera görüntüsünde dönüş yönü) cihazda doğrulanması; O8 ve 4 haftalık hatırlatma T8.6 ile.
 - [ ] T8.8 StoreKit 2, kilitler, satın alma ekranı — 11 (AC-11.3–AC-11.5)
 - [ ] T8.9 Ürün adı, mağaza metni (07 yasaklı ifade kontrolü), gizlilik politikası, ekran görüntüleri; App Store incelemesi — 00, 10

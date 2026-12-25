@@ -10,13 +10,15 @@ SwiftUI, iPhone. Koyu tema varsayılan, açık tema seçilebilir. TR/EN (String 
 - **Erişilebilirlik:** Dynamic Type (antrenman dışı ekranlarda), VoiceOver etiketleri, "Hareketi azalt" ayarında yanıp sönme yerine sabit vurgu.
 - "Tıbbi tavsiye değildir" ibaresi 10'daki yerlerde.
 
-### Görsel dil (2026-12-25, T8.33)
+### Görsel dil (2026-12-25, T8.33; renkler ve figür T8.35)
 Antrenman dışındaki ekranlar (H, G, O, A) ve antrenman ekranlarının (S, T, R, Y) düğme, renk ve rakamları aynı dili kullanır. Antrenman ekranlarının okunabilirlik kuralları (aşağıda) değişmez.
-- **Figür içeriktir:** sporcu figürü (04) Bugün ekranında büyük, hareket kartlarında kartın üst yarısında oynar; başlangıç duruşu arkada soluk çizilir. "Hareketi azalt" açıksa ilk kare sabit kalır.
-- **Vurgu rengi az kullanılır** (`Theme.accent`, turuncu): ekran başına bir ana düğme, seçili sekme ve verideki güncel değer. İkonlar ve bölüm başlıkları metin rengindedir. Turuncu yüzeyin üstündeki yazı koyudur (`Theme.onAccent`); turuncu yazı gerekiyorsa temaya göre `Theme.accentText` kullanılır (AC-12.12). Anlamsal renkler sürer: yeşil başarı, sarı uyarı, kırmızı güvenlik. Renk tek başına bilgi taşımaz.
+- **Renk dünyası 80-90'lardır:** koyu temada mor-lacivert, açık temada krem zemin; parlak pembe (vurgu), sarı ve turkuaz. Üçü yalnız bir yerde yan yana gelir: Bugün ekranındaki figürün arkasından geçen **üç renkli şerit** (`RetroStripes`). Desen, parıltı ve ızgara eklenmez.
+- **Figür içeriktir:** gösterim figürü (04, çöp adam) Bugün ekranında büyük, hareket kartlarında kartın üst yarısında oynar; başlangıç duruşu arkada soluk çizilir. "Hareketi azalt" açıksa ilk kare sabit kalır.
+- **Vurgu rengi az kullanılır** (`Theme.accent`, pembe): ekran başına bir ana düğme, seçili sekme ve verideki güncel değer. İkonlar ve bölüm başlıkları metin rengindedir. Pembe yüzeyin üstündeki yazı koyudur (`Theme.onAccent`); pembe yazı gerekiyorsa temaya göre `Theme.accentText` kullanılır (AC-12.12). Turkuaz ikinci veri rengidir (`Theme.second`: şeritteki hareketler). Anlamsal renkler sürer: yeşil başarı, sarı uyarı, kırmızı güvenlik; bunların yazısı `Theme.successText` ve `warningText`'tir. Renk tek başına bilgi taşımaz.
 - **Yüzeyler:** zemin, kart ve ikincil düğme için üç ton (`Theme.pageBackground`, `cardSurface`, `quietSurface`), koyu ve açık temada. Listeler zeminde ince ayraçla durur; kart yalnız kendi başına bir konu olan içerik içindir (refleks, hareket). Köşe yarıçapı 24 pt.
 - **Büyük yazı:** sayfa başlıkları ve sayılar sistem yazı tipinin sıkışık (`compressed`), kalın genişliğiyle yazılır; antrenman sayacıyla aynı yazıdır. Sayının altında birimi ve açıklaması yazar.
 - **Düğmeler:** ana düğme tam genişlikte, 60 pt yüksekliğinde; ikinci düğmeler 52 pt, `quietSurface` zeminli.
+- **Sistem listeleri** (Ayarlar, oluşturucu, seçiciler) da temanın zeminini ve kart rengini kullanır.
 - **Erişilebilirlik:**
   - kartlar tek VoiceOver öğesidir: ad, görünüm (önden/yandan), varsa "ölçüm denemede";
   - dokunma hedefi ≥ 44 pt;
@@ -31,7 +33,7 @@ Alt sekme çubuğu (antrenman dışında): **Bugün** (H1) · **Hareketler** (H5
 |---|---|---|
 | O1 | Karşılama | Ürün adı, tek cümle ("Sanal rakibinle eskiv ve refleks çalış"), dil seçimi (sistem dili öntanımlı), "Başla" |
 | O2 | Güvenlik ve gizlilik | "Görüntün telefonda işlenir, kaydedilmez, gönderilmez"; tıbbi uyarı; "18 yaşından büyüğüm" onayı; kısa sağlık beyanı (3 soru, 10; yanıt saklanmaz) |
-| O3 | Gard yönü | Orthodox (sol ayak önde) / southpaw (sağ ayak önde), basit çizimle; "emin değilim" → orthodox + "Ayarlar'dan değiştirebilirsin". Altında isteğe bağlı "Gösterim figürü" seçimi: Kadın / Erkek, iki figür yan yana (04 "Sporcu figürü") |
+| O3 | Gard yönü | Orthodox (sol ayak önde) / southpaw (sağ ayak önde), basit çizimle; "emin değilim" → orthodox + "Ayarlar'dan değiştirebilirsin". |
 | O4 | Seviye ve hedef | Kaç yıldır çalışıyorsun (0–1 / 1–3 / 3+), hedef (eskiv ve refleks / kondisyon / dengeli); v1.0'da haftalık gün ve süre |
 | O5 | Kilo (isteğe bağlı) | "Kalori tahmini için"; HealthKit'ten al / elle gir / şimdi değil |
 | O6 | Apple Sağlık | Ne yazılacağı, ne okunacağı; "İzin ver" (sistem iletişim kutusu) / "Şimdi değil" |
@@ -42,7 +44,7 @@ Alt sekme çubuğu (antrenman dışında): **Bugün** (H1) · **Hareketler** (H5
 ## H) Bugün ve Hareketler sekmeleri
 | # | Ekran | İçerik |
 |---|---|---|
-| H1 | Bugün | Kaydırılan sayfa, gezinme başlığı yok. Sıra (2026-12-25): (1) **Bugünün antrenmanı** (v1.0: haftalık plandan; MVP: son yapılana göre): büyük ad, süre, nedeni ("Son yaptığın antrenman" / "İlk antrenman için iyi bir başlangıç"), yanında antrenmanın ilk hareketini oynatan büyük figür. Altında **antrenman şeridi**: blok başına bir parça, genişliği tahmini süresiyle orantılı; ısınma ve soğuma, hareketler, refleks ayrı tonda ve altında yazıyla açıklanır (tek harekette şerit yoktur). "Başla" tam genişlikte. Profilde gösterim figürü seçilmemişse altında bir kez "Gösterim figürü" kartı (Kadın / Erkek); seçilince kaybolur. (2) **Refleks** kartı: son setin seviyesi, medyan RT büyük rakamla, setteki her işaretin tepki süresi sırayla birer çubuk (sıfırdan başlar; tepkisiz işaret kısa ve soluk; medyana en yakın çubuk vurgulu). Kayıt yoksa sayı ve çubuk yoktur. "Refleks çalış" seviye seçimine götürür. (3) **Diğer antrenmanlar**: hazır antrenmanlar satır olarak (figür, ad, süre, blok sayısı); bugünün antrenmanı ve refleks burada tekrarlanmaz. (4) **Antrenmanlarım** (H8). Hareket grupları burada değil, Hareketler sekmesindedir. Kilitli içerik kilit ikonuyla (v1.0) |
+| H1 | Bugün | Kaydırılan sayfa, gezinme başlığı yok. Sıra (2026-12-25): (1) **Bugünün antrenmanı** (v1.0: haftalık plandan; MVP: son yapılana göre): büyük ad, süre, nedeni ("Son yaptığın antrenman" / "İlk antrenman için iyi bir başlangıç"), yanında antrenmanın ilk hareketini oynatan büyük figür. Altında **antrenman şeridi**: blok başına bir parça, genişliği tahmini süresiyle orantılı; ısınma ve soğuma, hareketler, refleks ayrı tonda ve altında yazıyla açıklanır (tek harekette şerit yoktur). "Başla" tam genişlikte. (2) **Refleks** kartı: son setin seviyesi, medyan RT büyük rakamla, setteki her işaretin tepki süresi sırayla birer çubuk (sıfırdan başlar; tepkisiz işaret kısa ve soluk; medyana en yakın çubuk vurgulu). Kayıt yoksa sayı ve çubuk yoktur. "Refleks çalış" seviye seçimine götürür. (3) **Diğer antrenmanlar**: hazır antrenmanlar satır olarak (figür, ad, süre, blok sayısı); bugünün antrenmanı ve refleks burada tekrarlanmaz. (4) **Antrenmanlarım** (H8). Hareket grupları burada değil, Hareketler sekmesindedir. Kilitli içerik kilit ikonuyla (v1.0) |
 | H2 | Eskiv seçimi | Şablon listesi: ad, kısa `howTo`, kamera yönü (önden/yandan) ikonu |
 | H3 | Refleks seviyesi ve antrenman başı seçimleri | Seviye kartları (05 tablosu sade dille: "Tek işaret, yavaş", "2'li kombinasyon" …), önerilen seviye vurgulu. Antrenmanda eskiv seçimi varsa (06 "Seçim") önce o sorulur: listeden tam sayıda eskiv işaretlenir, sonra "Devam" |
 | H5 | Hareketler | Kendi sekmesi. Bütün şablonlar iki sütunlu kart ızgarasında: arama (ad, TR/EN), grup düğmeleri (Hepsi, Eskiv, Vuruş ve blok, Bacak, İtme, Çekirdek, Kardiyo; boş grup gösterilmez), araç çubuğunda görünüm süzgeci (Hepsi, Önden, Yandan). Kartta oynayan figür, ad, görünüm, 10 dakikalık kalori tahmini (08 "Gösterim"; kilo varsa), "ölçüm denemede" etiketi. `howTo` kartta yoktur, S2'de ve T1'de yazar. Şablonların hepsi `draft` olduğu sürece kart başına "taslak" etiketi bilgi taşımaz; yerine ızgaranın altında bir kez "Sayım eşikleri henüz gerçek kayıtlarla ayarlanmadı" yazar (en az bir `draft` şablon varsa). Karta dokunmak tek hareketlik antrenmanı açar (S2). Araç çubuğundaki "Antrenman oluştur" H6'yı açar. Sonuç yoksa "Hareket bulunamadı" |
@@ -93,20 +95,20 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 ## G) İlerleme sekmesi
 | # | Ekran | İçerik |
 |---|---|---|
-| G1 | Genel | Üstte son refleks setinin medyan RT'si büyük rakamla; altında önceki 7 haftanın haftalık medyanlarının aralığı (aynı seviye ve aynı kanal, en az iki hafta varsa) cümleyle, yargısız. RT eğilimi (son 8 hafta, seviye bazında; ekran kanalının RT'si ayrı, kesikli seridir, 05 "İşaret kanalı"); son setin seviyesi vurgulu, önceki aralığı gri bant. Refleks kaydı yoksa bu bölüm yoktur. Sonra bu haftanın antrenman sayısı ve 8 haftalık sütunlar (antrenman başına bir parça), isabet oranı (Swift Charts) |
+| G1 | Genel | Üstte son refleks setinin medyan RT'si büyük rakamla; altında önceki 7 haftanın haftalık medyanlarının aralığı (aynı seviye ve aynı kanal, en az iki hafta varsa) cümleyle, yargısız. RT eğilimi (son 8 hafta, seviye bazında; ekran kanalının RT'si ayrı, kesikli seridir, 05 "İşaret kanalı"); son setin seviyesi vurgulu, önceki aralığı soluk renkli bant. Refleks kaydı yoksa bu bölüm yoktur. Sonra bu haftanın antrenman sayısı ve 8 haftalık sütunlar (antrenman başına bir parça), isabet oranı (Swift Charts) |
 | G2 | Geçmiş | Antrenman listesi → detay (bloklar, setler, denemeler, hatalar); silme (08 Sağlık sorusuyla) |
 | G3 | Eskiv detayı | Şablon bazında temiz tekrar oranı, en sık hatalar (son 30 gün) |
 
 ## P) Postür (v1.0)
 | # | Ekran | İçerik |
 |---|---|---|
-| P1 | Hazırlık | Kart düzeni: üç adımın özeti (önden, bir kez daha, yandan), kıyafet, saç, ayakkabı ve telefon onayları (dokununca işaretlenen satırlar), telefon eğimi göstergesi. "Başla" altta sabittir |
+| P1 | Hazırlık | Kart düzeni: önden ve yandan vücut çizimi (07) ve üç adımın özeti (önden, bir kez daha, yandan), kıyafet, saç, ayakkabı ve telefon onayları (dokununca işaretlenen satırlar), telefon eğimi göstergesi. Vücut çizimi seçilmemişse "Vücut çizimi" kartı (Kadın / Erkek; seçmek zorunlu değil). "Başla" altta sabittir |
 | P2 | Ölçüm | Önden → yandan; üstte adım göstergesi (1/3, 2/3, 3/3) ve yönerge, altta ilerleme halkası ve tek satır kalite ipucu (07) |
 | P0 | Giriş (T8.7) | İlerleme sekmesinde "Duruş gözlemi" kartı: son ölçümün tarihi ve belirgin farkların sayısı, yoksa "2 dakikalık duruş gözlemi" + "Başla". Kart grafiklerin altındadır ve P1'i açar; "Geçmiş ölçümler" bağlantısı sonuçların tarih listesini ayrı sayfada açar |
-| P3 | Sonuç | "Önden" ve "Yandan" kartlarında ölçü başına bant + kısa metin + iskelet üstünde çizgi (fotoğraf yok); "Programına eklediklerimiz"; sağlık uyarısı; "Ayrıntılar" (sayılar) |
+| P3 | Sonuç | "Önden" ve "Yandan" kartlarında ölçü başına bant + kısa metin; üstte önden ve yandan vücut çizimi, ölçü çizgileriyle (07; fotoğraf yok); "Programına eklediklerimiz"; sağlık uyarısı; "Ayrıntılar" (sayılar) |
 
 ## A) Ayarlar
-Dil, tema, gard yönü, gösterim figürü (kadın/erkek, 04), seviye/hedef, kilo/boy, kamera (ön/arka), form uyarısı sesi ve sonuç tonları, işaret kanalı (ses ve ekran / yalnız ses / yalnız ekran; işaret kapatılamaz; arka kamerada "yalnız ekran" seçilemez, 05 "İşaret kanalı"), teknik tempo (yavaş/normal), Apple Sağlık (durum + sistem ayarlarına git), verilerimi dışa aktar, tüm verilerimi sil, satın alımları geri yükle (v1.0), gizlilik politikası, kullanım koşulları, tıbbi uyarı, sürüm. Beta: **Geliştirici** bölümü (tanı paneli, kayıt modu ve mod açıkken onun içinde Hareket Stüdyosu, sahte kamera — Debug).
+Dil, tema, gard yönü, vücut çizimi (kadın/erkek, 07), seviye/hedef, kilo/boy, kamera (ön/arka), form uyarısı sesi ve sonuç tonları, işaret kanalı (ses ve ekran / yalnız ses / yalnız ekran; işaret kapatılamaz; arka kamerada "yalnız ekran" seçilemez, 05 "İşaret kanalı"), teknik tempo (yavaş/normal), Apple Sağlık (durum + sistem ayarlarına git), verilerimi dışa aktar, tüm verilerimi sil, satın alımları geri yükle (v1.0), gizlilik politikası, kullanım koşulları, tıbbi uyarı, sürüm. Beta: **Geliştirici** bölümü (tanı paneli, kayıt modu ve mod açıkken onun içinde Hareket Stüdyosu, sahte kamera — Debug).
 
 ## X) Kayıt modu (yalnız Beta, 09)
 | # | Ekran | İçerik |
@@ -153,7 +155,7 @@ Dil, tema, gard yönü, gösterim figürü (kadın/erkek, 04), seviye/hedef, kil
 - AC-12.7: R2'de hedef balonu çizilmez; T2'de eskiv şablonlarında çizilir; `overlay.targetLine` taşıyan kondisyon şablonlarında hedef çizgisi çizilir.
 - AC-12.10: (T8.4) Tutuş setinde sayaç `sn / hedef sn` biçimindedir ve durum metinleri (`training.hold.get_ready`, `training.hold.holding`, `hold.started`, `hold.broken`) TR ve EN String Catalog'dadır (test).
 - AC-12.11: (06 Bölüm 5, 07) H6, H7, H8 ve P0–P3 metinleri TR ve EN String Catalog'dadır ve yasaklı ifade testinden geçer; H5'in seçim kipinde seçilen hareketler oluşturucuya sırasıyla eklenir (test).
-- AC-12.12: (T8.33) Turuncu yüzeydeki yazı, turuncu yazı ve soluk yazı, zemin ve kart üstünde, koyu ve açık temada en az 4,5:1 kontrast taşır (uygulama testi).
+- AC-12.12: (T8.33, T8.35) Pembe yüzeydeki yazı, pembe yazı, soluk yazı, uyarı ve başarı yazısı, zemin ve kart üstünde, koyu ve açık temada en az 4,5:1 kontrast taşır (uygulama testi).
 - AC-12.13: (T8.33) H1'de bugünün antrenmanı ve refleks "Diğer antrenmanlar"da tekrarlanmaz, her hazır antrenman H1'de tam bir kez başlatılabilir; şeritte blok sayısı kadar parça vardır; her hazır antrenmanın ve hareketin figürü vardır (uygulama testi).
 - AC-12.14: (T8.33) G1'deki önceki aralık yalnız aynı seviye ve aynı işaret kanalından, bu hafta hariç hesaplanır; iki haftadan az veri varsa gösterilmez (uygulama testi).
 - AC-12.15: (T8.34) Temanın bütün renkleri arka plandaki bir iş parçacığından da çözülebilir: SwiftUI animasyon sürerken rengi ana iş parçacığının dışında sorar (uygulama testi).

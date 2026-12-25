@@ -1,7 +1,7 @@
 import SoloEngine
 import SwiftUI
 
-/// Looping demo with the athlete figure (specs/04 "Gösterim animasyonu", specs/12 S1 and T1):
+/// Looping demo with the stick figure (specs/04 "Gösterim animasyonu", specs/12 S1 and T1):
 /// the template's live marks on the main figure, the start pose as a faint
 /// outline, and a second (side) figure for movements in depth. Same transform
 /// as the preview: mirrored on the front camera.
@@ -16,7 +16,6 @@ struct DemoPanel: SwiftUI.View {
     var ink: Color = .white
     var stillWhenReduced = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.figureStyle) private var figureStyle
 
     var body: some SwiftUI.View {
         // "Hareketi azalt": slower; the motion itself is the content
@@ -40,7 +39,7 @@ struct DemoPanel: SwiftUI.View {
                         marks: (head: HeadGuide?, line: TargetLineGuide?)?, blink: Double,
                         label: LocalizedStringKey?, mirror: Bool? = nil) -> some SwiftUI.View {
         let mirrored = mirror ?? self.mirrored
-        let box = Self.bounds(frames)
+        let box = Self.bounds(frames), ink = ink, fists = Theme.accent
         return VStack(spacing: 2) {
             Canvas { ctx, size in
                 let aspect = CGFloat(demo.aspect)
@@ -53,9 +52,9 @@ struct DemoPanel: SwiftUI.View {
                 }
                 let unit: () -> CGFloat = { k }
                 let map = GuideDrawing.Map(mirrored: false, scale: 0.35, place: place, unit: unit)
-                let athlete = AthleteFigure(frames: frames, view: view, style: figureStyle, map: map)
-                if showsGhost ?? showsExtra { athlete.drawGhost(frames[0], &ctx, map, color: ink) }
-                athlete.draw(pose, &ctx, map)
+                let stick = StickFigure(frames: frames, view: view, map: map)
+                if showsGhost ?? showsExtra { stick.drawGhost(frames[0], &ctx, map, color: ink) }
+                stick.draw(pose, &ctx, map, ink: ink, fists: fists)
                 if let marks {
                     if let h = marks.head { GuideDrawing.head(h, &ctx, map, blink: blink) }
                     if let l = marks.line { GuideDrawing.line(l, &ctx, map, blink: blink) }
@@ -97,7 +96,7 @@ struct DemoPanel: SwiftUI.View {
                 minX = min(minX, p.x); maxX = max(maxX, p.x); minY = min(minY, p.y); maxY = max(maxY, p.y)
             }
         }
-        let pad = 0.11  // hands, feet and the ponytail reach past the joints
+        let pad = 0.11  // the head and the fists reach past the joints
         return CGRect(x: minX - pad, y: minY - pad, width: maxX - minX + 2 * pad, height: maxY - minY + 2 * pad)
     }
 }

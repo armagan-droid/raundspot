@@ -15,7 +15,6 @@ struct OnboardingView: SwiftUI.View {
     @State private var adult = false
     @State private var answers: [Bool?] = [nil, nil, nil]
     @State private var stance = "orthodox"
-    @State private var figure: String?
     @State private var years = "beginner"
     @State private var goal = "balanced"
     @State private var weightText = ""
@@ -61,7 +60,7 @@ struct OnboardingView: SwiftUI.View {
                     .accessibilityLabel(Text(LocalizedStringKey(String("onboarding.health.q\(i + 1)"))))
                 }
             }
-            if answers.contains(true) { Text("onboarding.health.advice").font(.callout.bold()).foregroundStyle(.orange) }
+            if answers.contains(true) { Text("onboarding.health.advice").font(.callout.bold()).foregroundStyle(Theme.warningText) }
         case .stance:
             Text("onboarding.stance.title").font(.display(40))
             Picker("onboarding.stance.title", selection: $stance) {
@@ -70,8 +69,6 @@ struct OnboardingView: SwiftUI.View {
             }
             .pickerStyle(.inline)
             Button("onboarding.stance.unsure") { stance = "orthodox" }
-            Text("figure.title").font(.headline)
-            FigurePicker(figure: $figure)
             Text("onboarding.stance.later").font(.caption).foregroundStyle(.secondary)
         case .level:
             Text("onboarding.level.title").font(.display(40))
@@ -112,7 +109,7 @@ struct OnboardingView: SwiftUI.View {
             }
             .buttonStyle(AccentButtonStyle())
             if cameraAsked, AVCaptureDevice.authorizationStatus(for: .video) != .authorized {
-                Text("training.camera.denied").font(.callout).foregroundStyle(.orange)
+                Text("training.camera.denied").font(.callout).foregroundStyle(Theme.warningText)
             }
         case .first:
             Text("onboarding.first.title").font(.display(40))
@@ -159,7 +156,6 @@ struct OnboardingView: SwiftUI.View {
             return p
         }()
         p.stance = stance
-        p.figure = figure
         p.level = years
         p.goal = goal
         p.weightKg = weight

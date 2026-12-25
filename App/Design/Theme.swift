@@ -1,26 +1,36 @@
 import SwiftUI
 import UIKit
 
-/// The visual language (specs/12 "Görsel dil"): the figure is the content, one accent used sparingly, compressed large type.
+/// The visual language (specs/12 "Görsel dil"): late 80s colors, the figure is the content, one accent used sparingly, compressed large type.
 enum Theme {
-    /// Orange: the page's one main button, the selected tab and the current value in data. Never under white text.
-    static let accent = rgb(0xFF5A36)
+    /// Hot pink: the page's one main button, the selected tab and the current value in data. Never under white text.
+    static let accent = rgb(0xFF5CA2)
     /// Text on `accent` (AC-12.12).
-    static let onAccent = rgb(0x17100D)
+    static let onAccent = rgb(0x22081A)
     /// Accent-colored text and symbols on the page or a card.
-    static let accentText = dynamic(dark: 0xFF7A5C, light: 0xC2391A)
+    static let accentText = dynamic(dark: 0xFF85B9, light: 0xB3125E)
+    /// The second data color, turquoise.
+    static let second = dynamic(dark: 0x2FD6CB, light: 0x0E8F88)
     /// The form-warning band and its text.
     static let warning = rgb(0xFFD23F)
     static let onWarning = rgb(0x17130A)
-    static let success = rgb(0x5BD68A)
+    static let warningText = dynamic(dark: 0xFFC14A, light: 0x8F4A00)
+    static let success = rgb(0x4FE0A6)
+    static let successText = dynamic(dark: 0x4FE0A6, light: 0x0A6E4E)
 
-    static let pageBackground = dynamic(dark: 0x101114, light: 0xF4F4F2)
-    static let cardSurface = dynamic(dark: 0x1B1D22, light: 0xFFFFFF)
-    static let quietSurface = dynamic(dark: 0x26292F, light: 0xE7E7E3)
-    static let line = dynamic(dark: 0x2E3138, light: 0xDCDCD8)
-    static let muted = dynamic(dark: 0xA3A8B3, light: 0x5B606B)
+    static let pageBackground = dynamic(dark: 0x17122B, light: 0xFBF1DC)
+    static let cardSurface = dynamic(dark: 0x221B3D, light: 0xFFFAEE)
+    static let quietSurface = dynamic(dark: 0x31284F, light: 0xF0E2C5)
+    static let line = dynamic(dark: 0x3D3363, light: 0xE0D0AE)
+    static let muted = dynamic(dark: 0xB7ADD6, light: 0x5F5279)
     /// Data that is not the current value: bars, the strip's easy parts.
-    static let faint = dynamic(dark: 0x4A4F5A, light: 0xB9BCC4)
+    static let faint = dynamic(dark: 0x5C5088, light: 0xC5B8D3)
+
+    /// The drawn body (specs/07 "Vücut çizimi"): one clay tone, not a skin color.
+    static let body = dynamic(dark: 0xE8CFC0, light: 0xE3CDBF)
+    static let bodyShade = dynamic(dark: 0x95697F, light: 0x9C7866)
+    static let bodyCloth = dynamic(dark: 0x2A9C97, light: 0x1F8F8A)
+    static let bodyHair = dynamic(dark: 0x4A3A6B, light: 0x4B3A5E)
 
     static let cornerRadius: CGFloat = 24
     static let margin: CGFloat = 20
@@ -81,6 +91,11 @@ extension SwiftUI.View {
     }
 }
 
+extension SwiftUI.View {
+    /// A system list or form on the page color; its rows take `Theme.cardSurface`.
+    func themedPage() -> some SwiftUI.View { scrollContentBackground(.hidden).background(Theme.pageBackground) }
+}
+
 /// A section's title; a symbol only where it helps to tell sections apart.
 struct SectionTitle: SwiftUI.View {
     let title: LocalizedStringKey
@@ -134,11 +149,30 @@ struct QuietButtonStyle: ButtonStyle {
 /// A small labelled pill, e.g. "ölçüm denemede".
 struct Pill: SwiftUI.View {
     let text: LocalizedStringKey
-    var color: Color = .yellow
+    var color: Color = Theme.warning
 
     var body: some SwiftUI.View {
         Text(text).font(.caption2.bold()).padding(.horizontal, 7).padding(.vertical, 2)
             .background(color.opacity(0.28), in: .capsule)
+    }
+}
+
+/// The page's one retro mark (specs/12 "Görsel dil"): three bands behind H1's figure, like a tracksuit's.
+struct RetroStripes: SwiftUI.View {
+    var body: some SwiftUI.View {
+        let colors = [Theme.second, Theme.warning, Theme.accent]
+        Canvas { ctx, size in
+            let w = size.width * 0.12
+            for (i, c) in colors.enumerated() {
+                let x = size.width * 0.24 + CGFloat(i) * w * 1.25, lean = size.height * 0.42
+                var p = Path()
+                p.addLines([CGPoint(x: x + lean / 2, y: 0), CGPoint(x: x + lean / 2 + w, y: 0),
+                            CGPoint(x: x - lean / 2 + w, y: size.height), CGPoint(x: x - lean / 2, y: size.height)])
+                p.closeSubpath()
+                ctx.fill(p, with: .color(c))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

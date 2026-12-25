@@ -12,7 +12,7 @@ Profile            (tekil)
   camera[front|back], faultCueVoice bool, resultTones bool, techniqueTempo[slow|normal],
   cueChannel[voice_screen|voice|screen] (v1.0, öntanımlı voice_screen; işaret kapatılamaz, yalnız kanalı seçilir, 05 "İşaret kanalı"),
   reflexLevel Int, sportPack String,
-  figure[female|male]? (gösterim figürü, 04; kullanıcının seçimi, seçilmediyse boş)
+  figure[female|male]? (vücut çizimi, 07; kullanıcının seçimi, seçilmediyse boş)
 
 Session
   id, workoutId, workoutVersion?, sport, startedAt, endedAt?, status[active|paused|done|aborted],

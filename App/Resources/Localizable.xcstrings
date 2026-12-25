@@ -765,13 +765,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demo figure"
+            "value": "Body drawing"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gösterim figürü"
+            "value": "Vücut çizimi"
           }
         }
       }
@@ -782,13 +782,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shows you the movements. You can change it in Settings."
+            "value": "The posture observation draws this body. You can change it in Settings."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hareketleri sana bu figür gösterir. Ayarlar'dan değiştirebilirsin."
+            "value": "Duruş gözleminde bu vücut çizilir. Ayarlar'dan değiştirebilirsin."
           }
         }
       }
@@ -3500,13 +3500,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grey band: the range of your earlier weeks"
+            "value": "Shaded band: the range of your earlier weeks"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gri bant: önceki haftalarının aralığı"
+            "value": "Renkli bant: önceki haftalarının aralığı"
           }
         }
       }

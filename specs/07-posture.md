@@ -39,7 +39,7 @@ Postür ekranlarında, seslerinde ve mağaza metninde:
 - Kamera eğikse (telefon dik değil) önden açılar yanılır: ölçüm başında telefonun eğimi hareket sensöründen (`CMMotionManager`, yerçekimi vektörü) okunur; eğim > 3° ise "Telefonu dik koy" uyarısı ve ölçülen açılar bu eğim kadar düzeltilir.
 
 ## Sonuç
-- Her ölçü için bant: **dengeli / hafif fark / belirgin fark / belirsiz**. Sayılar "ayrıntı" altında gösterilir; ana ekranda yalnız metin + basit çizim (iskelet üstünde çizgi; fotoğraf yok).
+- Her ölçü için bant: **dengeli / hafif fark / belirgin fark / belirsiz**. Sayılar "ayrıntı" altında gösterilir; ana ekranda yalnız metin + vücut çizimi (aşağıda; fotoğraf yok).
 - **Bayraklar** (programa giden): yalnız "belirgin fark" ve tekrarlanabilir ölçüler bayrak üretir.
 
 | Bayrak | Programa etkisi (06 kural 6) | Kullanıcıya metin (TR) |
@@ -50,6 +50,13 @@ Postür ekranlarında, seslerinde ve mağaza metninde:
 | `knee_inward` | `squat`/`reverse_lunge` öncesi kalça aktivasyonu; squat'ta `knee_valgus` uyarısı öncelikli | "Dizlerin içe doğru duruyor. Kalça çalışmaları ekledik." |
 | `knee_lock` | Ayakta drillerde "dizleri hafif bük" ipucu sıklığı artar | "Ayakta dizlerini geriye kilitleme eğilimi var." |
 | `head_tilt`, `head_shift`, `trunk_lean` | Program etkisi yok; yalnız bilgi | — |
+
+### Vücut çizimi (T8.35, 2026-12-25)
+- Duruş gözleminde çöp adam yerine **gerçek insan hatlı** bir vücut çizilir (`BodyFigure`): önden ve yandan, baş, gövde, kol ve bacak hatları, yumuşak gölge ve dar kıyafetle. Fotoğraf ya da kullanıcının görüntüsü değildir; hatlar uygulamadadır.
+- **Kadın ve erkek vücudu** kullanıcının kendi seçimidir (`Profile.figure`, 11); P1'de sorulur, Ayarlar'dan değişir. Seçilmediyse ikisinin ortalaması çizilir. Apple Sağlık'taki cinsiyet bu iş için okunmaz (10).
+- P3'te vücut, ölçülen değerlerle eğilir ya da kayar: önden omuz, kalça ve baş eğimi, baş kayması, dizin içe gelmesi; yandan başın ve omzun öne uzaklığı, dizin geride kalması. Fark büyütülmez. Çizimde açı en çok 12°, kayma en çok gövde boyunun (baş kaymasında omuz genişliğinin) %35'i, dizde bacak boyunun %12'si kadardır. Ölçü yoksa ("belirsiz") o bölge düz çizilir.
+- Üstünde ölçü çizgileri vardır: önden göz, omuz ve kalça çizgisi, yanında kesikli yatay; yandan kulak, omuz, kalça, diz, bilek noktaları ve kesikli dikey. Çizgi ve nokta bandın rengindedir; aynı bilgi altında ikon ve metinle yazar.
+- P2'de kamera görüntüsünün üstüne iskelet değil, yalnız ölçülen noktalar ve çizgiler çizilir.
 
 ## Veri ve gizlilik
 - Görüntü, video ya da landmark dizisi saklanmaz; yalnız ölçü değerleri, bantlar, tarih ve kalite bilgisi (11 `PostureAssessment`).
@@ -86,6 +93,7 @@ Postür ekranlarında, seslerinde ve mağaza metninde:
 - AC-7.7: (T8.7) Bant sınırları, yan görünümde ön yönü (sola ve sağa bakan sentetik vücut aynı sonucu verir), `knee_lock`'un yalnız geriye uzaklığı sayması ve bayrağın yalnız tekrarlanabilir "belirgin fark"tan çıkması birim testle kapsanır. Kayıt ve silme uygulama testindedir.
 
 - AC-7.8: Gerçekçi veri: 2,5 m'deki kişi (gövde görüntü yüksekliğinin %14'ü), eklem başına gauss gürültüsü (σ 0,002) ve %1 salınımla önden ve yandan pencere 8 sn içinde biter; omuz açısı ±1,5° içindedir. Uzak taraf eklemleri hiç verilmediğinde de yandan ölçüm biter. 300 ms'lik kesinti beklemeyi sıfırlamaz. Kişi yokken ipucu vardır.
+- AC-7.9: (T8.35) Vücut çizimi ölçüye uyar: omuz, kalça ve baş çizgisinin açısı ölçülen açıya ±0,5° içinde, yandan kulak ve omuz kayması ölçülen orana ±0,01 içinde eşittir; sınır üstü değer sınırda kalır. Kadın, erkek ve nötr çizim birbirinden farklıdır, çerçeveden taşmaz (uygulama testi).
 
 ## Açık sorular
 1. Bantlar ve bayrak → program eşlemesi bir fizyoterapist ya da antrenörün görüşünden geçmeli mi? (Hoca dışında bir uzman.)

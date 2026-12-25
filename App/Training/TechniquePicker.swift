@@ -18,13 +18,15 @@ struct TechniquePicker: SwiftUI.View {
                     HStack {
                         Text(packs[id].map { Lang.text($0.pack.name) } ?? id)
                         Spacer()
-                        if picked.contains(id) { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
+                        if picked.contains(id) { Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.successText) }
                     }
                     .frame(minHeight: 44)
                 }
                 .foregroundStyle(.primary)
                 .accessibilityAddTraits(picked.contains(id) ? .isSelected : [])
+                .listRowBackground(Theme.cardSurface)
             }
+            .themedPage()
             .navigationTitle(Text("choose.title \(choice.count)"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("training.cancel") { dismiss() } }

@@ -103,13 +103,29 @@ import Vision
         #expect(MoveTile.spoken(burpee, weightKg: 70).contains("kcal") && !MoveTile.spoken(burpee).contains("kcal"))
     }
 
-    /// O3 asks whose figure shows the movements (specs/04 "Sporcu figürü").
-    @Test(arguments: languages) func theFigureIsAsked(_ language: String) async throws {
-        let text = try await Self.shownText(OnboardingView(step: .stance), language: language)
-        let words = language == "tr" ? ["gösterim figürü", "kadın", "erkek"] : ["demo figure", "woman", "man"]
-        for w in words { #expect(Self.reads(text, w), "O3 [\(language)]: \(text)") }
+    /// P1 asks whose body it draws while the profile has no choice (specs/07 "Vücut çizimi"); O3 and H1 no longer ask.
+    @Test(arguments: languages) func theBodyIsAsked(_ language: String) async throws {
+        let words = language == "tr" ? ["vücut çizimi", "kadın", "erkek"] : ["body drawing", "woman", "man"]
+        for chosen in [nil, "female"] {
+            let c = try SoloStore.container(inMemory: true)
+            let p = Profile(createdAt: Date())
+            p.figure = chosen
+            c.mainContext.insert(p)
+            try c.mainContext.save()
+            let model = PostureModel(source: PostureFlowTests.StillSource(), context: c.mainContext)
+            let text = try await Self.shownText(PostureFlowView(model: model).environment(\.figureStyle, chosen.flatMap(FigureStyle.init)), language: language,
+                                                size: CGSize(width: 393, height: 1400), store: c, name: "p1-\(chosen ?? "ask")", dark: chosen != nil)
+            for w in words { #expect(Self.reads(text, w) == (chosen == nil), "P1 \(w) [\(language)]: \(text)") }
+        }
+        let stance = try await Self.shownText(OnboardingView(step: .stance), language: language)
+        #expect(!Self.reads(stance, words[0]), "O3 [\(language)]: \(stance)")
+        _ = try await Self.shownText(SettingsView(), language: language, size: CGSize(width: 393, height: 1500), store: try { () throws -> ModelContainer in
+            let c = try SoloStore.container(inMemory: true)
+            c.mainContext.insert(Profile(createdAt: Date()))
+            return c
+        }(), name: "settings", dark: true)
         let library = NavigationStack { MoveLibrary(packs: ["squat", "slip_left", "pushup", "teep"].compactMap(ExerciseCatalog.pack), start: { _ in }) }
-        _ = try await Self.shownText(VStack { library }.environment(\.figureStyle, .female), language: language)
+        _ = try await Self.shownText(library, language: language, name: "h5")
     }
 
     /// H1, İlerleme and P1–P3 as tidied (specs/12): no raw key, and each page's own words are on it.
@@ -133,7 +149,7 @@ import Vision
         let side = PostureRun(view: .side, values: [.headForward: 0.25, .shoulderForward: 0.05, .trunkLean: 3], quality: 0.9)
         let rec = PostureStore.save(PostureAssessor.result(front: front, side: side, quality: 0.9), tiltDeg: 0, context: c.mainContext)
         let result = try await Self.shownText(ScrollView { PostureResultView(record: rec).padding(20) }.background(Theme.pageBackground), language: language,
-                                              size: CGSize(width: 393, height: 1300))
+                                              size: CGSize(width: 393, height: 1300), name: "p3", dark: tr)
         #expect(Self.reads(result, tr ? "belirgin fark" : "marked") || Self.reads(result, "clear"), "P3 [\(language)]: \(result)")
         #expect(Self.reads(result, tr ? "sağlık değerlendirmesi değildir" : "not a health"), "P3 [\(language)]: \(result)")
     }
