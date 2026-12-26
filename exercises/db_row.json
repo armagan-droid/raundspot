@@ -1,0 +1,103 @@
+{
+  "id": "db_row",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Dambılla eğilerek çekiş",
+    "en": "Bent-over dumbbell row"
+  },
+  "howTo": {
+    "tr": "Yan dön, dizlerini hafif bük ve sırtın düz kalarak kalçadan öne eğil; kolların aşağı uzansın. Dirseklerini geriye çekerek dambılları beline getir, yavaşça indir. Rahat kontrol ettiğin hafif bir ağırlıkla başla.",
+    "en": "Stand side-on, soft knees, and hinge forward with a flat back, arms hanging. Pull your elbows back to bring the dumbbells to your waist, then lower slowly. Start with a light weight you can control."
+  },
+  "equipment": {
+    "type": "dumbbell"
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_shoulder",
+      "near_elbow",
+      "near_wrist",
+      "near_hip"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, yan tarafına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height at your side, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "elbow": {
+      "angle2d": [
+        "near_shoulder",
+        "near_elbow",
+        "near_wrist"
+      ]
+    },
+    "torso_lean": {
+      "angleFromVertical": [
+        "near_hip",
+        "near_shoulder"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "elbow",
+    "start": {
+      "enter": 150,
+      "exit": 140
+    },
+    "target": {
+      "enter": 105,
+      "exit": 115
+    },
+    "attemptMinExcursion": 12,
+    "minDurationMs": 700,
+    "maxDurationMs": 8000
+  },
+  "readyPose": "elbow > 155 and torso_lean > 35 for 1500ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: elbow > 105",
+      "cue": {
+        "tr": "Dirseğini biraz daha geriye çek",
+        "en": "Pull your elbow back a little more"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "torso_up",
+      "name": {
+        "tr": "Gövdenin kalkması",
+        "en": "Torso rising"
+      },
+      "severity": "minor",
+      "check": "at_turn: torso_lean < 30",
+      "cue": {
+        "tr": "Gövden eğik kalsın, yalnız kolunla çek",
+        "en": "Stay hinged and pull with your arms only"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 2
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

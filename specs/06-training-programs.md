@@ -229,7 +229,7 @@ Süreler ve hareket listesi taslaktır.
 ### VKİ sihirbazı (12 H7)
 Saf, deterministik fonksiyon: `WorkoutWizard.generate(input, config, templates, seed) → Workout`. Kurallar veridir: `exercises/programs/wizard.json`.
 
-**Girdi:** boy (cm, 120–230), kilo (kg, 30–250), seviye (`beginner`/`intermediate`/`advanced`), odak (`full_body` tüm vücut, `lower` alt vücut, `upper_core` üst vücut ve çekirdek, `cardio` kondisyon), süre (15, 20 ya da 30 dk).
+**Girdi:** boy (cm, 120–230), kilo (kg, 30–250), seviye (`beginner`/`intermediate`/`advanced`), odak (`full_body` tüm vücut, `lower` alt vücut, `upper_core` üst vücut ve çekirdek, `cardio` kondisyon), süre (15, 20 ya da 30 dk), ekipman (yok, dambıl, lastik ya da ikisi; T8.37).
 
 **VKİ:** `kg / (boy m)²`, bir ondalığa yuvarlanır. Yalnız darbe ve hacmi ayarlamak için kullanılır:
 
@@ -253,7 +253,7 @@ Saf, deterministik fonksiyon: `WorkoutWizard.generate(input, config, templates, 
 **Seçim:**
 1. Hareket sayısı süreye göredir: 15 dk → 4, 20 dk → 5, 30 dk → 7.
 2. Her odağın sıralı yuva listesi vardır. Her yuva bir havuzdur (ör. `full_body`: bacak, itme, çekirdek, kardiyo, bacak, itme, çekirdek). İlk N yuvanın her biri havuzundan bir hareket alır.
-3. Havuzdan seçim tohumla yapılır. Aynı hareket iki kez seçilmez. Darbe kuralının dışarıda bıraktığı ve "ölçüm denemede" (`ExerciseCatalog.trial`) olan hareketler seçilmez. Havuzda uygun hareket kalmazsa yuva atlanır.
+3. Havuzdan seçim tohumla yapılır. Aynı hareket iki kez seçilmez. Darbe kuralının dışarıda bıraktığı ve "ölçüm denemede" (`ExerciseCatalog.trial`) olan hareketler seçilmez. Havuzda uygun hareket kalmazsa yuva atlanır. **Ekipman (T8.37):** kullanıcının seçmediği ekipmanı isteyen hareket seçilmez. Ekipman seçildiyse havuzdaki ekipmanlı hareketler önce gelir ve her ikinci `push` yuvası `pull` (çekiş) olur; `pull` havuzu boşsa `push` kalır. Ekipman seçilmediyse sonuç eskisiyle aynıdır.
 4. Bloklar oluşturucunun kurallarıyla kurulur (ısınma, hareketler, soğuma). Ad "Sihirbaz: <odak>, <süre> dk" olur.
 5. **Süreye sığdırma:** `estimatedMinutes` süreyi aşarsa sondan başa doğru set sayısı 1 azaltılır (en az 1). Yine aşarsa sondaki hareket çıkarılır (en az 2 hareket kalır).
 6. Aynı girdi, aynı tohum → aynı antrenman. Tohum her "Yeniden oluştur"da değişir.
@@ -277,6 +277,7 @@ Saf, deterministik fonksiyon: `WorkoutWizard.generate(input, config, templates, 
 - AC-6.15: (T8.4) Tutuş seti: `HOLD_STARTED`/`HOLD_ENDED` akışıyla toplam hedefe ulaşınca set biter; süren tutuş hedefi geçince de biter; tutuş yokken 10 sn'de onay, 20 sn'de `belowTarget: true` ile biter; her tutuş `durationMs = heldMs` ile bir deneme kaydıdır; `roundTimer` devresinde duvar saati geçerlidir (birim test).
 - AC-6.16: (Bölüm 5) Oluşturucu: hareket türüne göre doğru blok (teknik / tekrar / tutuş), başta ısınma ve sonda soğuma, sınır dışı değerler ve 12'den fazla hareket reddedilir. Kaydedilen antrenman `Workout.parse` ile aynısına döner (gidiş-dönüş testi). Silinmiş şablonlu antrenman başlatılamaz.
 - AC-6.17: (Bölüm 5) Sihirbaz: VKİ hesabı ve bant sınırları (24,9 / 25,0 / 29,9 / 30,0); VKİ ≥ 25'te `high`, ≥ 30'da ayrıca `floor_transfer` hareket yok ve hacim kuralı uygulanır; deneme hareketi yok; hareket sayısı ve süreye sığdırma; aynı tohum aynı sonuç (birim test). Sihirbaz metinlerinde VKİ kategori adı yoktur (yasaklı ifade testi genişletilir: "obez", "obesity", "fazla kilolu", "overweight", "zayıf", "underweight").
+- AC-6.18: (T8.37) Sihirbaz seçilmeyen ekipmanı isteyen hareketi hiç seçmez; ekipmansız girdi aynı tohumla eski sonucu verir; dambıl ya da lastikle üst vücut antrenmanında çekiş hareketi vardır (birim test).
 - AC-6.12: (v1.0) Süreli kondisyon bloğunda set süre dolunca biter ve sayaç tekrar sayısını gösterir; ekranda hız birimi (dakikada tekrar) görünmez (SoloEngine testi + `ScreenTextTests`).
 
 ## Açık sorular

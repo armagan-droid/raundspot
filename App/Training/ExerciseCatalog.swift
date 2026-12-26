@@ -80,9 +80,9 @@ enum ExerciseCatalog {
         return try? ExerciseDemo.parse(json)
     }
 
-    /// H1's conditioning groups (specs/12 AC-12.8), from specs/04's tables: legs, push, core, cardio.
+    /// H1's conditioning groups (specs/12 AC-12.8), from specs/04's tables: legs, push, pull, core, cardio.
     enum Group: String, CaseIterable {
-        case legs, push, core, cardio
+        case legs, push, pull, core, cardio
 
         var title: LocalizedStringKey { LocalizedStringKey("home.group." + rawValue) }
 
@@ -90,6 +90,7 @@ enum ExerciseCatalog {
             switch self {
             case .legs: "figure.strengthtraining.functional"
             case .push: "figure.core.training"
+            case .pull: "figure.rower"
             case .core: "figure.pilates"
             case .cardio: "figure.run"
             }
@@ -97,8 +98,11 @@ enum ExerciseCatalog {
 
         static let members: [Group: [String]] = [
             .legs: ["squat", "sumo_squat", "jump_squat", "reverse_lunge", "forward_lunge", "split_squat", "side_lunge", "curtsy_lunge",
-                    "good_morning", "wall_sit", "glute_bridge", "donkey_kick", "calf_raise"],
-            .push: ["pushup", "incline_pushup", "knee_pushup", "decline_pushup", "pike_pushup", "chair_dips"],
+                    "good_morning", "wall_sit", "glute_bridge", "donkey_kick", "calf_raise",
+                    "goblet_squat", "db_rdl", "band_squat"],
+            .push: ["pushup", "incline_pushup", "knee_pushup", "decline_pushup", "pike_pushup", "chair_dips",
+                    "db_shoulder_press", "band_chest_press", "band_lateral_raise"],
+            .pull: ["db_row", "db_curl", "band_row", "band_pulldown"],
             .core: ["plank", "side_plank", "crunch", "situp", "leg_raise", "bicycle_crunch", "superman", "mountain_climber",
                     "single_leg_balance", "guard_hold"],
             .cardio: ["jumping_jack", "knee_drive", "tuck_jump", "burpee", "jump_rope", "skater", "butt_kick"],

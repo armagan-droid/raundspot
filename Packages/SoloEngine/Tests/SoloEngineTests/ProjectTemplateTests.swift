@@ -16,7 +16,10 @@ private let projectIds = ["slip_left", "slip_right", "slip", "duck", "bob_weave_
                           "donkey_kick", "incline_pushup", "decline_pushup", "crunch", "situp", "leg_raise", "mountain_climber",
                           "knee_drive", "tuck_jump", "burpee",
                           // specs/04 "Tutuş hareketleri" (T8.4)
-                          "plank", "side_plank", "wall_sit", "single_leg_balance", "guard_hold", "superman"]
+                          "plank", "side_plank", "wall_sit", "single_leg_balance", "guard_hold", "superman",
+                          // specs/04 "Ekipmanlı hareketler" (T8.37)
+                          "db_shoulder_press", "db_curl", "db_row", "goblet_squat", "db_rdl",
+                          "band_row", "band_chest_press", "band_lateral_raise", "band_squat", "band_pulldown"]
 
 private func projectJSON(_ id: String) throws -> JSONValue {
     try Repo.read(Repo.exercises.appendingPathComponent("\(id).json"))
@@ -106,7 +109,8 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
             let side = ["lean_back", "squat", "pushup", "reverse_lunge",
                         "jump_squat", "forward_lunge", "knee_pushup", "pike_pushup", "chair_dips",
                         "teep", "knee_strike", "split_squat", "good_morning", "glute_bridge", "donkey_kick", "incline_pushup", "decline_pushup",
-                        "crunch", "situp", "leg_raise", "mountain_climber", "burpee", "plank", "wall_sit", "superman"].contains(id)
+                        "crunch", "situp", "leg_raise", "mountain_climber", "burpee", "plank", "wall_sit", "superman",
+                        "db_curl", "db_row", "goblet_squat", "db_rdl", "band_row", "band_chest_press", "band_squat"].contains(id)
             #expect(project[id]!.pack.camera.views == [side ? .side : .front], "\(id)")
         }
     }
@@ -668,5 +672,81 @@ private let deepDuck = EvaderParams(kneeAngle: 110, torsoLean: 25)
                                             ms: 2600, noisy(seed))))
         #expect(c.map(\.outcome) == [.valid, .faulty, .valid], "\(c)")
         stillIsReadyAndCountsNothing("burpee", .side, BurpeeParams())
+    }
+}
+
+// MARK: - Dumbbells and bands (specs/04 "Ekipmanlı hareketler", T8.37, AC-4.21)
+
+@Suite("Project templates — equipment (AC-4.21)") struct EquipmentTemplateTests {
+    typealias P = EquippedParams
+    static let ids = P.moves.keys.sorted()
+
+    private func seq(_ id: String, _ reps: [P], seed: Int = 3, facing: FrameOptions.Facing = .right, ms: Double = 1900) -> LandmarkSequence {
+        let m = P.moves[id]!
+        return buildSequence(exerciseId: id, view: m.view, start: m.start, reps: reps.map { SyntheticRep($0, durationMs: ms) },
+                             options: SequenceOptions(facing: facing, noise: 0.002, seed: seed, leadInMs: 2500, restMs: 800))
+    }
+
+    /// Between the start and the full pose: past the attempt's excursion, short of the target.
+    static let short: [String: P] = [
+        "db_shoulder_press": P(arm: 118, elbow: 125, out: 90), "db_curl": P(arm: 8, elbow: 88), "db_row": P(knee: 158, lean: 60, arm: -20, elbow: 120),
+        "goblet_squat": P(knee: 116, lean: 20, arm: 30, elbow: 35), "db_rdl": P(knee: 164, lean: 46, arm: 4, elbow: 174),
+        "band_row": P(arm: 25, elbow: 118), "band_chest_press": P(arm: 58, elbow: 165), "band_lateral_raise": P(arm: 53, elbow: 172, out: 90),
+        "band_squat": P(knee: 116, lean: 20, arm: 30, elbow: 25), "band_pulldown": P(arm: 85, elbow: 75, out: 90),
+    ]
+
+    @Test(arguments: ids, [2, 9]) func fullShortFull(_ id: String, _ seed: Int) {
+        let full = P.moves[id]!.full
+        for facing in [FrameOptions.Facing.right, .left] {
+            let c = completed(run(id, seq(id, [full, Self.short[id]!, full], seed: seed, facing: facing)))
+            #expect(c == [Completed(outcome: .valid, faults: []), Completed(outcome: .faulty, faults: ["insufficient_depth"]), Completed(outcome: .valid, faults: [])], "\(id): \(c)")
+        }
+    }
+
+    @Test(arguments: ids) func standingStillIsReadyAndCountsNothing(_ id: String) {
+        let ev = run(id, seq(id, []))
+        #expect(completed(ev).isEmpty && ev.contains(.readyPoseHeld), "\(id)")
+    }
+
+    @Test(arguments: [
+        ("db_shoulder_press", P(arm: 168, elbow: 170, out: 90, uneven: -38), "uneven_arms"), ("db_curl", P(lean: -28, arm: 10, elbow: 42), "torso_swing"),
+        ("db_row", P(knee: 165, lean: 18, arm: -48, elbow: 85), "torso_up"), ("db_rdl", P(knee: 122, lean: 85, arm: 2, elbow: 174), "knees_bent"),
+        ("band_row", P(lean: -28, arm: -22, elbow: 72), "torso_swing"), ("band_chest_press", P(arm: 84, elbow: 125), "elbow_short"),
+        ("band_lateral_raise", P(arm: 135, elbow: 172, out: 90), "too_high"), ("band_pulldown", P(arm: 40, elbow: 40, out: 90, uneven: 80), "uneven_arms"),
+        ("goblet_squat", P(knee: 85, lean: 65, arm: 40, elbow: 35), "excessive_forward_lean"), ("band_squat", P(knee: 85, lean: 65, arm: 45, elbow: 25), "excessive_forward_lean"),
+    ]) func faultsAreCued(_ id: String, _ wrong: P, _ fault: String) {
+        let found = cues(run(id, seq(id, [wrong, wrong, wrong])))
+        #expect(found.contains(fault), "\(id): \(found)")
+        #expect(!cues(run(id, seq(id, Array(repeating: P.moves[id]!.full, count: 3)))).contains(fault), "\(id)")
+    }
+
+    /// Putting the weights down after the set is not a rep.
+    @Test(arguments: ["db_shoulder_press", "band_chest_press", "band_pulldown", "band_row"]) func loweringTheArmsIsNotARep(_ id: String) {
+        let m = P.moves[id]!
+        var down = P(arm: 4, elbow: 172, out: m.start.out)
+        down.knee = m.start.knee
+        let set = seq(id, [m.full])
+        let end = buildSequence(exerciseId: id, view: m.view, start: down, reps: [], options: SequenceOptions(leadInMs: 1500)).frames
+        var all = set
+        // half a second from the start pose to hanging arms, then still
+        let step = 1000 / set.fps, t0 = set.frames.last!.t
+        for i in 1...15 { all.frames.append(toFrame(P.lerp(m.start, down, Double(i) / 15).body, FrameOptions(view: m.view, t: t0 + Double(i) * step))) }
+        for (i, f) in end.enumerated() { var g = f; g.t = t0 + Double(16 + i) * step; all.frames.append(g) }
+        #expect(outcomes(run(id, all)).filter { $0 != .incomplete } == [.valid], "\(id): \(outcomes(run(id, all)))")
+    }
+
+    @Test func theEquipmentIsInTheTemplate() throws {
+        for id in projectIds {
+            let kind = project[id]!.pack.equipment?.kind
+            #expect(kind == (id.hasPrefix("db_") || id == "goblet_squat" ? .dumbbell : id.hasPrefix("band_") ? .band : nil), "\(id)")
+        }
+        func rejects(_ text: String) throws -> Bool {
+            let raw = try projectJSON("db_curl").serialized().replacingOccurrences(of: #""equipment":\s*\{[^}]*\}"#, with: "\"equipment\": \(text)", options: .regularExpression)
+            #expect(raw.contains(text))
+            if case .failure = RulePackParser.parse(try JSONValue.parse(raw)) { return true }
+            return false
+        }
+        #expect(try rejects(#"{"type": "band"}"#) && rejects(#"{"type": "dumbbell", "anchor": "feet"}"#) && rejects(#"{"type": "rope"}"#))
+        #expect(try !rejects(#"{"type": "band", "anchor": "top"}"#))
     }
 }

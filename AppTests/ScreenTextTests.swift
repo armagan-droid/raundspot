@@ -212,4 +212,37 @@ import Vision
             #expect(Self.reads(text, "set 1/"), "\(name): \(text)")
         }
     }
+
+    /// H5 and T1 of an equipment move: the group, the equipment's name and the weight the user types.
+    @Test(arguments: languages) func equipmentMovesShowWhatTheyNeed(_ language: String) async throws {
+        let tr = language == "tr", packs = ExerciseCatalog.load()
+        let grid = try await Self.shownText(NavigationStack { MoveLibrary(packs: packs.filter { $0.pack.equipment != nil }, start: { _ in }) },
+                                            language: language, size: CGSize(width: 393, height: 1700), name: "equipment")
+        #expect(Self.reads(grid, tr ? "Dambıl" : "Dumbbell") && Self.reads(grid, tr ? "Lastik" : "Band"), "H5 [\(language)]: \(grid)")
+        let store = try SoloStore.container(inMemory: true)
+        let recorder = SessionRecorder(context: store.mainContext, info: RecordContext(workoutVersion: nil, sport: "muay_thai", stance: "orthodox",
+                                       appVersion: "t", blockKind: { _ in "conditioning" }, catalog: { _ in nil }))
+        let seq = try FakeCameraTests.slips(), clock = ManualClock(startMs: 5_000_000)
+        let source = SequenceFrameSource(sequence: seq, clock: clock)
+        let model = TrainingModel(single: try #require(ExerciseCatalog.pack("db_shoulder_press")), recorder: recorder, source: source, clock: clock)
+        defer { model.close() }
+        await model.confirmSpace()
+        for _ in 0..<Int(30 * seq.fps) where model.state != .ready {
+            clock.advance(byMs: 1000 / seq.fps)
+            source.pump()
+            model.tick()
+        }
+        try #require(model.state == .ready)
+        #expect(model.usesDumbbell && model.loadKg == 0)
+        model.setLoad(8)
+        let t1 = try await Self.shownText(TrainingView(model), language: language, name: "t1-load")
+        #expect(Self.reads(t1, "8 kg"), "T1 [\(language)]: \(t1)")
+        model.act(.start)
+        for _ in 0..<Int(10 * seq.fps) where model.state != .active {
+            clock.advance(byMs: 1000 / seq.fps)
+            source.pump()
+            model.tick()
+        }
+        #expect(model.state == .active && recorder.lastLoad("db_shoulder_press") == 8)
+    }
 }

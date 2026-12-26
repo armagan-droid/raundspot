@@ -8,6 +8,11 @@ import SwiftUI
 // (specs/11 `CustomWorkout`).
 
 enum UserWorkoutLibrary {
+    /// The moves that need equipment (specs/04).
+    static func equipment(_ packs: [LoadedRulePack]) -> [String: Equipment.Kind] {
+        Dictionary(uniqueKeysWithValues: packs.compactMap { p in p.pack.equipment.map { (p.pack.id, $0.kind) } })
+    }
+
     /// Every loaded template's block kind (technique, reps, hold).
     static func kinds(_ packs: [LoadedRulePack]) -> [String: UserWorkoutItem.Kind] {
         Dictionary(uniqueKeysWithValues: packs.map {
@@ -352,6 +357,7 @@ struct WorkoutWizardView: SwiftUI.View {
     @State private var weightFromHealth = false
     @State private var level: WizardLevel = .beginner
     @State private var focus: WizardFocus = .fullBody
+    @State private var equipment: Set<Equipment.Kind> = []
     @State private var minutes = 20
     @State private var seed = UInt64.random(in: 0...UInt64.max)
     @State private var failed = false
@@ -363,7 +369,7 @@ struct WorkoutWizardView: SwiftUI.View {
     }()
 
     private var input: WizardInput {
-        WizardInput(heightCm: height ?? 0, weightKg: weight ?? 0, level: level, focus: focus, minutes: minutes)
+        WizardInput(heightCm: height ?? 0, weightKg: weight ?? 0, level: level, focus: focus, minutes: minutes, equipment: equipment)
     }
 
     var body: some SwiftUI.View {
@@ -373,7 +379,8 @@ struct WorkoutWizardView: SwiftUI.View {
                 case 0: bodyStep
                 case 1: choiceStep("wizard.level", WizardLevel.allCases, $level) { Text(Self.title($0)) }
                 case 2: choiceStep("wizard.focus", WizardFocus.allCases, $focus) { Text(Self.title($0)) }
-                case 3: choiceStep("wizard.minutes", WizardInput.durations, $minutes) { Text("list.workout.minutes \($0)") }
+                case 3: equipmentStep
+                case 4: choiceStep("wizard.minutes", WizardInput.durations, $minutes) { Text("list.workout.minutes \($0)") }
                 default: preview
                 }
             }.listRowBackground(Theme.cardSurface) }
@@ -385,9 +392,9 @@ struct WorkoutWizardView: SwiftUI.View {
                 if step > 0 {
                     ToolbarItem(placement: .bottomBar) { Button("onboarding.back") { step -= 1 } }
                 }
-                if step < 4 {
+                if step < 5 {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(step == 3 ? "wizard.create" : "onboarding.next") { step += 1 }
+                        Button(step == 4 ? "wizard.create" : "onboarding.next") { step += 1 }
                             .disabled(step == 0 && !input.isValid)
                     }
                 }
@@ -398,6 +405,7 @@ struct WorkoutWizardView: SwiftUI.View {
                 if weight == nil {
                     if let w = profile?.weightKg { weight = w } else if let w = healthWeightKg { weight = w; weightFromHealth = true }
                 }
+                equipment = Set((profile?.equipment ?? []).compactMap(Equipment.Kind.init))
                 level = profile.flatMap { WizardLevel(rawValue: $0.level) } ?? .beginner
             }
         }
@@ -427,6 +435,17 @@ struct WorkoutWizardView: SwiftUI.View {
         }
     }
 
+    /// Any number of them; none is a bodyweight workout (specs/06, AC-6.18).
+    private var equipmentStep: some SwiftUI.View {
+        Section {
+            ForEach(Equipment.Kind.allCases, id: \.self) { k in
+                Toggle(LocalizedStringKey("equipment." + k.rawValue), isOn: Binding(get: { equipment.contains(k) }, set: { on in
+                    if on { equipment.insert(k) } else { equipment.remove(k) }
+                }))
+            }
+        } header: { Text("equipment.title") } footer: { Text("wizard.equipment.note") }
+    }
+
     private func choiceStep<T: Hashable, L: SwiftUI.View>(_ title: LocalizedStringKey, _ values: [T], _ selection: Binding<T>,
                                                        label: @escaping (T) -> L) -> some SwiftUI.View {
         Section(title) {
@@ -447,6 +466,7 @@ struct WorkoutWizardView: SwiftUI.View {
         guard let config = Self.config, input.isValid else { return nil }
         let steps = UserWorkoutLibrary.standardSteps()
         return try? WorkoutWizard.generate(input, config: config, kinds: UserWorkoutLibrary.kinds(packs), excluded: ExerciseCatalog.trial,
+                                           equipment: UserWorkoutLibrary.equipment(packs),
                                            warmup: steps.warmup, cooldown: steps.cooldown, seed: seed, id: "user_wizard",
                                            name: String(localized: "wizard.name \(String(localized: Self.title(focus))) \(minutes)"))
     }
@@ -500,6 +520,7 @@ struct WorkoutWizardView: SwiftUI.View {
         }()
         p.heightCm = height
         if !weightFromHealth { p.weightKg = weight }
+        p.equipment = equipment.map(\.rawValue).sorted()
         try? context.save()
     }
 

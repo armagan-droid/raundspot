@@ -9,6 +9,7 @@ struct DemoPanel: SwiftUI.View {
     let demo: ExerciseDemo
     let guides: [(head: HeadGuide?, line: TargetLineGuide?)]
     let mirrored: Bool
+    var equipment: Equipment?
     /// Cards (specs/12 "Görsel dil") draw the main figure only, in the text color, and hold still under "Reduce Motion".
     var showsExtra = true
     /// The start pose behind the figure; nil follows `showsExtra` (small cards leave it out: there it only blurs the figure).
@@ -39,7 +40,7 @@ struct DemoPanel: SwiftUI.View {
                         marks: (head: HeadGuide?, line: TargetLineGuide?)?, blink: Double,
                         label: LocalizedStringKey?, mirror: Bool? = nil) -> some SwiftUI.View {
         let mirrored = mirror ?? self.mirrored
-        let box = Self.bounds(frames), ink = ink, fists = Theme.accent
+        let box = Self.bounds(frames, anchor: equipment?.anchor), ink = ink, fists = Theme.accent
         return VStack(spacing: 2) {
             Canvas { ctx, size in
                 let aspect = CGFloat(demo.aspect)
@@ -52,7 +53,7 @@ struct DemoPanel: SwiftUI.View {
                 }
                 let unit: () -> CGFloat = { k }
                 let map = GuideDrawing.Map(mirrored: false, scale: 0.35, place: place, unit: unit)
-                let stick = StickFigure(frames: frames, view: view, map: map)
+                let stick = StickFigure(frames: frames, view: view, map: map, equipment: equipment)
                 if showsGhost ?? showsExtra { stick.drawGhost(frames[0], &ctx, map, color: ink) }
                 stick.draw(pose, &ctx, map, ink: ink, fists: fists)
                 if let marks {
@@ -89,12 +90,17 @@ struct DemoPanel: SwiftUI.View {
     }
 
     /// The whole loop's box, so the figure does not jump; room for the marks.
-    static func bounds(_ frames: [[LandmarkName: GuidePoint]]) -> CGRect {
+    static func bounds(_ frames: [[LandmarkName: GuidePoint]], anchor: Equipment.Anchor? = nil) -> CGRect {
         var minX = Double.infinity, minY = Double.infinity, maxX = -Double.infinity, maxY = -Double.infinity
         for f in frames {
             for p in f.values {
                 minX = min(minX, p.x); maxX = max(maxX, p.x); minY = min(minY, p.y); maxY = max(maxY, p.y)
             }
+        }
+        // room for a band's fixed point (`StickFigure`)
+        if let f = frames.first, let w = f[.rightWrist], let s = f[.rightShoulder] {
+            if anchor == .front { if w.x >= s.x { maxX = max(maxX, w.x + 0.12) } else { minX = min(minX, w.x - 0.12) } }
+            if anchor == .top { minY = min(minY, w.y - 0.08) }
         }
         let pad = 0.11  // the head and the fists reach past the joints
         return CGRect(x: minX - pad, y: minY - pad, width: maxX - minX + 2 * pad, height: maxY - minY + 2 * pad)

@@ -139,7 +139,7 @@ Her biri önce ilgili spec'teki "v1.0" bölümünün kesinleştirilmesini gerekt
 - [x] T8.34 Çökme düzeltmesi: tema renkleri arka plandaki çizimde de çözülür (202612251348 sürümünde duruş ölçümünde çökme) — 12 (AC-12.15).
 - [x] T8.35 80-90'lar renkleri; gösterimlerde yeniden çöp adam; duruş gözleminde gerçek vücut hatlı çizim — 12 (AC-12.12), 04 (AC-4.20), 07 (AC-7.9). *Kalan: cihazda doğrulama.*
 - [x] T8.36 30 günlük fotoğraf videosu; seans kalorisinin kayda yazılması — 15 (AC-15.1–AC-15.7), 10, 12 (G4, Y1). *Kalan: cihazda gerçek fotoğraflarla hizalama ve yüz gizleme.*
-- [ ] T8.37 Dambıl ve lastik hareketleri, ekipman seçimi — 04, 06, 08, 12 (karar: kullanıcı, 2026-12-26).
+- [x] T8.37 Dambıl ve lastik hareketleri, ekipman seçimi — 04 (AC-4.21), 06 (AC-6.18), 08, 11 (V5), 12 (karar: kullanıcı, 2026-12-26).
 - [ ] T8.38 Barfiks ve asılı kalma — 04 (gerçek kayıtla ölçülebilirlik; karar: kullanıcı, 2026-12-26).
 - Durum (2026-12-21, T8.7): `SoloEngine/Posture/Posture.swift` (dokuz ölçü, kalite kapısı, 3+3 sn pencere ve medyan, tekrarlanabilirlik, bantlar, bayraklar) ve `SoloEngineTesting/PostureBody` sentetik vücudu; uygulamada `App/Posture` (P0 İlerleme kartı, P1 onaylar ve eğim göstergesi, P2 kamera ve sesli yönerge, P3 sonuç, çizim ve ayrıntılar), Ayarlar'da sonuçları silme. Bantlar taslaktır. **Açık:** telefon eğimi işaretinin (ön kamera görüntüsünde dönüş yönü) cihazda doğrulanması; O8 ve 4 haftalık hatırlatma T8.6 ile.
 - [ ] T8.8 StoreKit 2, kilitler, satın alma ekranı — 11 (AC-11.3–AC-11.5)

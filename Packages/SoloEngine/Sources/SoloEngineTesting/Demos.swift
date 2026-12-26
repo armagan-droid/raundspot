@@ -16,6 +16,9 @@ public enum DemoGenerator {
         "teep": 1, "knee_strike": 1, "check": 1, "sumo_squat": 1, "curtsy_lunge": 2, "split_squat": 1, "good_morning": 1,
         "glute_bridge": 1, "donkey_kick": 1, "incline_pushup": 1, "decline_pushup": 1, "crunch": 1, "situp": 1, "leg_raise": 1,
         "mountain_climber": 2, "knee_drive": 2, "tuck_jump": 1, "burpee": 1,
+        // equipment (specs/04 "Ekipmanlı hareketler", T8.37)
+        "db_shoulder_press": 1, "db_curl": 1, "db_row": 1, "goblet_squat": 1, "db_rdl": 1,
+        "band_row": 1, "band_chest_press": 1, "band_lateral_raise": 1, "band_squat": 1, "band_pulldown": 1,
         // holds (specs/04 "Tutuş hareketleri"): into the pose, hold, out; no reps
         "plank": 0, "side_plank": 0, "wall_sit": 0, "single_leg_balance": 0, "guard_hold": 0, "superman": 0,
     ]
@@ -137,7 +140,9 @@ public enum DemoGenerator {
         case "superman":
             return keyframes(id, view: .side, [(SupermanParams(), 600), (SupermanParams(lift: 1), 700), (SupermanParams(lift: 1), 3600),
                                                (SupermanParams(), 700), (SupermanParams(), 600)])
-        default: return nil
+        default:
+            guard let m = EquippedParams.moves[id] else { return nil }
+            return buildSequence(exerciseId: id, view: m.view, start: m.start, reps: [SyntheticRep(m.full, durationMs: 2000)], options: o)
         }
     }
 

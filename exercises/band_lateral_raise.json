@@ -1,0 +1,116 @@
+{
+  "id": "band_lateral_raise",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Lastikle yana açış",
+    "en": "Band lateral raise"
+  },
+  "howTo": {
+    "tr": "Kameraya dön, lastiğin ortasına iki ayağınla bas, uçlarını tut. Kollarını düz tutarak yana, omuz hizasına kadar aç; yavaşça indir. Lastikte yırtık olmasın.",
+    "en": "Face the camera, stand on the middle of the band with both feet and hold the ends. Raise straight arms out to the sides to shoulder height, then lower slowly. Check the band for tears first."
+  },
+  "equipment": {
+    "type": "band",
+    "anchor": "feet"
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "front"
+    ],
+    "minVisibleLandmarks": [
+      "nose",
+      "left_shoulder",
+      "right_shoulder",
+      "left_elbow",
+      "right_elbow",
+      "left_wrist",
+      "right_wrist",
+      "left_hip",
+      "right_hip"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, karşına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height in front of you, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "raise_l": {
+      "angle2d": [
+        "left_hip",
+        "left_shoulder",
+        "left_wrist"
+      ]
+    },
+    "raise_r": {
+      "angle2d": [
+        "right_hip",
+        "right_shoulder",
+        "right_wrist"
+      ]
+    },
+    "raise": {
+      "min": [
+        "raise_l",
+        "raise_r"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "raise",
+    "start": {
+      "enter": 35,
+      "exit": 45
+    },
+    "target": {
+      "enter": 72,
+      "exit": 62
+    },
+    "attemptMinExcursion": 12,
+    "minDurationMs": 700,
+    "maxDurationMs": 8000
+  },
+  "readyPose": "raise < 32 for 1500ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: raise < 72",
+      "cue": {
+        "tr": "Kollarını omuz hizasına kadar aç",
+        "en": "Raise your arms to shoulder height"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "too_high",
+      "name": {
+        "tr": "Kollar fazla yukarıda",
+        "en": "Arms too high"
+      },
+      "severity": "minor",
+      "check": "at_turn: raise > 115",
+      "cue": {
+        "tr": "Omuz hizasında dur",
+        "en": "Stop at shoulder height"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 2
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 2.0,
+    "beta": 0.7
+  }
+}

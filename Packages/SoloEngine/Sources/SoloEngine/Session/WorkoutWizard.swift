@@ -13,13 +13,16 @@ public struct WizardInput: Sendable, Equatable {
     public var level: WizardLevel
     public var focus: WizardFocus
     public var minutes: Int
+    /// What the user has; empty: bodyweight only (AC-6.18).
+    public var equipment: Set<Equipment.Kind>
 
-    public init(heightCm: Double, weightKg: Double, level: WizardLevel, focus: WizardFocus, minutes: Int) {
+    public init(heightCm: Double, weightKg: Double, level: WizardLevel, focus: WizardFocus, minutes: Int, equipment: Set<Equipment.Kind> = []) {
         self.heightCm = heightCm
         self.weightKg = weightKg
         self.level = level
         self.focus = focus
         self.minutes = minutes
+        self.equipment = equipment
     }
 
     public static let heights = 120.0...230.0
@@ -135,16 +138,33 @@ public enum WorkoutWizard {
     /// - Parameters:
     ///   - kinds: every template's block kind (technique, reps, hold).
     ///   - excluded: templates never picked ("ölçüm denemede", `ExerciseCatalog.trial`).
+    ///   - equipment: the moves that need equipment, and which (specs/04).
     ///   - name: the workout's name for the focus and minutes.
     public static func generate(_ input: WizardInput, config: WizardConfig, kinds: [String: UserWorkoutItem.Kind], excluded: Set<String>,
+                                equipment: [String: Equipment.Kind] = [:],
                                 warmup: [GuidedStep], cooldown: [GuidedStep], seed: UInt64, id: String, name: String) throws -> Workout {
         let impact = impact(bmi: input.bmi)
         let v = volume(input.level, impact, config)
         var rng = WizardRandom(state: seed)
         let count = config.moves[input.minutes] ?? 4
         var picked: [String] = []
+        func candidates(_ slot: String) -> [String] {
+            let pool = (config.pools[slot] ?? []).filter {
+                kinds[$0] != nil && !excluded.contains($0) && !picked.contains($0) && allowed($0, impact, config)
+                    && (equipment[$0].map(input.equipment.contains) ?? true)
+            }
+            // what the user has comes first
+            let equipped = pool.filter { equipment[$0] != nil }
+            return equipped.isEmpty ? pool : equipped
+        }
+        var pushes = 0
         for slot in config.focus[input.focus]!.prefix(count) {
-            let pool = (config.pools[slot] ?? []).filter { kinds[$0] != nil && !excluded.contains($0) && !picked.contains($0) && allowed($0, impact, config) }
+            var pool = candidates(slot)
+            if slot == "push" {
+                pushes += 1
+                let pull = candidates("pull")
+                if pushes % 2 == 0, !pull.isEmpty { pool = pull }
+            }
             guard !pool.isEmpty else { continue }
             picked.append(pool[rng.index(pool.count)])
         }

@@ -223,12 +223,30 @@ public struct DerivedFrom: Sendable, Equatable {
     public var commit: String
 }
 
+/// What the user trains with (specs/04 "Ekipmanlı hareketler"). Counting does not read it.
+public struct Equipment: Sendable, Equatable {
+    public enum Kind: String, Sendable, Equatable, CaseIterable { case dumbbell, band }
+    /// Where a band is held: under the feet, a fixed point in front, around the back, a fixed point above.
+    public enum Anchor: String, Sendable, Equatable { case feet, front, back, top }
+
+    public var kind: Kind
+    /// Bands only, and always there.
+    public var anchor: Anchor?
+
+    public init(kind: Kind, anchor: Anchor? = nil) {
+        self.kind = kind
+        self.anchor = anchor
+    }
+}
+
 public struct RulePack: Sendable, Equatable {
     public var id: String
     public var version: Int
     public var status: RulePackStatus
     public var name: LocalizedText
     public var howTo: LocalizedText?
+    /// nil: no equipment.
+    public var equipment: Equipment?
     public var derivedFrom: DerivedFrom?
     public var type: RulePackType
     public var camera: Camera

@@ -725,6 +725,78 @@
         }
       }
     },
+    "equipment.band": {
+      "comment": "Equipment (specs/04, T8.37)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Band"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lastik"
+          }
+        }
+      }
+    },
+    "equipment.dumbbell": {
+      "comment": "Equipment (specs/04, T8.37)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dumbbell"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dambıl"
+          }
+        }
+      }
+    },
+    "equipment.none": {
+      "comment": "Equipment (specs/04, T8.37)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No equipment"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekipmansız"
+          }
+        }
+      }
+    },
+    "equipment.title": {
+      "comment": "Equipment (specs/04, T8.37)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekipman"
+          }
+        }
+      }
+    },
     "figure.female": {
       "extractionState": "manual",
       "localizations": {
@@ -944,6 +1016,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bacak"
+          }
+        }
+      }
+    },
+    "home.group.pull": {
+      "comment": "Equipment (specs/04, T8.37)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çekiş"
           }
         }
       }
@@ -1347,6 +1437,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hareket bulunamadı"
+          }
+        }
+      }
+    },
+    "library.filter": {
+      "comment": "Equipment (specs/04, T8.37)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süzgeç"
           }
         }
       }
@@ -9210,6 +9318,42 @@
         }
       }
     },
+    "training.load %@": {
+      "comment": "Equipment (specs/04, T8.37)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One dumbbell: %@ kg"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek dambıl: %@ kg"
+          }
+        }
+      }
+    },
+    "training.load.none": {
+      "comment": "Equipment (specs/04, T8.37)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One dumbbell: not set"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek dambıl: yazılmadı"
+          }
+        }
+      }
+    },
     "training.next %@ %@": {
       "extractionState": "manual",
       "localizations": {
@@ -9879,6 +10023,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oluştur"
+          }
+        }
+      }
+    },
+    "wizard.equipment.note": {
+      "comment": "Equipment (specs/04, T8.37)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moves for the equipment you pick come first. Pick none for a bodyweight workout. You choose the weight yourself."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seçtiğin ekipmanın hareketleri öne çıkar. Hiçbirini seçmezsen antrenman yalnız vücut ağırlığıyla olur. Ağırlığı sen seçersin."
           }
         }
       }
