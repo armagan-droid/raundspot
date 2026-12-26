@@ -20,6 +20,7 @@ struct ProgressHome: SwiftUI.View {
                         overview
                     }
                     PostureSection { posture = PostureModel(source: CameraFrameSource(position: .front), context: context) }
+                    DiarySection(diary: .shared)
                     if !sessions.isEmpty {
                         eskivSection
                         Section {

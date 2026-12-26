@@ -52,6 +52,23 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The video you made is saved to your photos. The app does not see your other photos."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oluşturduğun video fotoğraflarına kaydedilir. Uygulama öteki fotoğraflarını görmez."
+          }
+        }
+      }
     }
   }
 }

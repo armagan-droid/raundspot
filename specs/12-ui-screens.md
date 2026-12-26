@@ -90,7 +90,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 ## Y) Antrenman sonu
 | # | Ekran | İçerik |
 |---|---|---|
-| Y1 | Özet | Süre, bloklar, tekrar/isabet, medyan RT (varsa), dinç ve yorgun refleks karşılaştırması (varsa, 06 "Dinç ve yorgun karşılaştırması"), "≈ kcal (tahmin)" ve yöntemi, "Sağlık'a kaydedildi" (izin varsa), "Bitir" |
+| Y1 | Özet | Süre, bloklar, tekrar/isabet, medyan RT (varsa), dinç ve yorgun refleks karşılaştırması (varsa, 06 "Dinç ve yorgun karşılaştırması"), "≈ kcal (tahmin)" ve yöntemi, "Sağlık'a kaydedildi" (izin varsa), 30 günlük video başlamışsa "Fotoğraf ekle" (15), "Bitir" |
 
 ## G) İlerleme sekmesi
 | # | Ekran | İçerik |
@@ -98,6 +98,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 | G1 | Genel | Üstte son refleks setinin medyan RT'si büyük rakamla; altında önceki 7 haftanın haftalık medyanlarının aralığı (aynı seviye ve aynı kanal, en az iki hafta varsa) cümleyle, yargısız. RT eğilimi (son 8 hafta, seviye bazında; ekran kanalının RT'si ayrı, kesikli seridir, 05 "İşaret kanalı"); son setin seviyesi vurgulu, önceki aralığı soluk renkli bant. Refleks kaydı yoksa bu bölüm yoktur. Sonra bu haftanın antrenman sayısı ve 8 haftalık sütunlar (antrenman başına bir parça), isabet oranı (Swift Charts) |
 | G2 | Geçmiş | Antrenman listesi → detay (bloklar, setler, denemeler, hatalar); silme (08 Sağlık sorusuyla) |
 | G3 | Eskiv detayı | Şablon bazında temiz tekrar oranı, en sık hatalar (son 30 gün) |
+| G4 | 30 günlük video (15) | İlerleme sekmesindeki "30 günlük değişim" satırından açılır: kaçıncı gün, fotoğraf ızgarası (dokununca tarih ve silme), "Fotoğraf ekle", kalori ve yüz seçenekleri, "Video oluştur" (iki fotoğraftan azsa pasif). Oluşan video önizlemede oynar, altında "Paylaş" |
 
 ## P) Postür (v1.0)
 | # | Ekran | İçerik |

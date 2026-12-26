@@ -609,6 +609,14 @@ struct RecordContext {
         try? context.save()
     }
 
+    /// The workout's estimate as Y1 shows it (specs/08); nil without a weight.
+    func noteEnergy(kcal: Double?, method: String) {
+        guard let session, let kcal else { return }
+        session.energyKcal = kcal
+        session.energyMethod = method
+        try? context.save()
+    }
+
     /// The set in progress started at `at` (the first record of a set is its end).
     func setStarted(_ setId: String, at: Date) {
         if setStarts[setId] == nil { setStarts[setId] = at }

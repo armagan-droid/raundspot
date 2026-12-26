@@ -6297,13 +6297,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There is no server and no account. Your camera picture is processed on this phone only, is not saved and is not sent anywhere. Your profile and workouts stay in this app on your phone and in your own phone backup. The app contains no analytics, advertising or tracking. You can export or delete all your data in Settings."
+            "value": "There is no server and no account. Your camera picture is processed on this phone only, is not saved and is not sent anywhere. Your profile and workouts stay in this app on your phone and in your own phone backup. Photos you pick for the 30-day video are copied into the app, stay on this phone and are not in its backup; only a video you share leaves it. The app contains no analytics, advertising or tracking. You can export or delete all your data in Settings."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sunucu ve hesap yoktur. Kamera görüntün yalnız bu telefonda işlenir, kaydedilmez ve hiçbir yere gönderilmez. Profilin ve antrenmanların bu uygulamada, telefonunda ve kendi telefon yedeğinde kalır. Uygulamada analitik, reklam ya da izleme yoktur. Tüm verilerini Ayarlar'dan dışa aktarabilir ya da silebilirsin."
+            "value": "Sunucu ve hesap yoktur. Kamera görüntün yalnız bu telefonda işlenir, kaydedilmez ve hiçbir yere gönderilmez. Profilin ve antrenmanların bu uygulamada, telefonunda ve kendi telefon yedeğinde kalır. 30 günlük video için seçtiğin fotoğrafların kopyası uygulamada durur, bu telefonda kalır ve yedeğe girmez; yalnız paylaştığın video dışarı çıkar. Uygulamada analitik, reklam ya da izleme yoktur. Tüm verilerini Ayarlar'dan dışa aktarabilir ya da silebilirsin."
           }
         }
       }
@@ -6610,6 +6610,482 @@
           "stringUnit": {
             "state": "translated",
             "value": "Southpaw (sağ ayak önde)"
+          }
+        }
+      }
+    },
+    "story.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add photos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraf ekle"
+          }
+        }
+      }
+    },
+    "story.add.done %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fotoğraf eklendi"
+          }
+        }
+      }
+    },
+    "story.add.failed %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not be added: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fotoğraf eklenemedi"
+          }
+        }
+      }
+    },
+    "story.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vazgeç"
+          }
+        }
+      }
+    },
+    "story.date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarih"
+          }
+        }
+      }
+    },
+    "story.day %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gün %lld"
+          }
+        }
+      }
+    },
+    "story.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete the photo"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğrafı sil"
+          }
+        }
+      }
+    },
+    "story.delete_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all photos"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bütün fotoğrafları sil"
+          }
+        }
+      }
+    },
+    "story.delete_all.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all photos in this page? The originals in your library stay."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sayfadaki bütün fotoğraflar silinsin mi? Galerindeki asılları kalır."
+          }
+        }
+      }
+    },
+    "story.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamam"
+          }
+        }
+      }
+    },
+    "story.faces_not_found %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos where no face was found: %lld. Watch the video before you share it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fotoğrafta yüz bulunamadı. Paylaşmadan önce videoyu izle."
+          }
+        }
+      }
+    },
+    "story.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The video could not be made. Keep the app open and try again."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video oluşturulamadı. Uygulamayı açık tutup yeniden dene."
+          }
+        }
+      }
+    },
+    "story.hide_faces": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide faces"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yüzü gizle"
+          }
+        }
+      }
+    },
+    "story.how": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick your first photo: that is day 1. Add a new one whenever you like; two are enough for a video. Photos from the same spot, with your whole body in view, work best."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İlk fotoğrafını seç, o gün 1. gün olur. İstediğin zaman yenisini ekle, video için iki tane yeter. Aynı yerden, tüm vücudun görünecek şekilde çekilenler en iyi sonucu verir."
+          }
+        }
+      }
+    },
+    "story.intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make a video of your own 30 days"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendi 30 gününden video yap"
+          }
+        }
+      }
+    },
+    "story.kcal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show calories in the video"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videoda kaloriyi göster"
+          }
+        }
+      }
+    },
+    "story.line.kcal %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average workout ≈ %lld kcal (estimate)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antrenman ortalaması ≈ %lld kcal (tahmin)"
+          }
+        }
+      }
+    },
+    "story.line.reaction %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reaction: %1$lld → %2$lld ms"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tepki süresi: %1$lld → %2$lld ms"
+          }
+        }
+      }
+    },
+    "story.line.reps %@ %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$lld → %3$lld reps"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$lld → %3$lld tekrar"
+          }
+        }
+      }
+    },
+    "story.line.workouts %lld %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld days, workouts: %2$lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld günde %2$lld antrenman"
+          }
+        }
+      }
+    },
+    "story.make": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make the video"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video oluştur"
+          }
+        }
+      }
+    },
+    "story.making": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Making the video…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video hazırlanıyor…"
+          }
+        }
+      }
+    },
+    "story.needs_two": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add at least two photos for a video."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video için en az iki fotoğraf ekle."
+          }
+        }
+      }
+    },
+    "story.photos %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos: %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld fotoğraf"
+          }
+        }
+      }
+    },
+    "story.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your photos stay on this phone and are not in its backup. Only a video you share leaves it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğrafların bu telefonda kalır, telefon yedeğine girmez. Yalnız paylaştığın video dışarı çıkar."
+          }
+        }
+      }
+    },
+    "story.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaş"
+          }
+        }
+      }
+    },
+    "story.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30-day change"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 günlük değişim"
+          }
+        }
+      }
+    },
+    "story.video.day %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DAY %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GÜN %lld"
           }
         }
       }

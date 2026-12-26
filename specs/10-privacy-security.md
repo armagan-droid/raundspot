@@ -10,6 +10,7 @@ Kamera ve sağlık verisi kullanan bir uygulama olarak gizlilik hem güven hem m
 | Profil (gard yönü, seviye, hedef, dil, isteğe bağlı kilo, boy, vücut çizimi seçimi) | SwiftData | Kullanıcı silene kadar | Hayır (iCloud yedeği hariç, aşağıda) |
 | Antrenman kayıtları (set, deneme, tepki süresi, hata türü) | SwiftData | Kullanıcı silene kadar | Hayır |
 | Postür ölçüleri (v1.0) | SwiftData | Kullanıcı silene kadar | Hayır |
+| Kullanıcının seçtiği ilerleme fotoğrafları (15) | Uygulama kapsayıcısı, şifreli, yedek dışı | Kullanıcı silene kadar | Yalnız kullanıcının oluşturup paylaştığı video |
 | HealthKit'e yazılan antrenman, aktif enerji ve (bağlı nabız sensörü varsa) nabız | HealthKit | Kullanıcının Sağlık ayarları | Apple'ın Sağlık eşitlemesi (kullanıcı kontrolünde) |
 | HealthKit'ten okunan kilo, nabız, yaş, cinsiyet | Bellek | Hesap süresince; saklanmaz | Hayır |
 | Satın alma durumu (v1.0) | StoreKit (Apple) | — | Apple |
@@ -20,7 +21,7 @@ Kamera ve sağlık verisi kullanan bir uygulama olarak gizlilik hem güven hem m
 1. **Sunucu yok, hesap yok.** Kullanıcı adı, e-posta, telefon istenmez. Uygulama hiçbir kendi sunucusuna istek atmaz (00 kural 2).
 2. **Üçüncü taraf SDK yok:** analitik, reklam, hata izleme, A/B test, uzaktan yapılandırma SDK'sı eklenmez. Bağımlılık eklemek bu spec'in güncellenmesini gerektirir.
 3. **Ağ izin listesi:** Release derlemesinde uygulamanın açtığı tüm ağ bağlantıları Apple alan adlarına (StoreKit, sistem) gider. Otomatik test: UI testleri sırasında `URLProtocol` kaydıyla uygulama kaynaklı istek sayısı = 0.
-4. **Kamera görüntüsü saklanmaz** (kayıt modu hariç, 09). Fotoğraf kitaplığına erişim istenmez.
+4. **Kamera görüntüsü saklanmaz** (kayıt modu hariç, 09). Fotoğraf kitaplığına erişim istenmez. **İlerleme fotoğrafları (15, karar 2026-12-26):** kullanıcı sistem seçicisiyle kendi fotoğrafını seçer, uygulama yalnız seçilenin kopyasını saklar. Paylaşım sayfasındaki "Videoyu Kaydet" için yalnız ekleme izni metni (`NSPhotoLibraryAddUsageDescription`) vardır.
 5. **Mikrofon kullanılmaz** (AC-2.5).
 6. **Yüz tanıma, kimlik tanıma yok.** Kişi seçimi yalnız konum ve boyuta göredir (ref 07).
 7. Kadrajda başka biri varsa yalnız takip edilen kişinin eklemleri işlenir; diğerleri aynı karede atılır (ref 07).
@@ -44,7 +45,7 @@ Kamera ve sağlık verisi kullanan bir uygulama olarak gizlilik hem güven hem m
 
 ## Kullanıcı hakları
 - **Dışa aktarma:** Ayarlar → Verilerim → "Dışa aktar (JSON)": profil, antrenmanlar, refleks denemeleri, postür ölçüleri. Paylaşım sayfasıyla.
-- **Silme:** "Tüm verilerimi sil": SwiftData deposu, tercihler, önbellekler silinir; HealthKit kayıtları için ayrıca sorulur ("Sağlık'a yazılan antrenmanları da sil?"). Satın alma Apple hesabına bağlıdır, silinmez; "Satın alımları geri yükle" ile geri gelir.
+- **Silme:** "Tüm verilerimi sil": SwiftData deposu, tercihler, önbellekler, ilerleme fotoğrafları (15) silinir; HealthKit kayıtları için ayrıca sorulur ("Sağlık'a yazılan antrenmanları da sil?"). Satın alma Apple hesabına bağlıdır, silinmez; "Satın alımları geri yükle" ile geri gelir.
 - Tek antrenman silme (08 "Sağlık'taki kaydı da sil?").
 
 ## Yedekleme

@@ -83,7 +83,9 @@ enum DataPortability {
     }
 
     /// "Tüm verilerimi sil" (AC-10.3): every stored object; the app is back at its first launch (no profile).
-    @MainActor static func deleteAll(_ context: ModelContext) throws {
+    @MainActor static func deleteAll(_ context: ModelContext, photos: PhotoDiary = .shared) throws {
+        try photos.deleteAll()
+        StoryVideo.clean()
         // one by one, children first: a batch delete trips over the relationships' inverses
         for t in try context.fetch(FetchDescriptor<StoredReflexTrial>()) { context.delete(t) }
         for a in try context.fetch(FetchDescriptor<StoredAttempt>()) { context.delete(a) }
@@ -94,6 +96,6 @@ enum DataPortability {
         for w in try context.fetch(FetchDescriptor<CustomWorkoutRecord>()) { context.delete(w) }
         for a in try context.fetch(FetchDescriptor<PostureRecord>()) { context.delete(a) }
         try context.save()
-        // no preferences or caches outside the store today (specs/10; the CI privacy check guards that)
+        // no other preferences or caches outside the store today (specs/10; the CI privacy check guards that)
     }
 }
