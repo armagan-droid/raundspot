@@ -1,0 +1,111 @@
+{
+  "id": "band_chest_press",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Lastikle göğüs press",
+    "en": "Band chest press"
+  },
+  "howTo": {
+    "tr": "Yan dön, lastiği sırtının arkasından, kürek kemiklerinin üstünden geçirip uçlarını göğsünün yanında tut. Kollarını öne uzat, yavaşça geri getir. Lastikte yırtık olmasın.",
+    "en": "Stand side-on with the band around your upper back, holding the ends beside your chest. Press your arms straight forward, then return slowly. Check the band for tears first."
+  },
+  "equipment": {
+    "type": "band",
+    "anchor": "back"
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_shoulder",
+      "near_elbow",
+      "near_wrist",
+      "near_hip"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, yan tarafına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height at your side, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "arm_open": {
+      "angle2d": [
+        "near_hip",
+        "near_shoulder",
+        "near_elbow"
+      ]
+    },
+    "elbow": {
+      "angle2d": [
+        "near_shoulder",
+        "near_elbow",
+        "near_wrist"
+      ]
+    },
+    "torso_lean": {
+      "angleFromVertical": [
+        "near_hip",
+        "near_shoulder"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "arm_open",
+    "start": {
+      "enter": 35,
+      "exit": 45
+    },
+    "target": {
+      "enter": 68,
+      "exit": 58
+    },
+    "attemptMinExcursion": 10,
+    "minDurationMs": 700,
+    "maxDurationMs": 8000
+  },
+  "readyPose": "arm_open < 35 and elbow < 125 for 1500ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: arm_open < 68",
+      "cue": {
+        "tr": "Kollarını göğüs hizasında öne uzat",
+        "en": "Press forward at chest height"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "elbow_short",
+      "name": {
+        "tr": "Kol tam uzamadı",
+        "en": "Arms not extended"
+      },
+      "severity": "minor",
+      "check": "at_turn: elbow < 145",
+      "cue": {
+        "tr": "Kollarını tamamen uzat",
+        "en": "Extend your arms fully"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 2
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

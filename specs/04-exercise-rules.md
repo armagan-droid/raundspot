@@ -378,12 +378,35 @@ Yeni şablonların hepsi `draft`'tır; eşikler aşağıdaki sentetik vücutlard
 - **Gösterim:** tutuş gösterimi pozisyona giriş, tutuş ve çıkıştır (`repsPerLoop` 0). AC-4.10'un tutuş karşılığı: iki döngüde tam iki `HOLD_STARTED`, iki `HOLD_ENDED`, hata yok ve her tutuş döngünün en az %40'ı.
 - Sentetik vücutlar `SoloEngineTesting`'dedir. Her şablon için: pozisyondaki gürültülü dizi tutuşu başlatır ve süreyi doğru ölçer; ayakta duruş tutuş sayılmaz; `graceMs`'ten kısa bozulma tutuşu bölmez, uzun bozulma böler; hatalı pozisyon hatasını verir ve süreyi durdurmaz (AC-4.18).
 
+### Ekipmanlı hareketler (2026-12-26, T8.37)
+**Karar (kullanıcı, 2026-12-26):** dambıl ve direnç lastiği hareketleri eklenir. Yükü kamera göremez. Bu yüzden:
+- uygulama tekrarı sayar ve aşağıdaki belirgin hataları söyler; "form doğru" ya da "daha ağır al" demez;
+- dambılın ağırlığını kullanıcı yazar (12 T1), uygulama ağırlık önermez;
+- `howTo` güvenlik cümlesi taşır: hafif başlama, lastikte sağlam bağlantı.
+
+**Biçim eki `equipment`** (isteğe bağlı): `{ "type": "dumbbell" }` ya da `{ "type": "band", "anchor": "feet" | "front" | "back" | "top" }`. `anchor` yalnız lastikte ve zorunludur: ayak altı, önde sabit nokta, sırtın arkası, yukarıda sabit nokta. Alan yoksa hareket ekipmansızdır. Sayımı etkilemez; kütüphane süzgeci, sihirbaz (06), ağırlık alanı ve gösterim çizimi okur. Gösterimde dambıl iki elde kısa çubuk, lastik elden bağlantı noktasına çizgidir.
+
+| Hareket | `id` | Ekipman | Görünüm | Tekrar metriği | Hatalar |
+|---|---|---|---|---|---|
+| Omuz press | `db_shoulder_press` | dambıl | front | `wrist_up = min(diffY(el bileği, burun))` (artan; kolu aşağı bırakmak tekrar sayılmaz) | `insufficient_depth`, `uneven_arms` |
+| Biceps curl | `db_curl` | dambıl | side | `elbow` (azalan) | `insufficient_depth`, `torso_swing` |
+| Eğilerek çekiş | `db_row` | dambıl | side | `elbow` (azalan); hazır duruşta gövde eğik | `insufficient_depth`, `torso_up` |
+| Goblet squat | `goblet_squat` | dambıl | side | `squat` ile aynı | `squat` ile aynı |
+| Romen deadlift | `db_rdl` | dambıl | side | `good_morning` ile aynı `hip_angle` | `insufficient_depth`, `knees_bent` |
+| Lastikle çekiş | `band_row` | lastik, önde | side | `elbow` (azalan); hazır duruşta kol önde | `insufficient_depth`, `torso_swing` |
+| Lastikle göğüs press | `band_chest_press` | lastik, sırtta | side | `arm_open = angle2d(near_hip, near_shoulder, near_elbow)` (artan) | `insufficient_depth`, `elbow_short` |
+| Lastikle yana açış | `band_lateral_raise` | lastik, ayakta | front | `raise = min(angle2d(kalça, omuz, el bileği))` (artan) | `insufficient_depth`, `too_high` |
+| Lastikli squat | `band_squat` | lastik, ayakta | side | `squat` ile aynı | `squat` ile aynı |
+| Lastikle yukarıdan çekiş | `band_pulldown` | lastik, yukarıda | front | `wrist_up` (azalan) | `insufficient_depth`, `uneven_arms` |
+- Lastikle yüze çekiş eklenmez: yandan bakışta üst kol kameraya doğru açılır, dirsek açısı 2B'de anlamını yitirir.
+- Hepsi `draft`'tır; eşikler sentetik vücutlardandır ve kayıtlarla kalibre edilir. Dambıl eli örtebilir: el bileği güveni düşerse tekrar sayılmaz, yanlış sayılmaz.
+
 ### Kapsam dışı hareketler
 Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerine (00) aykırı oldukları için şablon olmazlar ve sete girmezler.
 
 | Hareket | Neden ölçülemez / neden dışarıda |
 |---|---|
-| Ağırlık antrenmanı (halter, dambıl, kettlebell, makine) | Yük ölçülemez. Ağırlık altında form hatası sakatlık riskidir; tek açıdan güvenli denetlenemez (00 "Kapsam dışı") |
+| Ağır yük antrenmanı (halter, kettlebell, makine; dambıl ve lastik için "Ekipmanlı hareketler") | Yük ölçülemez. Ağırlık altında form hatası sakatlık riskidir; tek açıdan güvenli denetlenemez (00 "Kapsam dışı") |
 | Yer çalışması (grappling, yerde güreş) | Temas ve çok kişili pozisyon; tek kişilik takip varsayımı bozulur (00) |
 | Gerçek koşu, mekik koşusu, sprint | Kişi 2–3 m'lik kadrajdan çıkar; mesafe ve hız ölçümü kapsam dışı |
 | Gerçek iple atlama hızı, çift geçiş | İp görünmez; hız ölçümü kapsam dışı. Yalnız ipsiz taklit (`jump_rope`) koşullu adaydır |
@@ -413,6 +436,7 @@ Tek kameradan, tek açıdan güvenilir ölçülemedikleri ya da ürün ilkelerin
 - AC-4.18: (T8.4) "Tutuş hareketleri" tablosundaki her şablon tablodaki görünümle `vision19` 2B'de yüklenir; sentetik testleri ve gösterimi (AC-4.10 tutuş karşılığı) geçer.
 - AC-4.19: (T8.30) Taslak denetimi: `exercises/` kökündeki her şablonun TR/EN adı, `howTo`'su, her hatasının TR/EN `cue`'su ve gösterimi vardır. Gösterimi 2–3 m'deki kişi boyuna (görüntü yüksekliğinin %45'i) küçültülüp gauss gürültüsü (σ 0,0015, iki tohum) eklenince üç döngüde tekrar sayısı doğru kalır (test). Bu denetim `calibrated` yerine geçmez: o yalnız etiketli gerçek kayıtlarla verilir (yukarıda madde 6).
 - AC-4.20: (T8.35) Her gösterim ve her adım gösterimi çöp adamla çizilir, boş kalmaz ve figür çerçevesinden taşmaz (uygulama testi).
+- AC-4.21: (T8.37) Ekipmanlı her şablon: tam, kısa, tam dizide geçerli, `insufficient_depth` ile hatalı, geçerli; duran vücut hazır duruşu verir ve sayılmaz; tablodaki hatalar tetiklenir; set sonunda kolu bırakmak tekrar sayılmaz (sentetik test). `anchor`suz lastik ve `anchor`lu dambıl doğrulamadan geçmez.
 
 ## Açık sorular
 1. ~~**Hoca onayı:** lean back, bob & weave ve check'in hata listesi ve cue metinleri~~ **Karar (2026-12-06):** onay kapısı kaldırıldı (00 açık soru 1). Hata listeleri ve cue'lar yaygın tekniğe göre yazılır. Açık kalan ölçüm sorusu: lean back'te çenenin içeride olması ve ağırlığın arka bacakta olması kameradan ölçülebilir mi? Kayıtlarla denenir.

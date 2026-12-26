@@ -32,10 +32,13 @@ net (aktif) kcal = (MET − 1) × kilo (kg) × süre (saat)
 | 7,5 | 02020 kalistenik, yüksek efor | `jumping_jack`, `burpee` | `jump_squat`, `tuck_jump`, `knee_drive`, `butt_kick`, `skater`, `mountain_climber` |
 | 5,3 | 15425 dövüş sanatları, yavaş tempo | eskivler, `teep`, `knee_strike`, `check` | — |
 | 3,8 | 02022 kalistenik, orta efor | `pushup`, `situp`, `forward_lunge`, `reverse_lunge` | `squat`, `sumo_squat`, `split_squat`, `side_lunge`, `curtsy_lunge`, `decline_pushup`, `pike_pushup`, `chair_dips` |
+| 5,0 | 02052 dirençle squat ve deadlift | `goblet_squat`, `db_rdl` | `band_squat` |
+| 3,5 | 02054 ağırlık antrenmanı, çeşitli hareketler | — | `db_shoulder_press`, `db_curl`, `db_row`, `band_row`, `band_chest_press`, `band_lateral_raise`, `band_pulldown` |
 | 3,0 | 02056 vücut ağırlığıyla direnç, genel | — | `incline_pushup`, `knee_pushup` |
 | 2,8 | 02024 kalistenik, hafif efor | `crunch`, `plank` | `side_plank`, `leg_raise`, `superman`, `glute_bridge`, `donkey_kick`, `good_morning`, `wall_sit` |
 | 2,3 | 02101 esneme, hafif | — | `single_leg_balance`, `guard_hold` |
 - Compendium tek tek hareketleri değil, efor sınıflarını ölçer; aynı sınıftaki hareketler aynı değeri alır. Hareketin tablosu tekrar hızını bilmez.
+- Compendium lastiği ve dambılı ayrıca saymaz; en yakın direnç satırı kullanılır, kaldırılan ağırlık hesaba girmez.
 - `burpee`, `mountain_climber` ve sıçramalı squat 02214'te (11,0; Tabata, yüksek efor) de geçer. O satır yüksek yoğunluklu aralıklı antrenmanı anlatır; fazla göstermemek için 02020 seçildi.
 - Yeni şablon, `moves` satırı olmadan doğrulamadan geçmez (`solo-calibrate validate`).
 

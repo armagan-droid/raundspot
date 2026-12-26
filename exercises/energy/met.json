@@ -53,6 +53,16 @@
     "good_morning": { "met": 2.8, "code": "02024", "status": "assumption" },
     "wall_sit": { "met": 2.8, "code": "02024", "status": "assumption" },
     "single_leg_balance": { "met": 2.3, "code": "02101", "status": "assumption" },
-    "guard_hold": { "met": 2.3, "code": "02101", "status": "assumption" }
+    "guard_hold": { "met": 2.3, "code": "02101", "status": "assumption" },
+    "db_shoulder_press": { "met": 3.5, "code": "02054", "status": "assumption" },
+    "db_curl": { "met": 3.5, "code": "02054", "status": "assumption" },
+    "db_row": { "met": 3.5, "code": "02054", "status": "assumption" },
+    "goblet_squat": { "met": 5.0, "code": "02052", "status": "verified" },
+    "db_rdl": { "met": 5.0, "code": "02052", "status": "verified" },
+    "band_row": { "met": 3.5, "code": "02054", "status": "assumption" },
+    "band_chest_press": { "met": 3.5, "code": "02054", "status": "assumption" },
+    "band_lateral_raise": { "met": 3.5, "code": "02054", "status": "assumption" },
+    "band_squat": { "met": 5.0, "code": "02052", "status": "assumption" },
+    "band_pulldown": { "met": 3.5, "code": "02054", "status": "assumption" }
   }
 }

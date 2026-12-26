@@ -59,7 +59,7 @@ Hedef yaş: 18+ (bkz. 10 "Yaş"). Rakip partner, ped, torba yok; tek kişi, tek 
 
 ## Kapsam dışı (bu ürün için)
 - GymSpot salon ürünü (PWA) ve onunla entegrasyon (sonra konuşulacak).
-- **Ağırlık antrenmanı** (halter, dambıl, kettlebell, makine): yük ve güvenli form tek kameradan ölçülemez; yanlış "doğru" sakatlık riskidir (04 "Kapsam dışı hareketler").
+- **Ağır yük antrenmanı** (halter, kettlebell, makine): yük ve güvenli form tek kameradan ölçülemez; yanlış "doğru" sakatlık riskidir (04 "Kapsam dışı hareketler"). *Dambıl ve direnç lastiği kapsamdadır (karar: kullanıcı, 2026-12-26; 04 "Ekipmanlı hareketler"): uygulama yalnız tekrarı sayar ve belirgin hatayı söyler, formu onaylamaz, ağırlık önermez.*
 - **Yer çalışması:** yerde güreş, grappling ve partnerle yerde yapılan her çalışma. Yerde yapılan tek kişilik egzersizler (şınav, plank) bu tanıma girmez. Onlar 04'teki görünüm ve ölçülebilirlik kuralına göre tek tek değerlendirilir.
 - Tekme ve yumruk **hızı veya kuvveti** ölçümü. Raunt modundaki "aktivite" göstergesi birimsizdir ve kuvvet ya da hız olarak sunulmaz (05).
 - Android ve web.

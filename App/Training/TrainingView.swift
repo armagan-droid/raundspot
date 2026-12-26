@@ -201,6 +201,12 @@ struct TrainingView: SwiftUI.View {
                 if !model.howTo.isEmpty { Text(model.howTo).font(.callout) }
                 if model.reflexCount != nil { reflexInfo }
                 demoPanel
+                if model.usesDumbbell {
+                    Stepper(value: Binding(get: { model.loadKg }, set: { model.setLoad($0) }), in: 0...60, step: 0.5) {
+                        Text(model.loadKg == 0 ? "training.load.none" : "training.load \(model.loadKg.formatted(.number.precision(.fractionLength(0...1))))")
+                    }
+                    .frame(maxWidth: 340)
+                }
                 Text("training.ready.prompt").font(.headline)
             }
         case .active where model.reflex?.phase == .preparing:
@@ -393,7 +399,7 @@ struct TrainingView: SwiftUI.View {
 
     @ViewBuilder private var demoPanel: some SwiftUI.View {
         if let id = model.block?.exerciseId, let (demo, guides) = model.demo(for: id) {
-            DemoPanel(demo: demo, guides: guides, mirrored: model.isFrontCamera)
+            DemoPanel(demo: demo, guides: guides, mirrored: model.isFrontCamera, equipment: model.currentPack?.pack.equipment)
                 .frame(maxWidth: demo.extra == nil ? 180 : 300, maxHeight: 180)
                 .padding(6)
                 .background(.white.opacity(0.08), in: .rect(cornerRadius: 12))

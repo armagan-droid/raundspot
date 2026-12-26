@@ -58,6 +58,8 @@ import UIKit
     @ObservationIgnored private var demoCache: [String: (ExerciseDemo, [(head: HeadGuide?, line: TargetLineGuide?)])] = [:]
 
     private let recorder: SessionRecorder?
+    /// Typed in this session, by move.
+    private var loads: [String: Double] = [:]
     let settings: TrainingSettings
 
     // energy and Apple Health (specs/08)
@@ -186,6 +188,14 @@ import UIKit
     var block: Block? { session.block }
     var currentPack: LoadedRulePack? { block?.exerciseId.flatMap { packs[$0] } }
     var blockName: String { currentPack.map { Lang.text($0.pack.name) } ?? name }
+    /// T1's dumbbell weight (specs/12): the user types it, the app never suggests one.
+    var usesDumbbell: Bool { currentPack?.pack.equipment?.kind == .dumbbell }
+    /// One dumbbell, kg; opens with the last typed value, 0 = not written.
+    var loadKg: Double {
+        guard let id = block?.exerciseId else { return 0 }
+        return loads[id] ?? recorder?.lastLoad(id) ?? 0
+    }
+    func setLoad(_ kg: Double) { if let id = block?.exerciseId { loads[id] = kg } }
     var howTo: String { currentPack?.pack.howTo.map(Lang.text) ?? "" }
     var setupHint: String {
         currentPack.map { Lang.text($0.pack.camera.setupHint) }
@@ -352,6 +362,7 @@ import UIKit
         if inSet(s.state), !inSet(before.state) {
             activeSince = clock.nowMs
             if let setId = s.setId { recorder?.setStarted(setId, at: Date()) }
+            if usesDumbbell, let id = block?.exerciseId { recorder?.noteLoad(id, kg: loadKg, at: Date()) }
         } else if !inSet(s.state), inSet(before.state), let since = activeSince {
             activeMs += clock.nowMs - since
             activeSince = nil

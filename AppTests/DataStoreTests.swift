@@ -14,12 +14,12 @@ import Testing
 
     @Test func theCurrentSchemaIsTheLastOfTheMigrationPlan() {
         let schemas = SoloMigrationPlan.schemas
-        #expect(schemas.last.map { ObjectIdentifier($0) } == ObjectIdentifier(SoloSchemaV4.self))
+        #expect(schemas.last.map { ObjectIdentifier($0) } == ObjectIdentifier(SoloSchemaV5.self))
         let versions = schemas.map { $0.versionIdentifier }
         #expect(versions == versions.sorted() && Set(versions).count == versions.count)
         // one stage between each pair of schema versions
         #expect(SoloMigrationPlan.stages.count == schemas.count - 1)
-        #expect(SoloStore.schema.entities.count == SoloSchemaV4.models.count)
+        #expect(SoloStore.schema.entities.count == SoloSchemaV5.models.count)
     }
 
     /// The migration test of the first version: a store written by V1 opens through the plan with its data.
@@ -95,6 +95,55 @@ import Testing
         p.figure = "female"
         try ctx.save()
         #expect(try ctx.fetch(FetchDescriptor<Profile>()).first?.figure == "female")
+    }
+
+    /// V5 (specs/04 "Ekipmanlı hareketler"): a store written by V4 keeps its profile; no equipment is chosen yet.
+    @Test func aStoreWrittenByV4OpensThroughTheMigrationPlan() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("solo.store")
+        do {
+            let v4 = try ModelContainer(for: Schema(versionedSchema: SoloSchemaV4.self), configurations: ModelConfiguration(url: url))
+            let p = SoloSchemaV4.Profile(createdAt: Date(timeIntervalSince1970: 1_800_000_000))
+            p.weightKg = 70
+            p.figure = "female"
+            v4.mainContext.insert(p)
+            try v4.mainContext.save()
+        }
+        do {
+            let reopened = try SoloStore.container(url: url)
+            let p = try #require(try reopened.mainContext.fetch(FetchDescriptor<Profile>()).first)
+            #expect(p.weightKg == 70 && p.figure == "female" && p.equipment.isEmpty)
+            p.equipment = ["band", "dumbbell"]
+            reopened.mainContext.insert(MoveLoad(sessionId: UUID(), exerciseId: "db_curl", kg: 8, at: Date()))
+            try reopened.mainContext.save()
+        }
+        let again = try SoloStore.container(url: url)
+        #expect(try again.mainContext.fetch(FetchDescriptor<Profile>()).first?.equipment == ["band", "dumbbell"])
+        #expect(try again.mainContext.fetch(FetchDescriptor<MoveLoad>()).first?.kg == 8)
+    }
+
+    /// specs/11 `MoveLoad`: one row for each session and move, the last value first next time; 0 is not written.
+    @Test func theDumbbellWeightIsKeptBySessionAndMove() throws {
+        let c = try SoloStore.container(inMemory: true)
+        func session(_ at: Double) throws -> SessionRecorder {
+            let r = SessionRecorder(context: c.mainContext, info: Self.info)
+            try r.write(.session(id: UUID().uuidString, workoutId: "w", status: .active, warmupSkipped: false), now: Date(timeIntervalSince1970: at),
+                        view: "side", activeMs: 0)
+            return r
+        }
+        let a = try session(100)
+        a.noteLoad("db_curl", kg: 0, at: Date(timeIntervalSince1970: 101))
+        #expect(a.lastLoad("db_curl") == nil)
+        a.noteLoad("db_curl", kg: 6, at: Date(timeIntervalSince1970: 102))
+        a.noteLoad("db_curl", kg: 8, at: Date(timeIntervalSince1970: 103))
+        a.noteLoad("db_row", kg: 12, at: Date(timeIntervalSince1970: 104))
+        let b = try session(200)
+        #expect(b.lastLoad("db_curl") == 8 && b.lastLoad("db_row") == 12 && b.lastLoad("db_rdl") == nil)
+        b.noteLoad("db_curl", kg: 9, at: Date(timeIntervalSince1970: 201))
+        #expect(try c.mainContext.fetchCount(FetchDescriptor<MoveLoad>()) == 3)
+        #expect(b.lastLoad("db_curl") == 9)
     }
 
     // MARK: records

@@ -184,7 +184,7 @@ struct MoveFigure: SwiftUI.View {
 
     var body: some SwiftUI.View {
         if let demo = ExerciseCatalog.demo(for: id) {
-            DemoPanel(demo: demo, guides: [], mirrored: false, showsExtra: false, showsGhost: ghost, ink: .primary, stillWhenReduced: true)
+            DemoPanel(demo: demo, guides: [], mirrored: false, equipment: ExerciseCatalog.pack(id)?.pack.equipment, showsExtra: false, showsGhost: ghost, ink: .primary, stillWhenReduced: true)
                 .accessibilityHidden(true)
         }
     }

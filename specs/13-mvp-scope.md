@@ -52,7 +52,7 @@ Ekipmansız temel hareketlerin hepsi (koşu ve barfiks hariç) v1.0'a girer: 04 
 ## v1.0 — işaret kanalı (2026-12-05)
 Refleks işareti ses, ekran ya da ikisiyle verilebilir (05 "İşaret kanalı"). Öntanımlı kanal (ses ve ekran) MVP davranışıdır; ayar pilot derlemesinde de bulunur. Pilot ölçütleri (RT doğrulaması, isabet) ses kanalıyla ölçülür; ekran kanalının denemeleri ayrı raporlanır.
 
-Kapsam dışı kalanlar (04 "Kapsam dışı hareketler", 00): ağırlık antrenmanı, yer çalışması, gerçek koşu ve ip hızı, kuvvet ve hız ölçümü.
+Kapsam dışı kalanlar (04 "Kapsam dışı hareketler", 00): halter ve makineyle ağırlık antrenmanı (dambıl ve lastik kapsamda, 04), yer çalışması, gerçek koşu ve ip hızı, kuvvet ve hız ölçümü.
 
 ## v1.0 sonrası (14)
 **Ana yön (2026-12-05): görsel rakip** (05 "Görsel rakip"). Ekranda eklem noktalarından oluşan bir rakip figürü yumruk atar; zorluk, görünen hareketin miktarıyla artar. Amaç önceden okumayı çalıştırmaktır. Diğer v1.0 sonrası işler bunun önüne geçmez.

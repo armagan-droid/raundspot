@@ -3,7 +3,7 @@ import SwiftUI
 
 /// H5's filters (specs/12 H5, AC-12.9): every template in exactly one group.
 enum LibraryGroup: String, CaseIterable, Identifiable {
-    case all, eskiv, strikes, legs, push, core, cardio
+    case all, eskiv, strikes, legs, push, pull, core, cardio
 
     var id: String { rawValue }
 
@@ -12,7 +12,7 @@ enum LibraryGroup: String, CaseIterable, Identifiable {
         case .all: "library.all"
         case .eskiv: "library.group.eskiv"
         case .strikes: "home.strikes"
-        case .legs, .push, .core, .cardio: LocalizedStringKey("home.group." + rawValue)
+        case .legs, .push, .pull, .core, .cardio: LocalizedStringKey("home.group." + rawValue)
         }
     }
 
@@ -21,7 +21,7 @@ enum LibraryGroup: String, CaseIterable, Identifiable {
         case .all: "square.grid.2x2.fill"
         case .eskiv: "figure.boxing"
         case .strikes: "figure.kickboxing"
-        case .legs, .push, .core, .cardio: ExerciseCatalog.Group(rawValue: rawValue)!.symbol
+        case .legs, .push, .pull, .core, .cardio: ExerciseCatalog.Group(rawValue: rawValue)!.symbol
         }
     }
 
@@ -55,6 +55,15 @@ enum LibraryView: String, CaseIterable, Identifiable {
     }
 }
 
+/// H5's equipment filter (specs/04 "Ekipmanlı hareketler").
+enum LibraryEquipment: String, CaseIterable, Identifiable {
+    case all, none, dumbbell, band
+    var id: String { rawValue }
+    var title: LocalizedStringKey { self == .all ? "library.all" : LocalizedStringKey("equipment." + rawValue) }
+
+    func matches(_ e: Equipment?) -> Bool { self == .all || (e?.kind.rawValue ?? "none") == rawValue }
+}
+
 enum MoveLibraryFilter {
     /// Lowercased, Turkish letters folded to ASCII, diacritics removed: "Çapraz" and "capraz" match.
     static func fold(_ s: String) -> String {
@@ -64,11 +73,12 @@ enum MoveLibraryFilter {
     }
 
     /// The templates in the group, with the view, whose Turkish or English name contains the query; catalog order.
-    static func filter(_ packs: [LoadedRulePack], group: LibraryGroup, view: LibraryView, query: String) -> [LoadedRulePack] {
+    static func filter(_ packs: [LoadedRulePack], group: LibraryGroup, view: LibraryView, equipment: LibraryEquipment = .all, query: String) -> [LoadedRulePack] {
         let q = fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
         return packs.filter { p in
             (group == .all || LibraryGroup.of(p.pack.id) == group)
                 && (view == .all || p.pack.camera.views.contains(view == .front ? .front : .side))
+                && equipment.matches(p.pack.equipment)
                 && (q.isEmpty || fold(p.pack.name.tr).contains(q) || fold(p.pack.name.en).contains(q))
         }
     }
@@ -85,13 +95,14 @@ struct MoveLibrary: SwiftUI.View {
     var create: (() -> Void)?
     @State var group: LibraryGroup = .all
     @State private var view: LibraryView = .all
+    @State private var equipment: LibraryEquipment = .all
     @State private var query = ""
     @State private var picked: [String] = []
     @Environment(\.estimateWeightKg) private var weightKg
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some SwiftUI.View {
-        let shown = MoveLibraryFilter.filter(packs, group: group, view: view, query: query)
+        let shown = MoveLibraryFilter.filter(packs, group: group, view: view, equipment: equipment, query: query)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -139,8 +150,11 @@ struct MoveLibrary: SwiftUI.View {
                     Picker("library.view", selection: $view) {
                         ForEach(LibraryView.allCases) { Text($0.title).tag($0) }
                     }
+                    Picker("equipment.title", selection: $equipment) {
+                        ForEach(LibraryEquipment.allCases) { Text($0.title).tag($0) }
+                    }
                 } label: {
-                    Label("library.view", systemImage: view == .all ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
+                    Label("library.filter", systemImage: view == .all && equipment == .all ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill")
                 }
             }
             if let picking {
@@ -188,6 +202,7 @@ struct MoveTile: SwiftUI.View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Lang.text(loaded.pack.name)).font(.headline).multilineTextAlignment(.leading)
                 Text(loaded.pack.camera.views.contains(.front) ? "list.view.front" : "list.view.side").font(.footnote).foregroundStyle(Theme.muted)
+                if let e = loaded.pack.equipment { Text(LocalizedStringKey("equipment." + e.kind.rawValue)).font(.footnote.weight(.semibold)) }
                 if let n = MoveEnergyLabel.tenMinutes(loaded.pack.id, weightKg: weightKg) {
                     Text("energy.ten_minutes \(n)").font(.caption).foregroundStyle(Theme.muted)
                 }
@@ -208,6 +223,7 @@ struct MoveTile: SwiftUI.View {
     static func spoken(_ loaded: LoadedRulePack, weightKg: Double? = nil) -> String {
         let view = loaded.pack.camera.views.contains(.front) ? String(localized: "list.view.front") : String(localized: "list.view.side")
         var parts = [Lang.text(loaded.pack.name), view]
+        if let e = loaded.pack.equipment { parts.append(String(localized: e.kind == .dumbbell ? "equipment.dumbbell" : "equipment.band")) }
         if ExerciseCatalog.trial.contains(loaded.pack.id) { parts.append(String(localized: "list.trial")) }
         if let n = MoveEnergyLabel.tenMinutes(loaded.pack.id, weightKg: weightKg) { parts.append(String(localized: "energy.ten_minutes \(n)")) }
         return parts.joined(separator: ", ")

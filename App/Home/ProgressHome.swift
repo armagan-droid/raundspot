@@ -197,6 +197,8 @@ struct ProgressHome: SwiftUI.View {
             }
             context.delete(b)
         }
+        let sid = s.id
+        for l in (try? context.fetch(FetchDescriptor<MoveLoad>(predicate: #Predicate { $0.sessionId == sid }))) ?? [] { context.delete(l) }
         context.delete(s)
         try? context.save()
     }

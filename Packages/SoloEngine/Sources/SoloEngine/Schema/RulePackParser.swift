@@ -12,7 +12,7 @@ public enum RulePackParser {
     }
 
     static let topLevelKeys = [
-        "id", "version", "status", "name", "howTo", "derivedFrom", "type", "camera", "metrics", "rep", "hold",
+        "id", "version", "status", "name", "howTo", "equipment", "derivedFrom", "type", "camera", "metrics", "rep", "hold",
         "readyPose", "faults", "smoothing", "overlay",
     ]
 
@@ -23,6 +23,7 @@ public enum RulePackParser {
         let status = r.enumValue(o["status"], ["status"], RulePackStatus.self, options: ["draft", "calibrated"])
         let name = r.localizedText(o["name"], ["name"])
         let howTo = o["howTo"] == nil ? .some(nil) : r.localizedText(o["howTo"], ["howTo"]).map { Optional($0) }
+        let equipment = o["equipment"] == nil ? .some(nil) : readEquipment(o["equipment"], &r).map { Optional($0) }
         let derivedFrom = o["derivedFrom"] == nil ? .some(nil) : readDerivedFrom(o["derivedFrom"], &r).map { Optional($0) }
         let type = r.enumValue(o["type"], ["type"], RulePackType.self, options: ["reps", "hold"])
         let camera = readCamera(o["camera"], &r)
@@ -38,13 +39,24 @@ public enum RulePackParser {
         let smoothing = readSmoothing(o["smoothing"], &r)
         let overlay = o["overlay"] == nil ? .some(nil) : readOverlay(o["overlay"], &r).map { Optional($0) }
 
-        guard let id, let version, let status, let name, let howTo, let derivedFrom, let type, let camera,
+        guard let id, let version, let status, let name, let howTo, let equipment, let derivedFrom, let type, let camera,
               let metrics, let rep, let hold, let readyPose, let faults, let smoothing, let overlay
         else { return nil }
         return RulePack(
-            id: id, version: version, status: status, name: name, howTo: howTo, derivedFrom: derivedFrom,
+            id: id, version: version, status: status, name: name, howTo: howTo, equipment: equipment, derivedFrom: derivedFrom,
             type: type, camera: camera, metrics: metrics, rep: rep, hold: hold, readyPose: readyPose, faults: faults,
             smoothing: smoothing, overlay: overlay)
+    }
+
+    private static func readEquipment(_ v: JSONValue?, _ r: inout SchemaReader) -> Equipment? {
+        let p = ["equipment"]
+        guard let o = r.object(v, p, keys: ["type", "anchor"]),
+              let kind = r.enumValue(o["type"], p + ["type"], Equipment.Kind.self, options: Equipment.Kind.allCases.map(\.rawValue)) else { return nil }
+        guard kind == .band else {
+            if o["anchor"] != nil { r.add(p + ["anchor"], "only a band has an anchor") }
+            return Equipment(kind: kind)
+        }
+        return r.enumValue(o["anchor"], p + ["anchor"], Equipment.Anchor.self, options: ["feet", "front", "back", "top"]).map { Equipment(kind: kind, anchor: $0) }
     }
 
     private static func readDerivedFrom(_ v: JSONValue?, _ r: inout SchemaReader) -> DerivedFrom? {

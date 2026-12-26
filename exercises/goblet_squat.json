@@ -1,0 +1,109 @@
+{
+  "id": "goblet_squat",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Goblet squat",
+    "en": "Goblet squat"
+  },
+  "howTo": {
+    "tr": "Yan dön, bir dambılı iki elinle göğsünün önünde dik tut. Göğsün dik kalarak uyluğun yere paralel olana kadar in, topuklarından iterek kalk. Rahat kontrol ettiğin hafif bir ağırlıkla başla.",
+    "en": "Stand side-on holding one dumbbell upright at your chest with both hands. Keep your chest up, squat until your thighs are parallel to the floor, then drive up through your heels. Start with a light weight you can control."
+  },
+  "equipment": {
+    "type": "dumbbell"
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_hip",
+      "near_knee",
+      "near_ankle",
+      "near_shoulder"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, yan tarafına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height at your side, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "knee_angle_near": {
+      "angle2d": [
+        "near_hip",
+        "near_knee",
+        "near_ankle"
+      ]
+    },
+    "torso_lean": {
+      "angleFromVertical": [
+        "near_hip",
+        "near_shoulder"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "knee_angle_near",
+    "start": {
+      "enter": 160,
+      "exit": 150
+    },
+    "target": {
+      "enter": 100,
+      "exit": 110
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 800,
+    "maxDurationMs": 8000
+  },
+  "readyPose": "knee_angle_near > 165 for 1500ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz derinlik",
+        "en": "Insufficient depth"
+      },
+      "severity": "minor",
+      "check": "at_turn: knee_angle_near > 100",
+      "cue": {
+        "tr": "Biraz daha aşağı in",
+        "en": "Go a little lower"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "excessive_forward_lean",
+      "name": {
+        "tr": "Gövdenin aşırı öne eğilmesi",
+        "en": "Excessive forward lean"
+      },
+      "severity": "minor",
+      "check": "at_turn: torso_lean > 55",
+      "views": [
+        "side"
+      ],
+      "cue": {
+        "tr": "Göğsünü dik tut",
+        "en": "Keep your chest up"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 2
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  },
+  "overlay": {
+    "targetLine": {}
+  }
+}

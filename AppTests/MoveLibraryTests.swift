@@ -44,6 +44,15 @@ import Testing
         #expect(ids(.push).isSuperset(of: ["incline_pushup", "decline_pushup"]))
     }
 
+    /// specs/04 "Ekipmanlı hareketler": the equipment filter splits the library, and the card says what is needed.
+    @Test func theEquipmentFilterSplitsTheLibrary() throws {
+        func ids(_ e: LibraryEquipment) -> [String] { MoveLibraryFilter.filter(packs, group: .all, view: .all, equipment: e, query: "").map(\.pack.id) }
+        #expect(ids(.dumbbell).count == 5 && ids(.band).count == 5 && ids(.none).contains("squat"))
+        #expect((ids(.none) + ids(.dumbbell) + ids(.band)).sorted() == packs.map(\.pack.id).sorted())
+        let curl = try #require(packs.first { $0.pack.id == "db_curl" }), squat = try #require(packs.first { $0.pack.id == "squat" })
+        #expect(MoveTile.spoken(curl).contains(String(localized: "equipment.dumbbell")) && !MoveTile.spoken(squat).contains(String(localized: "equipment.dumbbell")))
+    }
+
     @Test func trialTemplatesAreLabelled() throws {
         let burpee = try #require(packs.first { $0.pack.id == "burpee" })
         #expect(MoveTile.spoken(burpee).contains(String(localized: "list.trial")))
@@ -54,7 +63,7 @@ import Testing
     /// AC-12.8: H5's group buttons cover every template once, in order, without empty groups.
     @Test func groupButtonsCoverEveryTemplate() {
         let tiles = LibraryGroup.tiles(packs)
-        #expect(tiles.map(\.group) == [.eskiv, .strikes, .legs, .push, .core, .cardio])
+        #expect(tiles.map(\.group) == [.eskiv, .strikes, .legs, .push, .pull, .core, .cardio])
         #expect(tiles.map(\.count).reduce(0, +) == packs.count)
         #expect(LibraryGroup.tiles(packs.filter { $0.pack.id == "squat" }).map(\.group) == [.legs])
     }

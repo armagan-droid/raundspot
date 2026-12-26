@@ -17,7 +17,7 @@ import Testing
     }
 
     @Test func groupsComeInTheTablesOrderAndEmptyOnesAreLeftOut() {
-        #expect(ExerciseCatalog.Group.allCases == [.legs, .push, .core, .cardio])
+        #expect(ExerciseCatalog.Group.allCases == [.legs, .push, .pull, .core, .cardio])
         let groups = ExerciseCatalog.grouped(packs).map(\.group)
         #expect(groups == ExerciseCatalog.Group.allCases.filter(groups.contains))
         #expect(groups.allSatisfy { g in !ExerciseCatalog.grouped(packs).first { $0.group == g }!.packs.isEmpty })

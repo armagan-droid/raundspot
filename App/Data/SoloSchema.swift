@@ -12,7 +12,8 @@ import SwiftData
 // Every schema change adds a new `VersionedSchema`, a stage in
 // `SoloMigrationPlan` and a migration test (AC-11.1). v1.0 entities
 // (RoundSummary, WeekPlan, EntitlementCache) come with their own schema
-// version; V3 added CustomWorkout and PostureAssessment, V4 the profile's figure.
+// version; V3 added CustomWorkout and PostureAssessment, V4 the profile's figure,
+// V5 the equipment and MoveLoad.
 
 enum SoloSchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
@@ -509,9 +510,80 @@ enum SoloSchemaV4: VersionedSchema {
     }
 }
 
+/// v1.0 (2026-12-26): the user's equipment and the dumbbell weights they type (specs/04 "Ekipmanlı hareketler", T8.37);
+/// a lightweight migration from V4.
+enum SoloSchemaV5: VersionedSchema {
+    static let versionIdentifier = Schema.Version(5, 0, 0)
+
+    static var models: [any PersistentModel.Type] {
+        [Profile.self, SoloSchemaV2.Session.self, SoloSchemaV2.SessionBlock.self, SoloSchemaV2.SetRecord.self, SoloSchemaV2.Attempt.self,
+         SoloSchemaV2.ReflexTrial.self, SoloSchemaV3.CustomWorkout.self, SoloSchemaV3.PostureAssessment.self, MoveLoad.self]
+    }
+
+    /// The weight of one dumbbell as the user typed it: one row for each session and move.
+    @Model final class MoveLoad {
+        @Attribute(.unique) var id: UUID
+        var sessionId: UUID
+        var exerciseId: String
+        var kg: Double
+        var at: Date
+
+        init(id: UUID = UUID(), sessionId: UUID, exerciseId: String, kg: Double, at: Date) {
+            self.id = id
+            self.sessionId = sessionId
+            self.exerciseId = exerciseId
+            self.kg = kg
+            self.at = at
+        }
+    }
+
+    /// The single profile (onboarding, settings).
+    @Model final class Profile {
+        @Attribute(.unique) var id: UUID
+        var createdAt: Date
+        var language: String          // tr | en | system
+        var stance: String            // orthodox | southpaw
+        var level: String             // beginner | intermediate | advanced
+        var goal: String              // defense | conditioning | balanced
+        /// Entered by hand only; HealthKit weight is not stored (specs/08).
+        var weightKg: Double?
+        var heightCm: Double?
+        var adultConfirmedAt: Date?
+        var disclaimerShownVersion: Int?
+        var healthScreeningShownAt: Date?
+        var camera: String            // front | back
+        var faultCueVoice: Bool
+        var resultTones: Bool
+        var techniqueTempo: String    // slow | normal
+        var cueChannel: String = CueChannel.voiceScreen.rawValue  // voice_screen | voice | screen
+        var reflexLevel: Int
+        var sportPack: String
+        /// The demos' body, chosen by the user (specs/07 "Vücut çizimi"); nil until chosen.
+        var figure: String?           // female | male
+        /// What the user trains with (specs/04 "Ekipmanlı hareketler"), the wizard's default; empty: nothing.
+        var equipment: [String] = []  // dumbbell | band
+
+        init(id: UUID = UUID(), createdAt: Date) {
+            self.id = id
+            self.createdAt = createdAt
+            language = "system"
+            stance = "orthodox"
+            level = "beginner"
+            goal = "balanced"
+            camera = "front"
+            faultCueVoice = true
+            resultTones = true
+            techniqueTempo = "slow"  // specs/05: slow by default
+            reflexLevel = 1
+            sportPack = "muay_thai"
+        }
+    }
+}
+
 typealias CustomWorkoutRecord = SoloSchemaV3.CustomWorkout
 typealias PostureRecord = SoloSchemaV3.PostureAssessment
-typealias Profile = SoloSchemaV4.Profile
+typealias Profile = SoloSchemaV5.Profile
+typealias MoveLoad = SoloSchemaV5.MoveLoad
 typealias StoredSession = SoloSchemaV2.Session
 typealias StoredBlock = SoloSchemaV2.SessionBlock
 typealias StoredSet = SoloSchemaV2.SetRecord
@@ -519,17 +591,18 @@ typealias StoredAttempt = SoloSchemaV2.Attempt
 typealias StoredReflexTrial = SoloSchemaV2.ReflexTrial
 
 enum SoloMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SoloSchemaV1.self, SoloSchemaV2.self, SoloSchemaV3.self, SoloSchemaV4.self] }
+    static var schemas: [any VersionedSchema.Type] { [SoloSchemaV1.self, SoloSchemaV2.self, SoloSchemaV3.self, SoloSchemaV4.self, SoloSchemaV5.self] }
     static var stages: [MigrationStage] {
         [.lightweight(fromVersion: SoloSchemaV1.self, toVersion: SoloSchemaV2.self),
          .lightweight(fromVersion: SoloSchemaV2.self, toVersion: SoloSchemaV3.self),
-         .lightweight(fromVersion: SoloSchemaV3.self, toVersion: SoloSchemaV4.self)]
+         .lightweight(fromVersion: SoloSchemaV3.self, toVersion: SoloSchemaV4.self),
+         .lightweight(fromVersion: SoloSchemaV4.self, toVersion: SoloSchemaV5.self)]
     }
 }
 
 enum SoloStore {
     /// The current schema: the last one of the migration plan.
-    static var schema: Schema { Schema(versionedSchema: SoloSchemaV4.self) }
+    static var schema: Schema { Schema(versionedSchema: SoloSchemaV5.self) }
 
     /// The app's store. `inMemory` for tests and previews. The file is protected
     /// until first unlock so a backgrounded session can still write (specs/10).
@@ -614,6 +687,26 @@ struct RecordContext {
         guard let session, let kcal else { return }
         session.energyKcal = kcal
         session.energyMethod = method
+        try? context.save()
+    }
+
+    /// The weight the user typed last for a move (specs/11 `MoveLoad`).
+    func lastLoad(_ exerciseId: String) -> Double? {
+        var d = FetchDescriptor<MoveLoad>(predicate: #Predicate { $0.exerciseId == exerciseId }, sortBy: [SortDescriptor(\.at, order: .reverse)])
+        d.fetchLimit = 1
+        return (try? context.fetch(d))?.first?.kg
+    }
+
+    /// One row for each session and move: a later set's weight replaces the earlier one.
+    func noteLoad(_ exerciseId: String, kg: Double, at: Date) {
+        guard let sid = session?.id, kg > 0 else { return }
+        let rows = try? context.fetch(FetchDescriptor<MoveLoad>(predicate: #Predicate { $0.sessionId == sid && $0.exerciseId == exerciseId }))
+        if let row = rows?.first {
+            row.kg = kg
+            row.at = at
+        } else {
+            context.insert(MoveLoad(sessionId: sid, exerciseId: exerciseId, kg: kg, at: at))
+        }
         try? context.save()
     }
 

@@ -1,0 +1,103 @@
+{
+  "id": "db_curl",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Dambıl biceps curl",
+    "en": "Dumbbell curl"
+  },
+  "howTo": {
+    "tr": "Yan dönerek dik dur, dambıllar yanında. Üst kolların sabit kalsın; dirseklerini bükerek dambılları omuzlarına kaldır, yavaşça indir. Rahat kontrol ettiğin hafif bir ağırlıkla başla.",
+    "en": "Stand tall, side-on, dumbbells at your sides. Keep your upper arms still, curl the dumbbells to your shoulders, then lower slowly. Start with a light weight you can control."
+  },
+  "equipment": {
+    "type": "dumbbell"
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_shoulder",
+      "near_elbow",
+      "near_wrist",
+      "near_hip"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, yan tarafına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height at your side, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "elbow": {
+      "angle2d": [
+        "near_shoulder",
+        "near_elbow",
+        "near_wrist"
+      ]
+    },
+    "torso_lean": {
+      "angleFromVertical": [
+        "near_hip",
+        "near_shoulder"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "elbow",
+    "start": {
+      "enter": 150,
+      "exit": 140
+    },
+    "target": {
+      "enter": 65,
+      "exit": 75
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 700,
+    "maxDurationMs": 8000
+  },
+  "readyPose": "elbow > 155 and torso_lean < 15 for 1500ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: elbow > 65",
+      "cue": {
+        "tr": "Dambılı omzuna kadar kaldır",
+        "en": "Curl all the way to your shoulder"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "torso_swing",
+      "name": {
+        "tr": "Gövdeyle sallama",
+        "en": "Swinging the torso"
+      },
+      "severity": "minor",
+      "check": "during_rep: torso_lean > 20",
+      "cue": {
+        "tr": "Gövdeni sabit tut, sallanma",
+        "en": "Keep your torso still, don't swing"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 2
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}

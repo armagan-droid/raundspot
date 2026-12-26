@@ -12,7 +12,8 @@ Profile            (tekil)
   camera[front|back], faultCueVoice bool, resultTones bool, techniqueTempo[slow|normal],
   cueChannel[voice_screen|voice|screen] (v1.0, öntanımlı voice_screen; işaret kapatılamaz, yalnız kanalı seçilir, 05 "İşaret kanalı"),
   reflexLevel Int, sportPack String,
-  figure[female|male]? (vücut çizimi, 07; kullanıcının seçimi, seçilmediyse boş)
+  figure[female|male]? (vücut çizimi, 07; kullanıcının seçimi, seçilmediyse boş),
+  equipment [dumbbell|band] (v1.0, T8.37; sihirbazın öntanımı, boş = ekipman yok)
 
 Session
   id, workoutId, workoutVersion?, sport, startedAt, endedAt?, status[active|paused|done|aborted],
@@ -49,6 +50,9 @@ CustomWorkout (v1.0, 06 Bölüm 5)
   id, createdAt, updatedAt, name, source[builder|wizard], workoutJSON (06 biçimi, Data)
   // sihirbaz girdileri saklanmaz; boy ve kilo profile yazılır
 
+MoveLoad (v1.0, T8.37)
+  id, sessionId, exerciseId, kg, at      // kullanıcının yazdığı dambıl ağırlığı (tek dambıl); seans ve hareket başına bir satır
+
 WeekPlan (v1.0)
   id, weekStart, seed, inputsHash, days [PlanDay(JSON)]
 
@@ -57,6 +61,7 @@ EntitlementCache (v1.0)
 ```
 - **Şema V3 (2026-12-21):** `PostureAssessment` ve `CustomWorkout` eklenir; V2 → V3 hafif göçtür (AC-11.1 göç testi). Dışa aktarma (10) ikisini de içerir; "Tüm verileri sil" ikisini de siler.
 - **Şema V4 (2026-12-24):** `Profile.figure` eklenir; V3 → V4 hafif göçtür (AC-11.1 göç testi). Dışa aktarma `exportVersion: 4`.
+- **Şema V5 (2026-12-26):** `Profile.equipment` ve `MoveLoad` eklenir; V4 → V5 hafif göçtür (AC-11.1 göç testi). Dışa aktarma `exportVersion: 5` (`loads`). Antrenman silinince ağırlık satırları da silinir.
 - `workoutVersion` isteğe bağlıdır: hazır antrenman dosyaları (06) henüz sürüm taşımaz. Hareketin sürümü blokta (`exerciseVersion`) tutulur.
 - **Yazım (T3.4):** motor kayıtları kesinleşince yazılır. Seans satırı başlangıçta `active` olarak açılır ve sonunda son durumunu alır. Tekrarlar setleri yazılınca, setler blokları yazılınca depoya girer. Aynı kimlikle ikinci kez gelen motor kaydı yok sayılır. Bunu uygulamadaki `SessionRecorder` yapar; motor kayıtlarının özellikleri dışarıdan yazılamaz (AC-11.2). Depo dosyası `NSFileProtectionCompleteUntilFirstUserAuthentication` ile korunur (10). v1.0 varlıkları kendi şema sürümleriyle gelir.
 - **Kayıt modu** verisi bu depoda değildir; dosya paketleri olarak ayrı tutulur (09).

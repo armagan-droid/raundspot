@@ -20,6 +20,14 @@ enum WizardFixtures {
         return out
     }()
 
+    static let equipment: [String: Equipment.Kind] = {
+        var out: [String: Equipment.Kind] = [:]
+        for url in Repo.jsonFiles(in: Repo.exercises) {
+            if let k = (try? RulePackLoader.load(Repo.read(url)).get())?.pack.equipment?.kind { out[url.deletingPathExtension().lastPathComponent] = k }
+        }
+        return out
+    }()
+
     static let kondisyon: Workout = try! Workout.parse(Repo.read(Repo.exercises.appendingPathComponent("workouts/kondisyon.json")))
     static var warmup: [GuidedStep] { if case .warmup(let s) = kondisyon.blocks.first! { s } else { [] } }
     static var cooldown: [GuidedStep] { if case .guided(let s) = kondisyon.blocks.last! { s } else { [] } }
@@ -103,7 +111,7 @@ private typealias F = WizardFixtures
 
 @Suite("AC-6.17: BMI wizard") struct WorkoutWizardTests {
     func gen(_ input: WizardInput, seed: UInt64 = 1) throws -> Workout {
-        try WorkoutWizard.generate(input, config: F.config, kinds: F.kinds, excluded: F.trial, warmup: F.warmup, cooldown: F.cooldown,
+        try WorkoutWizard.generate(input, config: F.config, kinds: F.kinds, excluded: F.trial, equipment: F.equipment, warmup: F.warmup, cooldown: F.cooldown,
                                    seed: seed, id: "user_w", name: "Sihirbaz")
     }
     func input(_ h: Double = 175, _ w: Double = 70, level: WizardLevel = .intermediate, focus: WizardFocus = .fullBody, minutes: Int = 30) -> WizardInput {
@@ -193,5 +201,34 @@ private typealias F = WizardFixtures
         #expect(F.config.pools["legs"]!.contains(lower[0].exerciseId) && F.config.pools["legs"]!.contains(lower[1].exerciseId))
         let upper = moves(try gen(input(focus: .upperCore, minutes: 15)))
         #expect(F.config.pools["push"]!.contains(upper[0].exerciseId) && F.config.pools["core"]!.contains(upper[1].exerciseId))
+    }
+
+    /// AC-6.18
+    @Test func onlyOwnedEquipmentIsPicked() throws {
+        let sets: [Set<Equipment.Kind>] = [[], [.dumbbell], [.band], [.dumbbell, .band]]
+        for owned in sets {
+            for seed in UInt64(0)..<30 {
+                for focus in WizardFocus.allCases {
+                    var i = input(focus: focus)
+                    i.equipment = owned
+                    let ids = moves(try gen(i, seed: seed)).map(\.exerciseId)
+                    #expect(ids.allSatisfy { F.equipment[$0].map(owned.contains) ?? true }, "\(owned) \(ids)")
+                    if !owned.isEmpty, focus != .cardio { #expect(ids.contains { F.equipment[$0] != nil }, "\(ids)") }
+                    if !owned.isEmpty, focus == .upperCore { #expect(ids.contains { F.config.pools["pull"]!.contains($0) }, "\(ids)") }
+                }
+            }
+        }
+    }
+
+    /// AC-6.18: without equipment the new moves change nothing.
+    @Test func withoutEquipmentTheResultIsTheOldOne() throws {
+        var old = F.config
+        for (k, v) in old.pools { old.pools[k] = v.filter { F.equipment[$0] == nil } }
+        for seed in UInt64(0)..<20 {
+            let a = try gen(input(), seed: seed)
+            let b = try WorkoutWizard.generate(input(), config: old, kinds: F.kinds, excluded: F.trial, warmup: F.warmup, cooldown: F.cooldown,
+                                               seed: seed, id: "user_w", name: "Sihirbaz")
+            #expect(a == b)
+        }
     }
 }

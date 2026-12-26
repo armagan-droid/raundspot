@@ -1,0 +1,104 @@
+{
+  "id": "db_rdl",
+  "version": 1,
+  "status": "draft",
+  "name": {
+    "tr": "Dambıl Romen deadlift",
+    "en": "Dumbbell Romanian deadlift"
+  },
+  "howTo": {
+    "tr": "Yan dön, dambıllar uyluğunun önünde. Dizlerin hafif bükük ve sırtın düz kalarak kalçanı geriye it, dambılları bacağına yakın indir; kalçanı öne iterek doğrul. Rahat kontrol ettiğin hafif bir ağırlıkla başla.",
+    "en": "Stand side-on, dumbbells in front of your thighs. With soft knees and a flat back, push your hips back and lower the dumbbells close to your legs; drive your hips forward to stand. Start with a light weight you can control."
+  },
+  "equipment": {
+    "type": "dumbbell"
+  },
+  "type": "reps",
+  "camera": {
+    "views": [
+      "side"
+    ],
+    "minVisibleLandmarks": [
+      "near_hip",
+      "near_knee",
+      "near_ankle",
+      "near_shoulder"
+    ],
+    "minVisibility": 0.5,
+    "posture": "standing",
+    "setupHint": {
+      "tr": "Kamerayı kalça hizasına, yan tarafına koy; 2–3 metre uzaklaş, tüm vücudun görünsün.",
+      "en": "Place the camera at hip height at your side, step back 2–3 meters so your whole body is visible."
+    }
+  },
+  "metrics": {
+    "hip_angle": {
+      "angle2d": [
+        "near_shoulder",
+        "near_hip",
+        "near_knee"
+      ]
+    },
+    "knee_angle": {
+      "angle2d": [
+        "near_hip",
+        "near_knee",
+        "near_ankle"
+      ]
+    }
+  },
+  "rep": {
+    "metric": "hip_angle",
+    "start": {
+      "enter": 165,
+      "exit": 155
+    },
+    "target": {
+      "enter": 115,
+      "exit": 125
+    },
+    "attemptMinExcursion": 20,
+    "minDurationMs": 800,
+    "maxDurationMs": 8000
+  },
+  "readyPose": "hip_angle > 165 and knee_angle > 155 for 1500ms",
+  "faults": [
+    {
+      "id": "insufficient_depth",
+      "name": {
+        "tr": "Yetersiz hareket",
+        "en": "Not far enough"
+      },
+      "severity": "minor",
+      "check": "at_turn: hip_angle > 115",
+      "cue": {
+        "tr": "Kalçanı biraz daha geriye it",
+        "en": "Push your hips back a little more"
+      },
+      "affectsValidity": true,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 1
+    },
+    {
+      "id": "knees_bent",
+      "name": {
+        "tr": "Dizler fazla büküldü",
+        "en": "Knees bending too much"
+      },
+      "severity": "minor",
+      "check": "at_turn: knee_angle < 140",
+      "cue": {
+        "tr": "Dizlerin hafif bükük kalsın, eğilmeyi kalçadan yap",
+        "en": "Keep your knees soft and hinge at the hips"
+      },
+      "affectsValidity": false,
+      "cooldownMs": 4000,
+      "minConsecutiveReps": 2
+    }
+  ],
+  "smoothing": {
+    "method": "one_euro",
+    "minCutoff": 1.0,
+    "beta": 0.05
+  }
+}
