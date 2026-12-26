@@ -747,6 +747,7 @@ import UIKit
         if s.state.isTerminal {
             energy.finish(at: t)
             if let table = metTable { sessionKcal = (try? Energy.netKcal(energy.segments, weightKg: settings.weightKg, table: table)) ?? nil }
+            recorder?.noteEnergy(kcal: sessionKcal, method: "met")
             health?.finish(at: date(t), aborted: s.state == .aborted, activeMs: Int(currentActiveMs))
         }
     }

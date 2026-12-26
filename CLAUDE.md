@@ -25,6 +25,7 @@ Muay Thai öğrencileri için **bireysel iOS uygulaması**: sanal rakip gibi ses
 - `specs/12-ui-screens.md` — ekranlar
 - `specs/13-mvp-scope.md` — MVP ve v1.0 kapsamı, pilot
 - `specs/14-roadmap.md` — uygulama sırası (Claude Code görev listesi)
+- `specs/15-photo-video.md` — 30 günlük fotoğraf videosu
 - `exercises/*.json` — hareket şablonları (veri, kod değil); `exercises/source/` kaynak kopyalar, dokunulmaz
 
 ## Değişmez kurallar

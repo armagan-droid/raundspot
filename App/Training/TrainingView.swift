@@ -500,6 +500,7 @@ struct TrainingView: SwiftUI.View {
             Text("training.finished.sets \(sets.count)").font(.callout)
             if let c = model.fatigueComparison { FatigueComparisonView(c: c) }
             EnergyEstimate(kcal: model.sessionKcal)
+            if !PhotoDiary.shared.photos.isEmpty { AddPhotosButton(diary: .shared).frame(maxWidth: 420) }
             Button("training.close") { dismiss() }.buttonStyle(AccentButtonStyle(wide: true)).frame(maxWidth: 420)
         }
         .padding()
