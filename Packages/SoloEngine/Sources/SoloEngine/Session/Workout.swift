@@ -14,6 +14,11 @@ public struct GuidedStep: Sendable, Equatable {
         self.durationSec = durationSec
         self.audioKey = audioKey
     }
+
+    /// The rest between guided moves (specs/06 "Rehberli hareket adımı").
+    public static let restKey = "guided.rest"
+    /// A `guided.<id>` step: a move done along with the app and never counted; not a warm-up, cool-down or rest step.
+    public var isMove: Bool { textKey.hasPrefix("guided.") && textKey != Self.restKey }
 }
 
 public enum ReflexLevel: Sendable, Equatable {
@@ -55,6 +60,11 @@ public enum Block: Sendable, Equatable {
         case .technique(_, _, _, let r, _), .conditioning(_, _, _, _, let r, _), .reflex(_, _, _, let r, _): r
         case .warmup, .guided: 0
         }
+    }
+
+    /// A guided block with moves in it (specs/06 "Rehberli hareket adımı"), not a cool-down.
+    public var isGuidedMoves: Bool {
+        if case .guided(let s) = self { s.contains(where: \.isMove) } else { false }
     }
 
     public var steps: [GuidedStep] {

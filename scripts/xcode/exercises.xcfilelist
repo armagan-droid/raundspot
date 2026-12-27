@@ -48,6 +48,18 @@ $(SRCROOT)/exercises/demos/squat.json
 $(SRCROOT)/exercises/demos/steps/cooldown.breathing.json
 $(SRCROOT)/exercises/demos/steps/cooldown.hip_stretch.json
 $(SRCROOT)/exercises/demos/steps/cooldown.shoulder_stretch.json
+$(SRCROOT)/exercises/demos/steps/guided.bicycle_crunch.json
+$(SRCROOT)/exercises/demos/steps/guided.combo_jab_cross.json
+$(SRCROOT)/exercises/demos/steps/guided.combo_jab_cross_hook.json
+$(SRCROOT)/exercises/demos/steps/guided.combo_jab_cross_kick.json
+$(SRCROOT)/exercises/demos/steps/guided.combo_jab_cross_knee.json
+$(SRCROOT)/exercises/demos/steps/guided.combo_teep_cross.json
+$(SRCROOT)/exercises/demos/steps/guided.crunch.json
+$(SRCROOT)/exercises/demos/steps/guided.jump_rope.json
+$(SRCROOT)/exercises/demos/steps/guided.leg_raise.json
+$(SRCROOT)/exercises/demos/steps/guided.rest.json
+$(SRCROOT)/exercises/demos/steps/guided.shadow.json
+$(SRCROOT)/exercises/demos/steps/guided.switch_stance.json
 $(SRCROOT)/exercises/demos/steps/warmup.arm_circles.json
 $(SRCROOT)/exercises/demos/steps/warmup.dynamic_stretch.json
 $(SRCROOT)/exercises/demos/steps/warmup.hip_circles.json
@@ -98,6 +110,7 @@ $(SRCROOT)/exercises/teep.json
 $(SRCROOT)/exercises/tuck_jump.json
 $(SRCROOT)/exercises/wall_sit.json
 $(SRCROOT)/exercises/workouts/eskiv_temeli.json
+$(SRCROOT)/exercises/workouts/evde_muay_thai.json
 $(SRCROOT)/exercises/workouts/hizli_karma.json
 $(SRCROOT)/exercises/workouts/kondisyon.json
 $(SRCROOT)/exercises/workouts/refleks.json

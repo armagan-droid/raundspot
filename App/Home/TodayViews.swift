@@ -54,6 +54,7 @@ struct WorkoutStrip: SwiftUI.View {
     static func parts(_ w: Workout) -> [Part] {
         w.blocks.map { b in
             let kind: Kind = switch b {
+            case .guided where b.isGuidedMoves: .moves
             case .warmup, .guided: .easy
             case .reflex: .reflex
             case .technique, .conditioning: .moves

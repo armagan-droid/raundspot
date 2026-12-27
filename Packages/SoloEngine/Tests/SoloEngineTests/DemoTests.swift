@@ -90,7 +90,7 @@ private let allIds = (Set(ids).union(DemoGenerator.recorded)).sorted()
         }
     }
 
-    @Test(arguments: StepDemos.all.keys.sorted()) func stepDemoFileMatchesTheGenerator(_ key: String) throws {
+    @Test(arguments: StepDemos.keys) func stepDemoFileMatchesTheGenerator(_ key: String) throws {
         let generated = try #require(StepDemos.demo(key))
         let dir = demosDir.appendingPathComponent("steps", isDirectory: true)
         let url = dir.appendingPathComponent("\(key).json")

@@ -10350,6 +10350,244 @@
           }
         }
       }
+    },
+    "guided.jump_rope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump rope without a rope: small hops on your toes, turn your wrists"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İpsiz ip atla: ayak ucunda küçük sıçra, bileklerini çevir"
+          }
+        }
+      }
+    },
+    "guided.combo_jab_cross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, cross"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, düz"
+          }
+        }
+      }
+    },
+    "guided.combo_jab_cross_hook": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, cross, hook"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, düz, kroşe"
+          }
+        }
+      }
+    },
+    "guided.combo_jab_cross_knee": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, cross, knee"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, düz, diz"
+          }
+        }
+      }
+    },
+    "guided.combo_jab_cross_kick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, cross, kick"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, düz, tekme"
+          }
+        }
+      }
+    },
+    "guided.combo_teep_cross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teep, cross"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teep, düz"
+          }
+        }
+      }
+    },
+    "guided.switch_stance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch your stance: other foot in front, start slowly"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ters garda geç: öteki ayağın önde, yavaş başla"
+          }
+        }
+      }
+    },
+    "guided.crunch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crunch: lift your shoulders, keep your lower back on the floor"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crunch: omuzlarını yerden kaldır, belin yerde kalsın"
+          }
+        }
+      }
+    },
+    "guided.leg_raise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leg raise: legs straight, lower them slowly"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacak kaldırma: bacakların düz, yavaş indir"
+          }
+        }
+      }
+    },
+    "guided.bicycle_crunch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicycle crunch: elbow toward the opposite knee"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisiklet mekiği: dirseğini karşı dizine götür"
+          }
+        }
+      }
+    },
+    "guided.shadow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadowboxing: put the combinations together freely"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gölge boksu: kombinasyonları serbestçe birleştir"
+          }
+        }
+      }
+    },
+    "guided.rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinlen"
+          }
+        }
+      }
+    },
+    "guided.not_counted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This move is not counted"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu hareket sayılmıyor"
+          }
+        }
+      }
+    },
+    "training.guided.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow along"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamayla birlikte"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

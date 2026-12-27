@@ -44,6 +44,19 @@ import Testing
         #expect(t.moves.values.allSatisfy { $0.met > 1 && $0.code != nil })
     }
 
+    /// AC-8.10: every `guided.*` step of a ready-made workout has a row and no row is unused; the step counts with it, the rest as rest.
+    @Test func guidedMovesHaveTheirMET() throws {
+        let t = try Self.table()
+        let used = try Repo.jsonFiles(in: Repo.exercises.appendingPathComponent("workouts"))
+            .flatMap { try Workout.parse(Repo.read($0)).blocks.flatMap(\.steps).map(\.textKey) }.filter { $0.hasPrefix("guided.") }
+        #expect(Set(used) == Set(t.steps.keys) && !used.isEmpty)
+        let segs = [EnergySegment(kind: "cooldown", move: "guided.jump_rope", durationMs: 60_000),
+                    EnergySegment(kind: "cooldown", move: GuidedStep.restKey, durationMs: 60_000)]
+        let kcal = try #require(try Energy.netKcal(segs, weightKg: 60, table: t))
+        #expect(abs(kcal - (6.5 + 0.5)) < 0.01)
+        #expect(t.steps[GuidedStep.restKey]?.met == t.met("rest"))
+    }
+
     /// AC-8.8: a set counts with its move's MET; without a row, with the segment's. Two moves in a row are two segments.
     @Test func aSetCountsWithItsMove() throws {
         var line = EnergyTimeline()

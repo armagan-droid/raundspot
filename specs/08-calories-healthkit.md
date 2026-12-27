@@ -42,6 +42,16 @@ net (aktif) kcal = (MET − 1) × kilo (kg) × süre (saat)
 - `burpee`, `mountain_climber` ve sıçramalı squat 02214'te (11,0; Tabata, yüksek efor) de geçer. O satır yüksek yoğunluklu aralıklı antrenmanı anlatır; fazla göstermemek için 02020 seçildi.
 - Yeni şablon, `moves` satırı olmadan doğrulamadan geçmez (`solo-calibrate validate`).
 
+### Rehberli hareketler (T8.39, 2026-12-27)
+`met.json` içindeki `steps` tablosu hazır antrenmanlardaki her `guided.*` adımına kendi MET değerini verir; rehberli hareket soğuma gibi sayılmaz. Kullanıcının adımı gerçekten yaptığı ölçülmez, süre esas alınır.
+
+| MET | Compendium 2024 | Adımlar |
+|---|---|---|
+| 7,5 | 02020 | `guided.jump_rope` (ipsiz; `jumping_jack` ile aynı satır, varsayım) |
+| 5,3 | 15425 | `guided.combo_*`, `guided.switch_stance`, `guided.shadow` (varsayım) |
+| 2,8 | 02024 | `guided.crunch` (doğrulandı); `guided.leg_raise`, `guided.bicycle_crunch` (varsayım) |
+| 1,5 | — | `guided.rest` (setler arası dinlenmeyle aynı) |
+
 ## Kilo
 1. HealthKit'te `bodyMass` okuma izni varsa son kayıt (90 günden yeni) kullanılır. Değer her hesapta HealthKit'ten okunur ve uygulamada saklanmaz (10 veri envanteri); profile kopyalanmaz.
 2. Yoksa profilde kullanıcının girdiği kilo (isteğe bağlı, ilk açılışta sorulur, "şimdi değil" denebilir).
@@ -67,6 +77,7 @@ Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 |---|---|
 | teknik, refleks, raunt | `.martialArts` (spor paketlerinde: kickboks `.kickboxing`, boks `.boxing`) |
 | kondisyon | `.functionalStrengthTraining` (jumping jack devresi `.mixedCardio`) |
+| rehberli hareket bloğu (`guided.<id>` adımı olan) | kondisyonla aynı |
 | ısınma, soğuma, mobilite | `.preparationAndRecovery` / `.flexibility` |
 | seansın ana türü | en uzun bloğun türü |
 - Kapalı alan: `HKMetadataKeyIndoorWorkout = true`.
@@ -96,6 +107,7 @@ Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 - AC-8.6: HealthKit izni reddedilince hiçbir akış kesilmez (UI testi).
 - AC-8.7: Her kalori gösteriminde "tahmin" ibaresi vardır (snapshot testi).
 - AC-8.8: Her şablonun `moves` tablosunda bir satırı vardır ve tabloda şablonsuz satır yoktur (`validate` ve test). Hareketli bir set kendi MET değeriyle, satırı olmayan hareket segmentin değeriyle hesaplanır; dinlenmesiz art arda gelen iki farklı hareket ayrı segmenttir (birim testi).
+- AC-8.10: (T8.39) Hazır antrenmanlardaki her `guided.*` adımının `steps` tablosunda satırı vardır, kullanılmayan satır yoktur (`validate` ve test). Adım kendi değeriyle, `guided.rest` dinlenme değeriyle hesaplanır (birim testi).
 - AC-8.9: H5 kartı kilo varken "10 dk ≈ … kcal (tahmin)" / "10 min ≈ … kcal (estimate)" gösterir ve VoiceOver'da okur; kilo yokken değer göstermez (uygulama testi, TR ve EN).
 
 ## Açık sorular

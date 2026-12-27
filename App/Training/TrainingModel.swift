@@ -239,6 +239,15 @@ import UIKit
         }
     }
 
+    var guidedStep: GuidedStep? { (block?.steps ?? [])[safe: session.s.stepIndex] }
+
+    /// S3's title: warm-up, a move done along with the app, its rest, or cool-down (specs/12).
+    var stepTitle: String {
+        if state == .warmup { return "training.warmup.title" }
+        guard block?.isGuidedMoves == true else { return "training.cooldown.title" }
+        return guidedStep?.isMove == true ? "training.guided.title" : "training.rest.title"
+    }
+
     var stepText: String {
         let steps = block?.steps ?? []
         guard session.s.stepIndex < steps.count else { return "" }
@@ -297,6 +306,8 @@ import UIKit
         speech.activate()
         UIApplication.shared.isIdleTimerDisabled = true
         startTicker()
+        // the machine's clock starts here: without it a camera-free workout skips its first step
+        send(.tick(now: clock.nowMs))
         send(.user(.confirmSpace))
         if workout.usesCamera { speech.say(setupHint) }
     }
@@ -716,10 +727,12 @@ import UIKit
         }
     }
 
-    /// The set's template, whose own MET counts (specs/08 "Hareket başına MET"); nil outside a set.
+    /// The set's template or the guided step, whose own MET counts (specs/08 "Hareket başına MET"); nil otherwise.
     private func energyMove(_ s: SessionSnapshot) -> String? {
         switch s.state {
         case .active, .confirm: workout.blocks[safe: s.blockIndex]?.exerciseId
+        case .cooldown:
+            workout.blocks[safe: s.blockIndex].flatMap { b in b.isGuidedMoves ? b.steps[safe: s.stepIndex]?.textKey : nil }
         default: nil
         }
     }
@@ -768,7 +781,9 @@ import UIKit
         line.finish(at: t)  // a copy: the segments up to now
         let segs = Array(line.segments.dropFirst(b.firstSegment))
         let kcal = metTable.flatMap { (try? Energy.netKcal(segs, weightKg: settings.weightKg, table: $0)) ?? nil }
-        let kind = workout.blocks[safe: b.index]?.kind ?? "technique"
+        let block = workout.blocks[safe: b.index]
+        // moves done along with the app are exercise, not recovery (specs/08)
+        let kind = block?.isGuidedMoves == true ? "conditioning" : block?.kind ?? "technique"
         health?.block(kind, start: date(b.at), end: date(t), kcal: kcal)
     }
 
