@@ -30,6 +30,10 @@ public struct StepPose: SyntheticPose, Equatable {
     public var knees: Double = 4
     /// Right leg swing from the hip, sagittal: positive forward.
     public var legSwing: Double = 0
+    /// Knee bend of the swinging right leg, degrees from straight.
+    public var legBend: Double = 0
+    /// Left foot ahead of the right one, meters (negative: behind).
+    public var stagger: Double = 0
     /// Pelvis shift over the feet (hip circles), meters.
     public var hipLat: Double = 0
     public var hipF: Double = 0
@@ -42,7 +46,9 @@ public struct StepPose: SyntheticPose, Equatable {
     public var handsOnHips = false
 
     public init(left: Arm = Arm(), right: Arm = Arm(), knees: Double = 4, legSwing: Double = 0, hipLat: Double = 0, hipF: Double = 0,
-                torsoF: Double = 0, torsoSide: Double = 0, bounce: Double = 0, handsOnHips: Bool = false) {
+                torsoF: Double = 0, torsoSide: Double = 0, bounce: Double = 0, handsOnHips: Bool = false, legBend: Double = 0, stagger: Double = 0) {
+        self.legBend = legBend
+        self.stagger = stagger
         self.handsOnHips = handsOnHips
         self.left = left
         self.right = right
@@ -64,23 +70,25 @@ public struct StepPose: SyntheticPose, Equatable {
         return Self(left: arm(a.left, b.left), right: arm(a.right, b.right), knees: mix(a.knees, b.knees, s),
                     legSwing: mix(a.legSwing, b.legSwing, s), hipLat: mix(a.hipLat, b.hipLat, s), hipF: mix(a.hipF, b.hipF, s),
                     torsoF: mix(a.torsoF, b.torsoF, s), torsoSide: mix(a.torsoSide, b.torsoSide, s), bounce: mix(a.bounce, b.bounce, s),
-                    handsOnHips: s < 0.5 ? a.handsOnHips : b.handsOnHips)
+                    handsOnHips: s < 0.5 ? a.handsOnHips : b.handsOnHips,
+                    legBend: mix(a.legBend, b.legBend, s), stagger: mix(a.stagger, b.stagger, s))
     }
 
     public var body: Body {
         var p: [LandmarkName: BodyPoint] = [:]
         let half = rad(knees) / 2
         for (side, g) in [(PersonSide.left, 1.0), (.right, -1.0)] {
-            let ankle = BodyPoint(f: 0, u: 0.08, lat: g * 0.12)
-            var knee = ankle.adding(f: Segment.shin * sin(half), u: Segment.shin * cos(half), lat: hipLat / 2)
-            var hip = knee.adding(f: -Segment.thigh * sin(half) + hipF, u: Segment.thigh * cos(half), lat: hipLat / 2)
+            let ankle = BodyPoint(f: g * stagger / 2, u: 0.08, lat: g * 0.12)
+            var knee = ankle.adding(f: Segment.shin * sin(half) - g * stagger / 4, u: Segment.shin * cos(half), lat: hipLat / 2)
+            var hip = knee.adding(f: -Segment.thigh * sin(half) + hipF - g * stagger / 4, u: Segment.thigh * cos(half), lat: hipLat / 2)
             var a = ankle
             if side == .right, legSwing != 0 {
                 // standing on the left leg; the right one swings from the hip
                 hip = p[.leftHip].map { BodyPoint(f: $0.f, u: $0.u, lat: $0.lat - 0.22) } ?? hip
                 let sw = rad(legSwing)
                 knee = hip.adding(f: Segment.thigh * sin(sw), u: -Segment.thigh * cos(sw), lat: 0)
-                a = knee.adding(f: Segment.shin * sin(sw), u: -Segment.shin * cos(sw), lat: 0)
+                let sh = sw - rad(legBend)
+                a = knee.adding(f: Segment.shin * sin(sh), u: -Segment.shin * cos(sh), lat: 0)
             }
             p[j(side, "ankle")] = a
             p[j(side, "knee")] = knee
@@ -119,6 +127,41 @@ public struct StepPose: SyntheticPose, Equatable {
     }
 }
 
+/// Bicycle crunch, side view: lying, shoulders raised, one knee in while the other leg is long.
+public struct BicycleParams: SyntheticPose, Equatable {
+    /// 1 = left knee in, right leg long; −1 the other way.
+    public var side: Double
+
+    public init(side: Double = 0) { self.side = side }
+
+    public static func lerp(_ a: Self, _ b: Self, _ s: Double) -> Self { Self(side: a.side + (b.side - a.side) * s) }
+
+    public var body: Body {
+        let floor = 0.1, rise = rad(28)
+        let up = (f: -cos(rise), u: sin(rise)), chest = (f: sin(rise), u: cos(rise))
+        var p: [LandmarkName: BodyPoint] = [:]
+        for (s, g) in [(PersonSide.left, 1.0), (.right, -1.0)] {
+            let tucked = (1 + g * side) / 2  // 0 long … 1 knee in
+            let thigh = rad(25 + 85 * tucked), shin = thigh - rad(10 + 95 * tucked)
+            let hip = BodyPoint(f: 0, u: floor, lat: g * 0.11)
+            let knee = hip.adding(f: Segment.thigh * cos(thigh), u: Segment.thigh * sin(thigh), lat: 0)
+            p[j(s, "hip")] = hip
+            p[j(s, "knee")] = knee
+            p[j(s, "ankle")] = knee.adding(f: Segment.shin * cos(shin), u: Segment.shin * sin(shin), lat: 0)
+            let shoulder = BodyPoint(f: Segment.torso * up.f, u: floor + Segment.torso * up.u, lat: g * 0.19)
+            // hands behind the head, elbows forward; the elbow opposite the tucked knee comes closer
+            let reach = 0.12 + 0.1 * (1 - tucked)
+            let elbow = shoulder.adding(f: reach * chest.f + 0.16 * up.f, u: reach * chest.u + 0.16 * up.u, lat: g * 0.05)
+            p[j(s, "shoulder")] = shoulder
+            p[j(s, "elbow")] = elbow
+            p[j(s, "wrist")] = shoulder.adding(f: Segment.neck * up.f, u: Segment.neck * up.u, lat: -g * 0.1)
+        }
+        p[.nose] = BodyPoint(f: (Segment.torso + Segment.neck) * up.f + 0.06 * chest.f,
+                             u: floor + (Segment.torso + Segment.neck) * up.u + 0.06 * chest.u, lat: 0)
+        return completeBody(p)
+    }
+}
+
 public enum StepDemos {
     public static let frameMs = DemoGenerator.frameMs
 
@@ -150,6 +193,32 @@ public enum StepDemos {
         var jab = guardPose; jab.left = A(flex: 88, abduct: 5, elbow: 5)
         var cross = guardPose; cross.right = A(flex: 88, abduct: -5, elbow: 5); cross.torsoSide = -6
         out["warmup.shadow"] = (.side, [(guardPose, 300), (jab, 200), (guardPose, 250), (cross, 220), (guardPose, 300), (jab, 200), (guardPose, 400)])
+        // follow-along moves (specs/06 "Evde Muay Thai"); side view, the figure faces right
+        let hopArm = A(abduct: 32, elbow: 30)
+        let hopLow = StepPose(left: hopArm, right: hopArm, knees: 22), hopUp = StepPose(left: hopArm, right: hopArm, knees: 6, bounce: 0.07)
+        out["guided.jump_rope"] = (.front, [(hopLow, 200), (hopUp, 200), (hopLow, 200), (hopUp, 200), (hopLow, 200), (hopUp, 200), (hopLow, 200),
+                                            (hopUp, 200), (hopLow, 100)])
+        var hook = guardPose; hook.left = A(flex: 85, abduct: 25, elbow: 85); hook.torsoSide = -4
+        var knee = guardPose; knee.legSwing = 100; knee.legBend = 115; knee.torsoF = -10
+        var kick = guardPose; kick.legSwing = 105; kick.legBend = 8; kick.torsoF = -18; kick.right = A(flex: -30, abduct: 15, elbow: 15)
+        var chamber = guardPose; chamber.legSwing = 95; chamber.legBend = 95; chamber.torsoF = -6
+        var teep = guardPose; teep.legSwing = 86; teep.legBend = 2; teep.torsoF = -14
+        let onePunch: [(StepPose, Double)] = [(guardPose, 300), (jab, 200), (guardPose, 200), (cross, 250), (guardPose, 250)]
+        out["guided.combo_jab_cross"] = (.side, onePunch + [(guardPose, 700)])
+        out["guided.combo_jab_cross_hook"] = (.side, onePunch + [(hook, 250), (guardPose, 300), (guardPose, 700)])
+        out["guided.combo_jab_cross_knee"] = (.side, onePunch + [(knee, 350), (guardPose, 400), (guardPose, 700)])
+        out["guided.combo_jab_cross_kick"] = (.side, onePunch + [(kick, 400), (guardPose, 450), (guardPose, 700)])
+        out["guided.combo_teep_cross"] = (.side, [(guardPose, 300), (chamber, 300), (teep, 250), (chamber, 250), (guardPose, 300), (cross, 250),
+                                                  (guardPose, 300), (guardPose, 600)])
+        var lead = guardPose; lead.stagger = 0.3
+        var switching = guardPose; switching.bounce = 0.06
+        var other = guardPose; other.stagger = -0.3
+        out["guided.switch_stance"] = (.side, [(lead, 600), (switching, 250), (other, 250), (other, 900), (switching, 250), (lead, 250), (lead, 300)])
+        out["guided.shadow"] = (.side, onePunch + [(hook, 250), (guardPose, 300), (knee, 350), (guardPose, 400), (chamber, 300), (teep, 250),
+                                                   (guardPose, 400), (guardPose, 400)])
+        // rest: standing, arms loose, slow breaths
+        let inhale = StepPose(left: A(abduct: 18, elbow: 15), right: A(abduct: 18, elbow: 15), torsoF: -2)
+        out["guided.rest"] = (.front, [(stand, 300), (inhale, 1200), (stand, 1200), (stand, 300)])
         // leg swings, side view
         func swing(_ s: Double) -> StepPose { StepPose(left: A(abduct: 30, elbow: 20), right: A(abduct: 30, elbow: 20), legSwing: s) }
         out["warmup.dynamic_stretch"] = (.side, [(swing(0.01), 200), (swing(55), 450), (swing(-25), 500), (swing(55), 500), (swing(0.01), 450)])
@@ -166,8 +235,22 @@ public enum StepDemos {
         return out
     }()
 
+    /// Steps that are done lying down: a template's own demo, or the bicycle.
+    private static let fromTemplate = ["guided.crunch": "crunch", "guided.leg_raise": "leg_raise"]
+
+    public static var keys: [String] { (Array(all.keys) + fromTemplate.keys + ["guided.bicycle_crunch"]).sorted() }
+
     public static func demo(_ key: String) -> ExerciseDemo? {
+        if let id = fromTemplate[key], let d = DemoGenerator.demo(id) { return stored(key, d.view, d.frames) }
+        if key == "guided.bicycle_crunch" {
+            let l = BicycleParams(side: 1), r = BicycleParams(side: -1)
+            return stored(key, .side, frames([(l, 200), (r, 900), (r, 100), (l, 900), (l, 100)], .side) { _ in 0 })
+        }
         guard let (view, path) = all[key] else { return nil }
+        return stored(key, view, frames(path, view, lift: \.bounce))
+    }
+
+    private static func frames<P: SyntheticPose>(_ path: [(P, Double)], _ view: CameraView, lift: (P) -> Double) -> [[LandmarkName: GuidePoint]] {
         var frames: [[LandmarkName: GuidePoint]] = []
         let o = FrameOptions(view: view, facing: .right, farSideVisibility: 1)
         var from = path[0].0
@@ -175,15 +258,19 @@ public enum StepDemos {
             let n = max(1, Int((ms / Double(frameMs)).rounded()))
             for i in 0..<n {
                 let s = (1 - cos(Double.pi * Double(i + 1) / Double(n))) / 2
-                let pose = StepPose.lerp(from, to, s)
+                let pose = P.lerp(from, to, s)
                 let f = toFrame(pose.body, o)
-                let lift = pose.bounce / o.scale
+                let up = lift(pose) / o.scale
                 frames.append(Dictionary(uniqueKeysWithValues: ExerciseDemo.joints.map { n in
-                    (n, GuidePoint(x: f[image: n].x, y: f[image: n].y - lift))
+                    (n, GuidePoint(x: f[image: n].x, y: f[image: n].y - up))
                 }))
             }
             from = to
         }
+        return frames
+    }
+
+    private static func stored(_ key: String, _ view: CameraView, _ frames: [[LandmarkName: GuidePoint]]) -> ExerciseDemo? {
         let demo = ExerciseDemo(exercise: nil, step: key, view: view, aspect: 1, frameMs: frameMs, frames: frames)
         return try? ExerciseDemo.parse(JSONValue.parse(demo.json.serialized()))
     }

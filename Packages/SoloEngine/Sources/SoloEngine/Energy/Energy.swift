@@ -19,6 +19,8 @@ public struct METTable: Sendable, Equatable {
     public var rows: [String: Row]
     /// Template id → its own MET (specs/08 "Hareket başına MET").
     public var moves: [String: Row] = [:]
+    /// `guided.<id>` step → its own MET (specs/08 "Rehberli hareketler").
+    public var steps: [String: Row] = [:]
 
     public func met(_ kind: String) -> Double? { rows[kind]?.met }
 
@@ -26,7 +28,8 @@ public struct METTable: Sendable, Equatable {
         guard json["formatVersion"]?.numberValue == 1, let segs = json["segments"]?.objectValue else {
             throw EnergyError(message: "met.json: formatVersion 1 and segments")
         }
-        return METTable(rows: try parseRows(segs, "segments"), moves: try json["moves"]?.objectValue.map { try parseRows($0, "moves") } ?? [:])
+        return METTable(rows: try parseRows(segs, "segments"), moves: try json["moves"]?.objectValue.map { try parseRows($0, "moves") } ?? [:],
+                        steps: try json["steps"]?.objectValue.map { try parseRows($0, "steps") } ?? [:])
     }
 
     private static func parseRows(_ object: JSONObject, _ path: String) throws -> [String: Row] {
@@ -44,7 +47,7 @@ public struct METTable: Sendable, Equatable {
 
 public struct EnergySegment: Sendable, Equatable {
     public var kind: String
-    /// The template of a set; nil for rest, warm-up, reflex…
+    /// The template of a set or the key of a guided move step; nil for rest, warm-up, reflex…
     public var move: String?
     public var durationMs: Double
 }
@@ -144,7 +147,7 @@ public enum Energy {
         guard let kg = weightKg else { return nil }
         var total = 0.0
         for s in segments {
-            guard let met = s.move.flatMap({ table.moves[$0]?.met }) ?? table.met(s.kind) else { throw EnergyError(message: "no MET for '\(s.kind)'") }
+            guard let met = s.move.flatMap({ table.moves[$0]?.met ?? table.steps[$0]?.met }) ?? table.met(s.kind) else { throw EnergyError(message: "no MET for '\(s.kind)'") }
             total += (met - 1) * kg * s.durationMs / 3_600_000
         }
         return total

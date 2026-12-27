@@ -190,6 +190,24 @@ Süreler ve hareket listesi taslaktır.
 - `reverse_lunge` süreli blokta iki bacağı sırayla çalışır; sayım ikisini birlikte sayar (04).
 - `burpee` ve `jump_rope` 04'te "koşullu"dur. Kayıt modunda ölçülebilirliği gösterilmeden (AC-4.11) yerlerine yukarıda yazılan yedekler girer.
 
+### Evde Muay Thai (`evde_muay_thai`, T8.39, 2026-12-27)
+**Karar (kullanıcı, 2026-12-27):** ekipmansız, yaklaşık 40 dakikalık tam bir Muay Thai dersi hazır antrenman olarak eklenir. Ders akışı genel bir salon dersidir; hiçbir videonun görüntüsü, sesi, adı ya da markası kullanılmaz.
+
+| Sıra | Blok | İçerik |
+|---|---|---|
+| 1 | Isınma (5 dk) | Yerinde yürüyüş, kol ve kalça çevirme, dinamik esneme, hafif sıçrama, gölge hareketi |
+| 2 | İpsiz ip atlama | 2 × 60 sn, rehberli |
+| 3 | Teknik (sayımlı) | `check`, `teep`, `knee_strike`; her biri 2 × 12, 45 sn dinlenme |
+| 4 | Kombinasyon | 4 raunt × 2 dk, aralarında 45 sn, rehberli. Son raunt ters gardla başlar |
+| 5 | Kuvvet ×3 | `squat` 15 ve `pushup` 10 (sayımlı); crunch, bacak kaldırma, bisiklet mekiği 30'ar sn (rehberli); 45 sn dinlenme |
+| 6 | Gölge boksu | 2 dk, rehberli |
+| 7 | Soğuma (~3 dk) | Nefes, kalça ve omuz esnemesi |
+
+- **Kombinasyon çağrısı:** raunt 15 saniyelik `guided.combo_*` adımlarından oluşur. Uygulama her adımın başında kombinasyonu söyler; kullanıcı sıradaki çağrıya kadar onu tekrarlar. Aynı çağrı art arda gelmez. Yumruklar sayılmaz.
+- Her kombinasyon rauntu ayrı bir `guided` bloğudur ve kendi dinlenmesiyle biter; "Geç" yalnız o raundu geçer.
+- Yerdeki çekirdek hareketleri "önce rehberli"dir (04 AC-4.11, AC-4.16); bu yüzden şablonla değil rehberli adımla verilir.
+- `estimatedMinutes` Bölüm 5'teki tahminle aynıdır. Hazır duruş ve kameraya dönüş süresi buna girmez.
+
 ### Haftalık programdaki yeri (Bölüm 3'e ek)
 - **K (kondisyon) günü:** gövde `round_conditioning`, `legs_push` ve `core_guard`'dan sırayla seçilir. Aynı set iki K gününde art arda gelmez. Seçim tohumludur (kural 7).
 - Hedefe göre ağırlık:
@@ -278,6 +296,7 @@ Saf, deterministik fonksiyon: `WorkoutWizard.generate(input, config, templates, 
 - AC-6.16: (Bölüm 5) Oluşturucu: hareket türüne göre doğru blok (teknik / tekrar / tutuş), başta ısınma ve sonda soğuma, sınır dışı değerler ve 12'den fazla hareket reddedilir. Kaydedilen antrenman `Workout.parse` ile aynısına döner (gidiş-dönüş testi). Silinmiş şablonlu antrenman başlatılamaz.
 - AC-6.17: (Bölüm 5) Sihirbaz: VKİ hesabı ve bant sınırları (24,9 / 25,0 / 29,9 / 30,0); VKİ ≥ 25'te `high`, ≥ 30'da ayrıca `floor_transfer` hareket yok ve hacim kuralı uygulanır; deneme hareketi yok; hareket sayısı ve süreye sığdırma; aynı tohum aynı sonuç (birim test). Sihirbaz metinlerinde VKİ kategori adı yoktur (yasaklı ifade testi genişletilir: "obez", "obesity", "fazla kilolu", "overweight", "zayıf", "underweight").
 - AC-6.18: (T8.37) Sihirbaz seçilmeyen ekipmanı isteyen hareketi hiç seçmez; ekipmansız girdi aynı tohumla eski sonucu verir; dambıl ya da lastikle üst vücut antrenmanında çekiş hareketi vardır (birim test).
+- AC-6.19: (T8.39) "Evde Muay Thai" 38–45 dakikadır, ısınmayla başlar ve soğumayla biter. Kamerayla sayılan hareketleri yalnız `check`, `teep`, `knee_strike`, `squat` ve `pushup`'tır. Dört kombinasyon rauntunun çağrıları 15'er saniyedir ve 2 dakika sürer, aynı çağrı art arda gelmez, son raunt gard değişimiyle başlar (birim test).
 - AC-6.12: (v1.0) Süreli kondisyon bloğunda set süre dolunca biter ve sayaç tekrar sayısını gösterir; ekranda hız birimi (dakikada tekrar) görünmez (SoloEngine testi + `ScreenTextTests`).
 
 ## Açık sorular

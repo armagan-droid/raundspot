@@ -1,0 +1,391 @@
+{
+  "formatVersion": 1,
+  "id": "evde_muay_thai",
+  "name": {
+    "tr": "Evde Muay Thai",
+    "en": "Muay Thai at home"
+  },
+  "sport": "muay_thai",
+  "estimatedMinutes": 41,
+  "blocks": [
+    {
+      "type": "warmup",
+      "steps": [
+        {
+          "textKey": "warmup.march",
+          "durationSec": 45
+        },
+        {
+          "textKey": "warmup.arm_circles",
+          "durationSec": 45
+        },
+        {
+          "textKey": "warmup.hip_circles",
+          "durationSec": 45
+        },
+        {
+          "textKey": "warmup.dynamic_stretch",
+          "durationSec": 60
+        },
+        {
+          "textKey": "warmup.light_jumps",
+          "durationSec": 45
+        },
+        {
+          "textKey": "warmup.shadow",
+          "durationSec": 60
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.jump_rope",
+          "durationSec": 60
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 20
+        },
+        {
+          "textKey": "guided.jump_rope",
+          "durationSec": 60
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 30
+        }
+      ]
+    },
+    {
+      "type": "technique",
+      "exerciseId": "check",
+      "sets": 2,
+      "reps": 12,
+      "restSec": 45,
+      "mode": "lenient"
+    },
+    {
+      "type": "technique",
+      "exerciseId": "teep",
+      "sets": 2,
+      "reps": 12,
+      "restSec": 45,
+      "mode": "lenient"
+    },
+    {
+      "type": "technique",
+      "exerciseId": "knee_strike",
+      "sets": 2,
+      "reps": 12,
+      "restSec": 45,
+      "mode": "lenient"
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 45
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.combo_jab_cross_knee",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_kick",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_knee",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_kick",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_knee",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_kick",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_knee",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_kick",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 45
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.combo_teep_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_kick",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_teep_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_knee",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_kick",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 45
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.switch_stance",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_knee",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_kick",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_teep_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_knee",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_kick",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 45
+        }
+      ]
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "squat",
+      "sets": 1,
+      "reps": 15,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "pushup",
+      "sets": 1,
+      "reps": 10,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.leg_raise",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.bicycle_crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 45
+        }
+      ]
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "squat",
+      "sets": 1,
+      "reps": 15,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "pushup",
+      "sets": 1,
+      "reps": 10,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.leg_raise",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.bicycle_crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 45
+        }
+      ]
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "squat",
+      "sets": 1,
+      "reps": 15,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "pushup",
+      "sets": 1,
+      "reps": 10,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.leg_raise",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.bicycle_crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 45
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.shadow",
+          "durationSec": 120
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 20
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "cooldown.breathing",
+          "durationSec": 45
+        },
+        {
+          "textKey": "cooldown.hip_stretch",
+          "durationSec": 60
+        },
+        {
+          "textKey": "cooldown.shoulder_stretch",
+          "durationSec": 60
+        }
+      ]
+    }
+  ]
+}

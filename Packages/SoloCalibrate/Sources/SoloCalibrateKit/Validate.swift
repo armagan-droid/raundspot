@@ -122,17 +122,29 @@ public enum Validator {
         return errors
     }
 
+    /// The `guided.*` step keys of the ready-made workouts.
+    static func guidedKeys(_ root: URL) -> Set<String> {
+        let files = (try? FileManager.default.contentsOfDirectory(at: root.appendingPathComponent("workouts"), includingPropertiesForKeys: nil)) ?? []
+        let workouts = files.filter { $0.pathExtension == "json" }.compactMap { (try? JSONValue.parse(contentsOf: $0)).flatMap { try? Workout.parse($0) } }
+        return Set(workouts.flatMap(\.blocks).flatMap(\.steps).map(\.textKey).filter { $0.hasPrefix("guided.") })
+    }
+
     /// specs/08: `met.json` (every template in `moves`, and no other; AC-8.8) and `keytel.json`.
     static func validateEnergy(_ file: URL, relative: String, root: URL) -> [String] {
         do {
             let json = try JSONValue.parse(contentsOf: file)
             switch file.lastPathComponent {
             case "met.json":
-                let moves = Set(try METTable.parse(json).moves.keys)
+                let table = try METTable.parse(json)
+                let moves = Set(table.moves.keys)
+                let rows = Set(table.steps.keys)
+                let used = guidedKeys(root)
                 let templates = Set(try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
                     .filter { $0.pathExtension == "json" }.map { $0.deletingPathExtension().lastPathComponent })
                 return templates.subtracting(moves).sorted().map { "\(relative): no moves row for '\($0)' (specs/08)" }
                     + moves.subtracting(templates).sorted().map { "\(relative): moves.\($0): no template in exercises/ (specs/08)" }
+                    + used.subtracting(rows).sorted().map { "\(relative): no steps row for '\($0)' (specs/08)" }
+                    + rows.subtracting(used).sorted().map { "\(relative): steps.\($0): in no workout (specs/08)" }
             case "keytel.json": _ = try KeytelEquations.parse(json)
             default: return ["\(relative): unknown energy file"]
             }

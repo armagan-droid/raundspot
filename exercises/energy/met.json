@@ -64,5 +64,19 @@
     "band_lateral_raise": { "met": 3.5, "code": "02054", "status": "assumption" },
     "band_squat": { "met": 5.0, "code": "02052", "status": "assumption" },
     "band_pulldown": { "met": 3.5, "code": "02054", "status": "assumption" }
+  },
+  "steps": {
+    "guided.jump_rope": { "met": 7.5, "code": "02020", "status": "assumption" },
+    "guided.combo_jab_cross": { "met": 5.3, "code": "15425", "status": "assumption" },
+    "guided.combo_jab_cross_hook": { "met": 5.3, "code": "15425", "status": "assumption" },
+    "guided.combo_jab_cross_knee": { "met": 5.3, "code": "15425", "status": "assumption" },
+    "guided.combo_jab_cross_kick": { "met": 5.3, "code": "15425", "status": "assumption" },
+    "guided.combo_teep_cross": { "met": 5.3, "code": "15425", "status": "assumption" },
+    "guided.switch_stance": { "met": 5.3, "code": "15425", "status": "assumption" },
+    "guided.shadow": { "met": 5.3, "code": "15425", "status": "assumption" },
+    "guided.crunch": { "met": 2.8, "code": "02024", "status": "verified" },
+    "guided.leg_raise": { "met": 2.8, "code": "02024", "status": "assumption" },
+    "guided.bicycle_crunch": { "met": 2.8, "code": "02024", "status": "assumption" },
+    "guided.rest": { "met": 1.5, "code": null, "status": "unverified" }
   }
 }

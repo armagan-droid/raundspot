@@ -183,8 +183,9 @@ struct TrainingView: SwiftUI.View {
             }
         case .warmup, .cooldown:
             card {
-                Text(model.state == .warmup ? "training.warmup.title" : "training.cooldown.title").font(.headline)
+                Text(LocalizedStringKey(model.stepTitle)).font(.headline)
                 Text(model.stepText).font(.title.bold())
+                if model.guidedStep?.isMove == true { Text("guided.not_counted").font(.subheadline) }
                 if let demo = model.stepDemo {
                     DemoPanel(demo: demo, guides: [], mirrored: model.isFrontCamera)
                         .frame(maxWidth: 220, maxHeight: 220)

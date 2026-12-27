@@ -213,6 +213,35 @@ import Vision
         }
     }
 
+    /// AC-12.16: a guided move says it is not counted; its rest and the cool-down do not.
+    @Test(arguments: languages) func guidedMovesSayTheyAreNotCounted(_ language: String) async throws {
+        let tr = language == "tr"
+        let home = try #require(ExerciseCatalog.workouts(ExerciseCatalog.load()).first { $0.id == "evde_muay_thai" })
+        let round = try #require(home.blocks.first { $0.steps.contains { $0.textKey == "guided.combo_jab_cross_knee" } })
+        let steps = [try #require(round.steps.first), try #require(round.steps.last)]
+        let clock = ManualClock()
+        let w = Workout(id: "g", name: home.name, estimatedMinutes: 1, blocks: [.guided(steps: steps), try #require(home.blocks.last)])
+        let model = TrainingModel(workout: w, packs: [:], source: SequenceFrameSource(sequence: try FakeCameraTests.slips(), clock: clock), clock: clock)
+        defer { model.close() }
+        await model.confirmSpace()
+        model.tick()
+        let note = tr ? "sayılmıyor" : "not counted"
+        // the first step runs from its start, also without a camera
+        #expect(model.stepTitle == "training.guided.title" && model.secondsLeft == 15)
+        let move = try await Self.shownText(TrainingView(model), language: language, name: "guided-move")
+        #expect(Self.reads(move, note) && Self.reads(move, model.stepText), "S3 [\(language)]: \(move)")
+        clock.advance(byMs: 15_100)
+        model.tick()
+        #expect(model.stepTitle == "training.rest.title")
+        let rest = try await Self.shownText(TrainingView(model), language: language, name: "guided-rest")
+        #expect(!Self.reads(rest, note), "rest [\(language)]: \(rest)")
+        clock.advance(byMs: 45_100)
+        model.tick()
+        #expect(model.stepTitle == "training.cooldown.title")
+        let cool = try await Self.shownText(TrainingView(model), language: language, name: "guided-cooldown")
+        #expect(!Self.reads(cool, note), "cool-down [\(language)]: \(cool)")
+    }
+
     /// H5 and T1 of an equipment move: the group, the equipment's name and the weight the user types.
     @Test(arguments: languages) func equipmentMovesShowWhatTheyNeed(_ language: String) async throws {
         let tr = language == "tr", packs = ExerciseCatalog.load()
