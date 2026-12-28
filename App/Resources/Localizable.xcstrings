@@ -10588,6 +10588,125 @@
           }
         }
       }
+    },
+    "guided.combo_double_jab_cross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, jab, cross"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, jab, düz"
+          }
+        }
+      }
+    },
+    "guided.combo_jab_cross_hook_cross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, cross, hook, cross"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, düz, kroşe, düz"
+          }
+        }
+      }
+    },
+    "guided.combo_jab_cross_uppercut_cross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, cross, uppercut, cross"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, düz, aparkat, düz"
+          }
+        }
+      }
+    },
+    "guided.combo_jab_body_cross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, cross to the body"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, gövdeye düz"
+          }
+        }
+      }
+    },
+    "guided.combo_jab_cross_slip_cross": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, cross, slip, cross"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, düz, yana kaç, düz"
+          }
+        }
+      }
+    },
+    "guided.combo_jab_cross_duck_hook": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, cross, duck, hook"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jab, düz, eğil, kroşe"
+          }
+        }
+      }
+    },
+    "guided.box_shadow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shadowboxing: put the punches and evasions together freely"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gölge boksu: yumrukları ve eskivleri serbestçe birleştir"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

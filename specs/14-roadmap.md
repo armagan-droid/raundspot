@@ -142,6 +142,7 @@ Her biri önce ilgili spec'teki "v1.0" bölümünün kesinleştirilmesini gerekt
 - [x] T8.37 Dambıl ve lastik hareketleri, ekipman seçimi — 04 (AC-4.21), 06 (AC-6.18), 08, 11 (V5), 12 (karar: kullanıcı, 2026-12-26).
 - [ ] T8.38 Barfiks ve asılı kalma — 04 (gerçek kayıtla ölçülebilirlik; karar: kullanıcı, 2026-12-26).
 - [x] T8.39 "Evde Muay Thai" hazır antrenmanı (~40 dk): sesli kombinasyon çağrıları, rehberli hareket adımları ve kalorileri — 06 (AC-6.19), 04 (AC-4.22), 08 (AC-8.10), 12 (AC-12.16) (karar: kullanıcı, 2026-12-27). *T8.22'nin `crunch`, `leg_raise`, `bicycle_crunch` adımlarını da içerir; geri kalanı T8.22'de.*
+- [x] T8.40 "Evde Boks" hazır antrenmanı (~44 dk): sayımlı eskivler, 4 × 3 dk kombinasyon rauntu — 06 (AC-6.20), 08 (AC-8.11) (karar: kullanıcı, 2026-12-28).
 - Durum (2026-12-21, T8.7): `SoloEngine/Posture/Posture.swift` (dokuz ölçü, kalite kapısı, 3+3 sn pencere ve medyan, tekrarlanabilirlik, bantlar, bayraklar) ve `SoloEngineTesting/PostureBody` sentetik vücudu; uygulamada `App/Posture` (P0 İlerleme kartı, P1 onaylar ve eğim göstergesi, P2 kamera ve sesli yönerge, P3 sonuç, çizim ve ayrıntılar), Ayarlar'da sonuçları silme. Bantlar taslaktır. **Açık:** telefon eğimi işaretinin (ön kamera görüntüsünde dönüş yönü) cihazda doğrulanması; O8 ve 4 haftalık hatırlatma T8.6 ile.
 - [ ] T8.8 StoreKit 2, kilitler, satın alma ekranı — 11 (AC-11.3–AC-11.5)
 - [ ] T8.9 Ürün adı, mağaza metni (07 yasaklı ifade kontrolü), gizlilik politikası, ekran görüntüleri; App Store incelemesi — 00, 10

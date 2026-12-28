@@ -1,0 +1,426 @@
+{
+  "formatVersion": 1,
+  "id": "evde_boks",
+  "name": {
+    "tr": "Evde Boks",
+    "en": "Boxing at home"
+  },
+  "sport": "boxing",
+  "estimatedMinutes": 44,
+  "blocks": [
+    {
+      "type": "warmup",
+      "steps": [
+        {
+          "textKey": "warmup.march",
+          "durationSec": 45
+        },
+        {
+          "textKey": "warmup.arm_circles",
+          "durationSec": 45
+        },
+        {
+          "textKey": "warmup.hip_circles",
+          "durationSec": 45
+        },
+        {
+          "textKey": "warmup.dynamic_stretch",
+          "durationSec": 60
+        },
+        {
+          "textKey": "warmup.light_jumps",
+          "durationSec": 45
+        },
+        {
+          "textKey": "warmup.shadow",
+          "durationSec": 60
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.jump_rope",
+          "durationSec": 60
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 20
+        },
+        {
+          "textKey": "guided.jump_rope",
+          "durationSec": 60
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 30
+        }
+      ]
+    },
+    {
+      "type": "technique",
+      "exerciseId": "slip",
+      "sets": 2,
+      "reps": 12,
+      "restSec": 45,
+      "mode": "lenient"
+    },
+    {
+      "type": "technique",
+      "exerciseId": "duck",
+      "sets": 2,
+      "reps": 10,
+      "restSec": 45,
+      "mode": "lenient"
+    },
+    {
+      "type": "technique",
+      "exerciseId": "bob_weave_left",
+      "sets": 2,
+      "reps": 8,
+      "restSec": 30,
+      "mode": "lenient"
+    },
+    {
+      "type": "technique",
+      "exerciseId": "bob_weave_right",
+      "sets": 2,
+      "reps": 8,
+      "restSec": 30,
+      "mode": "lenient"
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_double_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_double_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_double_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_double_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 60
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.combo_jab_body_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_uppercut_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_body_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_uppercut_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_body_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_uppercut_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_body_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_uppercut_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 60
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.combo_jab_cross_slip_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_duck_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_slip_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_duck_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_slip_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_duck_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_slip_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_duck_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 60
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.switch_stance",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_double_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_slip_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_body_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_duck_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_hook_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_slip_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_uppercut_cross",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.combo_jab_cross_duck_hook",
+          "durationSec": 15
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 60
+        }
+      ]
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "squat",
+      "sets": 1,
+      "reps": 15,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "pushup",
+      "sets": 1,
+      "reps": 10,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.leg_raise",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.bicycle_crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 45
+        }
+      ]
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "squat",
+      "sets": 1,
+      "reps": 15,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "conditioning",
+      "exerciseId": "pushup",
+      "sets": 1,
+      "reps": 10,
+      "restSec": 0,
+      "mode": "lenient"
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.leg_raise",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.bicycle_crunch",
+          "durationSec": 30
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 45
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "guided.box_shadow",
+          "durationSec": 180
+        },
+        {
+          "textKey": "guided.rest",
+          "durationSec": 30
+        }
+      ]
+    },
+    {
+      "type": "guided",
+      "steps": [
+        {
+          "textKey": "cooldown.breathing",
+          "durationSec": 45
+        },
+        {
+          "textKey": "cooldown.hip_stretch",
+          "durationSec": 60
+        },
+        {
+          "textKey": "cooldown.shoulder_stretch",
+          "durationSec": 60
+        }
+      ]
+    }
+  ]
+}
