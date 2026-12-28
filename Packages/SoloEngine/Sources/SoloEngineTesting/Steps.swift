@@ -216,6 +216,22 @@ public enum StepDemos {
         out["guided.switch_stance"] = (.side, [(lead, 600), (switching, 250), (other, 250), (other, 900), (switching, 250), (lead, 250), (lead, 300)])
         out["guided.shadow"] = (.side, onePunch + [(hook, 250), (guardPose, 300), (knee, 350), (guardPose, 400), (chamber, 300), (teep, 250),
                                                    (guardPose, 400), (guardPose, 400)])
+        // punches and evasions only (specs/06 "Evde Boks")
+        var load = guardPose; load.left = A(flex: 5, abduct: 10, elbow: 95); load.knees = 40; load.torsoF = 6
+        var uppercut = guardPose; uppercut.left = A(flex: 72, abduct: 5, elbow: 85); uppercut.knees = 6; uppercut.torsoF = -6
+        var body = guardPose; body.right = A(flex: 82, abduct: -5, elbow: 5); body.knees = 75; body.torsoF = 22
+        var slip = guardPose; slip.torsoF = 20; slip.torsoSide = -18; slip.knees = 34
+        var duck = guardPose; duck.knees = 95; duck.torsoF = 16
+        out["guided.combo_double_jab_cross"] = (.side, [(guardPose, 300), (jab, 200), (guardPose, 200), (jab, 200), (guardPose, 200), (cross, 250),
+                                                        (guardPose, 250), (guardPose, 700)])
+        out["guided.combo_jab_cross_hook_cross"] = (.side, onePunch + [(hook, 250), (guardPose, 200), (cross, 250), (guardPose, 250), (guardPose, 700)])
+        out["guided.combo_jab_cross_uppercut_cross"] = (.side, onePunch + [(load, 250), (uppercut, 250), (guardPose, 200), (cross, 250), (guardPose, 250),
+                                                                           (guardPose, 700)])
+        out["guided.combo_jab_body_cross"] = (.side, [(guardPose, 300), (jab, 200), (guardPose, 200), (body, 350), (guardPose, 350), (guardPose, 700)])
+        out["guided.combo_jab_cross_slip_cross"] = (.side, onePunch + [(slip, 300), (guardPose, 250), (cross, 250), (guardPose, 250), (guardPose, 700)])
+        out["guided.combo_jab_cross_duck_hook"] = (.side, onePunch + [(duck, 350), (guardPose, 300), (hook, 250), (guardPose, 250), (guardPose, 700)])
+        out["guided.box_shadow"] = (.side, onePunch + [(duck, 350), (guardPose, 300), (hook, 250), (guardPose, 300), (slip, 300), (guardPose, 250),
+                                                       (cross, 250), (guardPose, 400), (guardPose, 400)])
         // rest: standing, arms loose, slow breaths
         let inhale = StepPose(left: A(abduct: 18, elbow: 15), right: A(abduct: 18, elbow: 15), torsoF: -2)
         out["guided.rest"] = (.front, [(stand, 300), (inhale, 1200), (stand, 1200), (stand, 300)])

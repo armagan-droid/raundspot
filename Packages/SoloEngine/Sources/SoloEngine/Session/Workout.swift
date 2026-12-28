@@ -67,6 +67,11 @@ public enum Block: Sendable, Equatable {
         if case .guided(let s) = self { s.contains(where: \.isMove) } else { false }
     }
 
+    /// A round of called combinations or shadowboxing: the sport itself, not conditioning (specs/08).
+    public var isGuidedSport: Bool {
+        if case .guided(let s) = self { s.contains { $0.textKey.hasPrefix("guided.combo_") || $0.textKey.hasSuffix("shadow") && $0.isMove } } else { false }
+    }
+
     public var steps: [GuidedStep] {
         switch self {
         case .warmup(let s), .guided(let s): s
@@ -79,6 +84,8 @@ public struct Workout: Sendable, Equatable {
     public var id: String
     public var name: LocalizedText
     public var sport: String
+    /// The sports a workout file may name (specs/06); Apple Health's activity follows it (specs/08).
+    public static let sports = ["muay_thai", "boxing"]
     public var estimatedMinutes: Int
     public var blocks: [Block]
     /// Rest in seconds after a block's last set, by block index: the rest between circuit rounds (specs/06 "Devre").
@@ -199,7 +206,7 @@ public struct Workout: Sendable, Equatable {
         let n = try object(o["name"], "name", ["tr", "en"])
         let name = LocalizedText(tr: try string(n["tr"], "name.tr"), en: try string(n["en"], "name.en"))
         let sport = try string(o["sport"], "sport")
-        guard sport == "muay_thai" else { throw fail("sport", "must be muay_thai") }
+        guard sports.contains(sport) else { throw fail("sport", "must be one of \(sports.joined(separator: ", "))") }
         let minutes = try int(o["estimatedMinutes"], "estimatedMinutes", min: 1)
         guard let list = o["blocks"]?.arrayValue, !list.isEmpty else { throw fail("blocks", "needs at least one block") }
         var blocks: [Block] = []

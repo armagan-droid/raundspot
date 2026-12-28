@@ -5,7 +5,7 @@ Saf Swift, `SoloEngine/Session` ve `SoloEngine/Planner`. ref 03'teki program mot
 ## Bölüm 1 — Seans motoru (MVP)
 ### Veri
 ```swift
-Workout { id, name: Localized, sport: "muay_thai", blocks: [Block], estimatedMinutes }
+Workout { id, name: Localized, sport: "muay_thai" | "boxing", blocks: [Block], estimatedMinutes }
 Block =
   | warmup(steps: [GuidedStep])                     // kamerasız, sesli zamanlayıcı; kamerayla sayım yok
   | technique(exerciseId, sets, reps, restSec, mode: strict|lenient)  // tempo: Profile.techniqueTempo (05)
@@ -208,6 +208,22 @@ Süreler ve hareket listesi taslaktır.
 - Yerdeki çekirdek hareketleri "önce rehberli"dir (04 AC-4.11, AC-4.16); bu yüzden şablonla değil rehberli adımla verilir.
 - `estimatedMinutes` Bölüm 5'teki tahminle aynıdır. Hazır duruş ve kameraya dönüş süresi buna girmez.
 
+### Evde Boks (`evde_boks`, T8.40, 2026-12-28)
+**Karar (kullanıcı, 2026-12-28):** "Evde Muay Thai"nin boks sürümü. Yalnız yumruk ve eskiv vardır; tekme, diz ve teep yoktur. Dosyanın `sport` alanı `boxing`'dir (08 etkinlik türü).
+
+| Sıra | Blok | İçerik |
+|---|---|---|
+| 1 | Isınma (5 dk) | "Evde Muay Thai" ile aynı |
+| 2 | İpsiz ip atlama | 2 × 60 sn, rehberli |
+| 3 | Eskiv (sayımlı) | `slip` 2 × 12, `duck` 2 × 10, `bob_weave_left` ve `bob_weave_right` 2 × 8 |
+| 4 | Kombinasyon | 4 raunt × 3 dk, aralarında 60 sn, rehberli: temel yumruklar; gövde ve aparkat; eskivden sonra karşılık; ters gardla karışık |
+| 5 | Kuvvet ×2 | "Evde Muay Thai"deki tur |
+| 6 | Gölge boksu | 3 dk, rehberli (`guided.box_shadow`) |
+| 7 | Soğuma (~3 dk) | Nefes, kalça ve omuz esnemesi |
+
+- Raunt düzeni (3 dk raunt, 1 dk ara) amatör boksun yaygın düzenidir. Rauntlar uzun olduğu için kuvvet turu üç değil ikidir.
+- Kombinasyon çağrısı kuralları aynıdır: 15 saniyede bir çağrı, aynı çağrı art arda gelmez, yumruklar sayılmaz. Çağrının içindeki eskiv de sayılmaz; eskiv yalnız 3. sırada sayılır.
+
 ### Haftalık programdaki yeri (Bölüm 3'e ek)
 - **K (kondisyon) günü:** gövde `round_conditioning`, `legs_push` ve `core_guard`'dan sırayla seçilir. Aynı set iki K gününde art arda gelmez. Seçim tohumludur (kural 7).
 - Hedefe göre ağırlık:
@@ -297,6 +313,7 @@ Saf, deterministik fonksiyon: `WorkoutWizard.generate(input, config, templates, 
 - AC-6.17: (Bölüm 5) Sihirbaz: VKİ hesabı ve bant sınırları (24,9 / 25,0 / 29,9 / 30,0); VKİ ≥ 25'te `high`, ≥ 30'da ayrıca `floor_transfer` hareket yok ve hacim kuralı uygulanır; deneme hareketi yok; hareket sayısı ve süreye sığdırma; aynı tohum aynı sonuç (birim test). Sihirbaz metinlerinde VKİ kategori adı yoktur (yasaklı ifade testi genişletilir: "obez", "obesity", "fazla kilolu", "overweight", "zayıf", "underweight").
 - AC-6.18: (T8.37) Sihirbaz seçilmeyen ekipmanı isteyen hareketi hiç seçmez; ekipmansız girdi aynı tohumla eski sonucu verir; dambıl ya da lastikle üst vücut antrenmanında çekiş hareketi vardır (birim test).
 - AC-6.19: (T8.39) "Evde Muay Thai" 38–45 dakikadır, ısınmayla başlar ve soğumayla biter. Kamerayla sayılan hareketleri yalnız `check`, `teep`, `knee_strike`, `squat` ve `pushup`'tır. Dört kombinasyon rauntunun çağrıları 15'er saniyedir ve 2 dakika sürer, aynı çağrı art arda gelmez, son raunt gard değişimiyle başlar (birim test).
+- AC-6.20: (T8.40) "Evde Boks" 38–45 dakikadır, `sport` değeri `boxing`'dir, ısınmayla başlar ve soğumayla biter. Sayılan hareketleri yalnız `slip`, `duck`, `bob_weave_left`, `bob_weave_right`, `squat` ve `pushup`'tır; hiçbir adımda tekme, diz ya da teep yoktur. Dört raunt 3'er dakikadır, çağrılar 15 saniyedir, arada 60 sn dinlenme vardır, aynı çağrı art arda gelmez, son raunt gard değişimiyle başlar. Bilinmeyen `sport` reddedilir (birim test).
 - AC-6.12: (v1.0) Süreli kondisyon bloğunda set süre dolunca biter ve sayaç tekrar sayısını gösterir; ekranda hız birimi (dakikada tekrar) görünmez (SoloEngine testi + `ScreenTextTests`).
 
 ## Açık sorular

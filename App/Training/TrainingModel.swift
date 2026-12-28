@@ -782,8 +782,8 @@ import UIKit
         let segs = Array(line.segments.dropFirst(b.firstSegment))
         let kcal = metTable.flatMap { (try? Energy.netKcal(segs, weightKg: settings.weightKg, table: $0)) ?? nil }
         let block = workout.blocks[safe: b.index]
-        // moves done along with the app are exercise, not recovery (specs/08)
-        let kind = block?.isGuidedMoves == true ? "conditioning" : block?.kind ?? "technique"
+        // moves done along with the app are exercise, not recovery; called combinations are the sport itself (specs/08)
+        let kind = block?.isGuidedSport == true ? "technique" : block?.isGuidedMoves == true ? "conditioning" : block?.kind ?? "technique"
         health?.block(kind, start: date(b.at), end: date(t), kcal: kcal)
     }
 
