@@ -97,9 +97,10 @@ Bu proje salon reposundan bağımsızdır; salon reposuna hiçbir görevde yazı
   - *Uygulamaya bağlandı (2026-11-25): HealthKit yetkisi (`GymSpotSolo.entitlements`), izin metinleri TR/EN, O6 ve Ayarlar'da izin. Antrenman boyunca enerji zaman çizelgesi tutulur; blok bitince o bloğun etkinliği ve net kalorisi yazılır. Y1'de "≈ … kcal (tahmin)" ve yöntem gösterilir. İzin yoksa hiçbir akış kesilmez. Test: `HealthFlowTests` (sahte depo).*
   - *Kalan:*
     - *~~HealthKit'ten kilo okuma~~ (2026-11-25: liste açılınca son `bodyMass` okunur, 90 günden yeniyse profilden önce gelir, saklanmaz);*
-    - *silmede "Sağlık'taki kaydı da sil?" sorusu;*
-    - *oturum türünün en uzun bloğa göre seçilmesi (oturum türü başta sabitlenir; antrenman planından önceden hesaplanmalı);*
-    - *cihaz testi (AC-8.4) ve AC-8.6.*
+    - *~~silmede "Sağlık'taki kaydı da sil?" sorusu~~ (2027-01-01, PR-02: G2 ve "Tüm verilerimi sil"; AC-8.12);*
+    - *~~oturum türünün plandan seçilmesi~~ (2027-01-01, PR-02: türe göre en uzun toplam süre, AC-8.13);*
+    - *cihaz testi (AC-8.4; UUID, Sağlık'tan silme ve O5 dahil) ve AC-8.6 (PR-15).*
+  - *PR-02 (2027-01-01): `HKWorkout` UUID'si seansa yazılır; O5'te "Sağlık'tan al"; yaş ve cinsiyet okuma izinleri kaldırıldı (v1.1, 08 "İzinler"). Testler: `SoloHealthTests`, `HealthFlowTests` (sahte depo).*
 
 ## Faz 7 — MVP tamamlama ve pilot
 - [ ] T7.1 İlk açılış O1–O7, O9; Ayarlar; dışa aktarma ve silme — 12, 10 (AC-10.3, AC-10.4, AC-10.6, AC-10.7)
@@ -109,10 +110,10 @@ Bu proje salon reposundan bağımsızdır; salon reposuna hiçbir görevde yazı
   - *Dışa aktarma `exportVersion: 1` ve silme `DataPortability`'de. Testler AC-10.3, AC-10.4 ve AC-10.7'yi kapsar.*
   - *AC-10.6 (2026-11-25): `ScreenTextTests` ekranı bir pencerede çizer ve görüntüsünü Vision'ın cihaz içi metin tanımasıyla okur (TR ve EN; ağ yok). Tıbbi uyarı O2, S2 ve Ayarlar'da görünür. Aynı test, ekranda ham anahtar görünmemesini de denetler. Bu denetim dört hata buldu (`LocalizedStringKey` içinde ara değer yanlış anahtarı arıyordu): O2 sağlık soruları ham anahtar olarak görünüyordu; Ayarlar'daki gizlilik, koşullar ve tıbbi uyarı metinleri de etkileniyordu; R2 sonucunun VoiceOver etiketi de öyle. Hepsi düzeltildi.*
   - *Henüz yok:*
-    - *O5'te "Sağlık'tan al" ve O6'da "İzin ver" (T6.2);*
+    - *~~O5'te "Sağlık'tan al" ve O6'da "İzin ver"~~ (T6.2; PR-02, 2027-01-01);*
     - *gizlilik politikası ile kullanım koşullarının hukuki metni (10 açık soru 1; uygulamadakiler taslak);*
     - *tema seçimi (sistem teması izlenir).*
-- [x] T7.2 İlerleme G1–G3 — 12 *Durum (2026-11-24): `App/Home/ProgressHome` (G1 Swift Charts: 8 haftalık antrenman sayısı, seviyeye göre medyan RT, isabet; G2 geçmiş, detay ve silme; G3 son 30 günde eskiv bazında temiz tekrar oranı ve en sık hatalar). Hesaplar `ProgressStats`'ta, testli. Silmede Sağlık sorusu T6.2 ile gelir.*
+- [x] T7.2 İlerleme G1–G3 — 12 *Durum (2026-11-24): `App/Home/ProgressHome` (G1 Swift Charts: 8 haftalık antrenman sayısı, seviyeye göre medyan RT, isabet; G2 geçmiş, detay ve silme; G3 son 30 günde eskiv bazında temiz tekrar oranı ve en sık hatalar). Hesaplar `ProgressStats`'ta, testli. Silmede Sağlık sorusu PR-02 ile geldi (2027-01-01).*
 - [x] T7.3 Gizlilik: ağ isteği testi, bağımlılık listesi, `PrivacyInfo.xcprivacy` — 10 (AC-10.1, AC-10.2, AC-10.5) *Durum (2026-11-24):*
   - *`App/Resources/PrivacyInfo.xcprivacy`: izleme yok, toplanan veri yok, `SystemBootTime` (35F9.1, `HostClock`).*
   - *`scripts/ci/check-privacy.sh` (Linux CI) gerekçe isteyen API'leri bildirime karşı tarar; uzak paket ve ağ API'si kullanılırsa kırılır.*

@@ -727,6 +727,13 @@ struct RecordContext {
         try? context.save()
     }
 
+    /// The workout Apple Health saved for this session (specs/08), to delete it with the session.
+    func noteHealthWorkout(_ id: UUID) {
+        guard let session, session.modelContext != nil, !session.isDeleted else { return }
+        session.healthKitWorkoutUUID = id
+        try? context.save()
+    }
+
     /// The weight the user typed last for a move (specs/11 `MoveLoad`).
     func lastLoad(_ exerciseId: String) -> Double? {
         var d = FetchDescriptor<MoveLoad>(predicate: #Predicate { $0.exerciseId == exerciseId }, sortBy: [SortDescriptor(\.at, order: .reverse)])

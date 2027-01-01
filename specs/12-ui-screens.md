@@ -35,7 +35,7 @@ Alt sekme çubuğu (antrenman dışında): **Bugün** (H1) · **Hareketler** (H5
 | O2 | Güvenlik ve gizlilik | "Görüntün telefonda işlenir, kaydedilmez, gönderilmez"; tıbbi uyarı; "18 yaşından büyüğüm" onayı; kısa sağlık beyanı (3 soru, 10; yanıt saklanmaz) |
 | O3 | Gard yönü | Orthodox (sol ayak önde) / southpaw (sağ ayak önde), basit çizimle; "emin değilim" → orthodox + "Ayarlar'dan değiştirebilirsin". |
 | O4 | Seviye ve hedef | Kaç yıldır çalışıyorsun (0–1 / 1–3 / 3+), hedef (eskiv ve refleks / kondisyon / dengeli); v1.0'da haftalık gün ve süre |
-| O5 | Kilo (isteğe bağlı) | "Kalori tahmini için"; HealthKit'ten al / elle gir / şimdi değil |
+| O5 | Kilo (isteğe bağlı) | "Kalori tahmini için"; "Sağlık'tan al" (son kiloyu gösterir, "Bu kiloyu kullan" alana yazar, 08 "Kilo") / elle gir / şimdi değil |
 | O6 | Apple Sağlık | Ne yazılacağı, ne okunacağı; "İzin ver" (sistem iletişim kutusu) / "Şimdi değil" |
 | O7 | Kamera | Neden gerektiği; "İzin ver" (sistem iletişim kutusu). Reddedilirse E1 |
 | O8 | Postür (v1.0) | "2 dakikalık duruş gözlemi yapalım mı?" → P1 / "Sonra" |

@@ -18,12 +18,18 @@ public final class LiveHealthStore: HealthStore, @unchecked Sendable {
         isAvailable && HKHealthStore().authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
     }
 
-    /// Write: workouts, active energy, heart rate. Read: body mass, heart rate, date of birth, sex (specs/08 "İzinler").
+    /// Body mass and heart rate only; date of birth and sex come back with the heart-rate estimate in v1.1 (specs/08 "İzinler").
+    public static var readTypes: Set<HKObjectType> { [HKQuantityType(.bodyMass), HKQuantityType(.heartRate)] }
+
+    /// Write: workouts, active energy, heart rate. Read: `readTypes`.
     public func requestAuthorization() async -> Bool {
         let write: Set<HKSampleType> = [HKObjectType.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate)]
-        let read: Set<HKObjectType> = [HKQuantityType(.bodyMass), HKQuantityType(.heartRate), HKCharacteristicType(.dateOfBirth),
-                                       HKCharacteristicType(.biologicalSex)]
-        return (try? await store.requestAuthorization(toShare: write, read: read)) != nil
+        return (try? await store.requestAuthorization(toShare: write, read: Self.readTypes)) != nil
+    }
+
+    /// Only the weight, for O5's "Sağlık'tan al" (specs/12).
+    public func requestWeightAuthorization() async {
+        try? await store.requestAuthorization(toShare: [], read: [HKQuantityType(.bodyMass)])
     }
 
     /// The latest body mass and its date (specs/08 "Kilo"); read each time, never stored by the app.
@@ -53,8 +59,8 @@ public final class LiveHealthStore: HealthStore, @unchecked Sendable {
         return c
     }
 
-    public func begin(at t: Date) {
-        let config = Self.configuration(.martialArts)
+    public func begin(at t: Date, activity: HealthActivity) {
+        let config = Self.configuration(activity)
         guard let s = try? HKWorkoutSession(healthStore: store, configuration: config) else { return }
         let b = s.associatedWorkoutBuilder()
         let source = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: config)
@@ -81,15 +87,32 @@ public final class LiveHealthStore: HealthStore, @unchecked Sendable {
     public func pause(at t: Date) { session?.pause() }
     public func resume(at t: Date) { session?.resume() }
 
-    public func finish(at t: Date, mainActivity: HealthActivity) -> Bool {
-        guard let session, let builder else { return false }
+    public func finish(at t: Date, saved: @escaping @Sendable (UUID?) -> Void) {
+        guard let session, let builder else { return saved(nil) }
         session.end()
         builder.endCollection(withEnd: t) { _, _ in
-            builder.finishWorkout { _, _ in }
+            builder.finishWorkout { workout, _ in saved(workout?.uuid) }
         }
         self.session = nil
         self.builder = nil
-        return true
+    }
+
+    /// The workouts and the energy and heart rate this app wrote with them, in one delete; an app can always read its own samples.
+    public func deleteWorkouts(uuids: [UUID]) async throws {
+        guard !uuids.isEmpty else { return }
+        let own = HKQuery.predicateForObjects(from: HKSource.default())
+        let ids = HKQuery.predicateForObjects(with: Set(uuids))
+        let workouts = try await HKSampleQueryDescriptor(
+            predicates: [.workout(NSCompoundPredicate(andPredicateWithSubpredicates: [own, ids]))], sortDescriptors: []).result(for: store)
+        var objects: [HKObject] = workouts
+        for w in workouts {
+            let attached = NSCompoundPredicate(andPredicateWithSubpredicates: [own, HKQuery.predicateForObjects(from: w)])
+            objects += try await HKSampleQueryDescriptor(
+                predicates: [.quantitySample(type: HKQuantityType(.activeEnergyBurned), predicate: attached),
+                             .quantitySample(type: HKQuantityType(.heartRate), predicate: attached)],
+                sortDescriptors: []).result(for: store)
+        }
+        if !objects.isEmpty { try await store.delete(objects) }
     }
 
     public func discard() {

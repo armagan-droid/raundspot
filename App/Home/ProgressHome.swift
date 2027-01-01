@@ -1,5 +1,6 @@
 import Charts
 import SoloEngine
+import SoloHealth
 import SwiftData
 import SwiftUI
 
@@ -9,6 +10,9 @@ struct ProgressHome: SwiftUI.View {
     @Query(sort: \StoredSession.startedAt, order: .reverse) private var sessions: [StoredSession]
     @Query private var customWorkouts: [CustomWorkoutRecord]
     @State private var posture: PostureModel?
+    /// Sessions waiting for "Sağlık'taki kaydı da sil?".
+    @State private var alsoInHealth: [StoredSession] = []
+    @State private var healthDeleteFailed = false
 
     var body: some SwiftUI.View {
         NavigationStack {
@@ -30,7 +34,7 @@ struct ProgressHome: SwiftUI.View {
                                 NavigationLink { SessionDetail(session: s, name: name) } label: { SessionRow(session: s, name: name) }
                             }
                             .onDelete { idx in
-                                for i in idx { delete(sessions[i]) }
+                                delete(idx.map { sessions[$0] })
                             }
                         } header: { PlainHeader("progress.history") }
                     }
@@ -43,6 +47,12 @@ struct ProgressHome: SwiftUI.View {
             .scrollContentBackground(.hidden)
             .background(Theme.pageBackground)
             .navigationTitle(Text("tab.progress"))
+            .confirmationDialog("health.delete.one", isPresented: Binding(get: { !alsoInHealth.isEmpty }, set: { if !$0 { alsoInHealth = [] } }),
+                                titleVisibility: .visible, presenting: alsoInHealth) { picked in
+                Button("health.delete.both", role: .destructive) { deleteWithHealth(picked) }
+                Button("health.delete.app_only", role: .destructive) { for s in picked { try? DataPortability.delete(s, context) } }
+            }
+            .alert("health.delete.failed", isPresented: $healthDeleteFailed) {} message: { Text("health.delete.failed.body") }
         }
         .fullScreenCover(item: $posture) { PostureFlowView(model: $0) }
     }
@@ -187,20 +197,20 @@ struct ProgressHome: SwiftUI.View {
         }
     }
 
-    /// G2 delete (the Apple Health question joins with T6.2, specs/08).
-    private func delete(_ s: StoredSession) {
-        for b in s.blocks {
-            for set in b.sets {
-                for a in set.attempts { context.delete(a) }
-                for t in set.trials { context.delete(t) }
-                context.delete(set)
+    /// G2 delete: a session Apple Health has too is asked about first (specs/08).
+    private func delete(_ picked: [StoredSession]) {
+        for s in picked where s.healthKitWorkoutUUID == nil { try? DataPortability.delete(s, context) }
+        alsoInHealth = picked.filter { $0.healthKitWorkoutUUID != nil }
+    }
+
+    private func deleteWithHealth(_ picked: [StoredSession]) {
+        Task {
+            do {
+                for s in picked { try await DataPortability.delete(s, context, health: LiveHealthStore()) }
+            } catch {
+                healthDeleteFailed = true
             }
-            context.delete(b)
         }
-        let sid = s.id
-        for l in (try? context.fetch(FetchDescriptor<MoveLoad>(predicate: #Predicate { $0.sessionId == sid }))) ?? [] { context.delete(l) }
-        context.delete(s)
-        try? context.save()
     }
 }
 

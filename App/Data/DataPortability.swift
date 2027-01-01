@@ -1,4 +1,5 @@
 import Foundation
+import SoloHealth
 import SwiftData
 
 /// The user's rights over the local data (specs/10 "Kullanıcı hakları").
@@ -85,6 +86,39 @@ enum DataPortability {
         let root: [String: Any] = ["exportVersion": 5, "exportedAt": iso.string(from: now), "profile": profile, "sessions": sessions,
                                    "customWorkouts": workouts, "postureAssessments": postures, "loads": loads]
         return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
+    }
+
+    /// The workouts Apple Health has from this app (specs/08).
+    @MainActor static func healthWorkouts(_ context: ModelContext) -> [UUID] {
+        ((try? context.fetch(FetchDescriptor<StoredSession>())) ?? []).compactMap(\.healthKitWorkoutUUID)
+    }
+
+    /// "Tüm verilerimi sil" with the workouts in Apple Health. Those go first: if that fails, nothing here is deleted.
+    @MainActor static func deleteAll(_ context: ModelContext, health: HealthStore, photos: PhotoDiary = .shared,
+                                     checkpoints: SessionCheckpointStore = .shared) async throws {
+        try await health.deleteWorkouts(uuids: healthWorkouts(context))
+        try deleteAll(context, photos: photos, checkpoints: checkpoints)
+    }
+
+    /// G2: one session with everything under it; with `health`, its workout in Apple Health first (specs/08).
+    @MainActor static func delete(_ s: StoredSession, _ context: ModelContext, health: HealthStore) async throws {
+        if let id = s.healthKitWorkoutUUID { try await health.deleteWorkout(uuid: id) }
+        try delete(s, context)
+    }
+
+    @MainActor static func delete(_ s: StoredSession, _ context: ModelContext) throws {
+        for b in s.blocks {
+            for set in b.sets {
+                for a in set.attempts { context.delete(a) }
+                for t in set.trials { context.delete(t) }
+                context.delete(set)
+            }
+            context.delete(b)
+        }
+        let sid = s.id
+        for l in try context.fetch(FetchDescriptor<MoveLoad>(predicate: #Predicate { $0.sessionId == sid })) { context.delete(l) }
+        context.delete(s)
+        try context.save()
     }
 
     /// "Tüm verilerimi sil" (AC-10.3): every stored object; the app is back at its first launch (no profile).

@@ -362,7 +362,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera sees your movement so the app can count and correct it. The image is processed on the phone and never saved or sent.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight, heart rate, age and sex improve the calorie estimate. They are read on the phone and not stored.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight is used to estimate calories, and heart rate from a connected sensor is added to your workout. The app does not send them anywhere.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Your workouts and their estimated active energy are saved to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "The video you made is saved to your photos. The app does not see your other photos.";
 				CODE_SIGN_ENTITLEMENTS = GymSpotSolo.entitlements;
@@ -410,7 +410,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera sees your movement so the app can count and correct it. The image is processed on the phone and never saved or sent.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight, heart rate, age and sex improve the calorie estimate. They are read on the phone and not stored.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight is used to estimate calories, and heart rate from a connected sensor is added to your workout. The app does not send them anywhere.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Your workouts and their estimated active energy are saved to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "The video you made is saved to your photos. The app does not see your other photos.";
 				CODE_SIGN_ENTITLEMENTS = GymSpotSolo.entitlements;
@@ -460,7 +460,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera sees your movement so the app can count and correct it. The image is processed on the phone and never saved or sent.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight, heart rate, age and sex improve the calorie estimate. They are read on the phone and not stored.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight is used to estimate calories, and heart rate from a connected sensor is added to your workout. The app does not send them anywhere.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Your workouts and their estimated active energy are saved to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "The video you made is saved to your photos. The app does not see your other photos.";
 				CODE_SIGN_ENTITLEMENTS = GymSpotSolo.entitlements;
@@ -491,7 +491,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera sees your movement so the app can count and correct it. The image is processed on the phone and never saved or sent.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight, heart rate, age and sex improve the calorie estimate. They are read on the phone and not stored.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight is used to estimate calories, and heart rate from a connected sensor is added to your workout. The app does not send them anywhere.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Your workouts and their estimated active energy are saved to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "The video you made is saved to your photos. The app does not see your other photos.";
 				CODE_SIGN_ENTITLEMENTS = GymSpotSolo.entitlements;
@@ -540,7 +540,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera sees your movement so the app can count and correct it. The image is processed on the phone and never saved or sent.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight, heart rate, age and sex improve the calorie estimate. They are read on the phone and not stored.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight is used to estimate calories, and heart rate from a connected sensor is added to your workout. The app does not send them anywhere.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Your workouts and their estimated active energy are saved to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "The video you made is saved to your photos. The app does not see your other photos.";
 				CODE_SIGN_ENTITLEMENTS = GymSpotSolo.entitlements;
@@ -588,7 +588,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera sees your movement so the app can count and correct it. The image is processed on the phone and never saved or sent.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight, heart rate, age and sex improve the calorie estimate. They are read on the phone and not stored.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your weight is used to estimate calories, and heart rate from a connected sensor is added to your workout. The app does not send them anywhere.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Your workouts and their estimated active energy are saved to Apple Health.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "The video you made is saved to your photos. The app does not see your other photos.";
 				CODE_SIGN_ENTITLEMENTS = GymSpotSolo.entitlements;

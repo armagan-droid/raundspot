@@ -119,6 +119,8 @@ import Vision
         }
         let stance = try await Self.shownText(OnboardingView(step: .stance), language: language)
         #expect(!Self.reads(stance, words[0]), "O3 [\(language)]: \(stance)")
+        let weight = try await Self.shownText(OnboardingView(step: .weight), language: language)
+        #expect(Self.reads(weight, language == "tr" ? "Sağlık'tan al" : "Get from Health"), "O5 [\(language)]: \(weight)")
         _ = try await Self.shownText(SettingsView(), language: language, size: CGSize(width: 393, height: 1500), store: try { () throws -> ModelContainer in
             let c = try SoloStore.container(inMemory: true)
             c.mainContext.insert(Profile(createdAt: Date()))

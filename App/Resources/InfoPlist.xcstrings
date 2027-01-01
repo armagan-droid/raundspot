@@ -25,13 +25,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your weight, heart rate, age and sex improve the calorie estimate. They are read on the phone and not stored."
+            "value": "Your weight is used to estimate calories, and heart rate from a connected sensor is added to your workout. The app does not send them anywhere."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kilon, nabzın, yaşın ve cinsiyetin kalori tahminini iyileştirir. Telefonda okunur ve saklanmaz."
+            "value": "Kilon kalori tahmininde kullanılır, bağlı sensörden gelen nabız antrenman kaydına eklenir. Uygulama bunları hiçbir yere göndermez."
           }
         }
       }
