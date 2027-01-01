@@ -125,6 +125,7 @@ Görev (T6.2 kalan maddeler):
    - finishWorkout() kaydedilen HKWorkout UUID'sini döndürsün.
    - deleteWorkout(uuid:) ve deleteWorkouts(uuids:) metodlarını ekle (HealthStore protokolüne de ekle, sahte depoda test edilebilir olsun).
    - Oturum ana HKWorkoutActivityType'ını seans başında blokların tahmini sürelerine göre en uzun bloğun türünden önceden hesapla.
+   - PM Kararı (2027-01-01, App Store HealthKit incelemesi): v1.0'da nabız kalorisi (Keytel) kapalı olduğu için kullanılmayan `dateOfBirth` ve `biologicalSex` okuma izinlerini `requestAuthorization()` içinden kaldır (v1.1 nabız kalorisiyle geri gelir); bu kararı `specs/08-calories-healthkit.md` "İzinler" bölümüne işle ve `NSHealthShareUsageDescription` metnini yalnız kullanılan izinleri (kilo + canlı nabız) açıklayacak biçimde güncelle.
 2. App/Data/SoloSchema.swift & App/Training/TrainingModel.swift:
    - finishWorkout() dönüşündeki UUID'yi SessionRecorder üzerinden StoredSession.healthKitWorkoutUUID alanına yaz.
 3. App/Home/ProgressHome.swift & App/Home/SettingsView.swift:
@@ -238,9 +239,10 @@ Görev:
    - core_guard.json (guard_hold, single_leg_balance, plank)
    - legs_push.json (yan görünüm: squat, reverse_lunge, pushup; burpee onaylanmadığı için spec'teki yedekle)
    - mobility.json (yalnız guided: kalça, omuz/göğüs omurgası, boyun izometrik "ağrı varsa yapma" uyarısıyla, nefes ve gevşeme)
-2. Mobilite adımları ve T8.22'de eksik kalan rehberli hareketler (ör. calf_raise) için exercises/demos/steps/*.json gösterimlerini, exercises/energy/met.json steps satırlarını ve TR/EN Localizable.xcstrings metinlerini ekle.
-3. Tek hareket listesinden (MoveLibrary) yalnız rehberli bir hareket seçildiğinde 3×30 sn + 30 sn dinlenme şeklinde S1 atlanarak ama S2 zorunlu olarak başlatılmasını sağla (AC-6.14).
-4. scripts/xcode/exercises.xcfilelist, exercises-out.xcfilelist ve ExerciseCatalog.workouts sırasını güncelle.
+2. Mobilite adımları ve T8.22'de eksik kalan **5 rehberli hareketin tamamı** (`calf_raise`, `glute_bridge`, `situp`, `superman`, `mountain_climber`; son dördünün gösterimi mevcut şablonlardan türetilir, `calf_raise` sıfırdan eklenir) için `exercises/demos/steps/*.json` gösterimlerini, `exercises/energy/met.json` `steps` satırlarını ve TR/EN `Localizable.xcstrings` metinlerini ekle (AC-4.14).
+3. PM Kararı (2027-01-01, AC-8.10): Önce `specs/08-calories-healthkit.md` (`AC-8.10`) ve `SoloCalibrateKit/Validate.swift` kuralını güncelle — `met.json` `steps` tablosu "hazır antrenmanlarda **veya** tek hareket rehberli listesinde (`guided.<id>`) kullanılan adımlarla" birebir eşleşsin (kullanılmayan satır hâlâ hata olsun).
+4. Tek hareket listesinden (MoveLibrary) yalnız rehberli bir hareket seçildiğinde 3×30 sn + 30 sn dinlenme şeklinde S1 atlanarak ama S2 zorunlu olarak başlatılmasını sağla (AC-6.14).
+5. scripts/xcode/exercises.xcfilelist, exercises-out.xcfilelist ve ExerciseCatalog.workouts sırasını güncelle.
 
 Önce testleri (AppTests/SupportSetsAndGuidedTests.swift + validate) yaz, sonra uygula.
 Doğrulama: swift test (SoloEngine, SoloCalibrate) + solo-calibrate validate exercises/ + xcodebuild test (GymSpotSolo).
