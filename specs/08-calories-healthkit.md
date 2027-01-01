@@ -59,6 +59,8 @@ net (aktif) kcal = (MET − 1) × kilo (kg) × süre (saat)
 - Birim: kg/lb, bölge ayarına göre; içeride her zaman kg.
 
 ## Nabızla iyileştirme
+**Karar (PM, 2027-01-01): nabız tabanlı kalori v1.1'e ertelendi.** v1.0'da kalori yalnız MET ile hesaplanır; `exercises/energy/keytel.json` `verified: false` kalır ve nabız yöntemi seçilmez. Keytel katsayılarının doğrulanması v1.1 işidir (14 "v1.1'e ertelenenler"). Aşağıdaki kurallar v1.1 için geçerliliğini korur; yöntem seçimi testi (AC-8.3) yeşil kalır.
+
 Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 - **Kaynaklar:**
   - **Canlı:** iOS 26'da iPhone'da çalışan `HKWorkoutSession` + `HKLiveWorkoutBuilder`, eşleşmiş Bluetooth nabız sensörlerinden (göğüs bandı, nabız ölçen kulaklık) nabzı kendisi toplar. iPhone'un nabız sensörü yoktur.
@@ -115,4 +117,4 @@ Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 1. Refleks seti MET değeri (7,8) varsayımdır; pilotta nabız bandı takan birkaç kullanıcıyla kontrol edilmeli.
 2. 60 yaş ve üstü kullanıcılar için Older Adult Compendium kullanılsın mı?
 3. `HKLiveWorkoutBuilder`'da enerji toplamasını kapatmak iPhone'da beklendiği gibi çalışıyor mu (iOS 26'da builder'ın enerji hesabıyla ilgili hata raporları var)? Çalışmazsa `HKWorkoutBuilder` (canlı olmayan) ile seans sonunda yazmak yedek plan.
-4. Apple Watch uygulaması (canlı nabız ve bilekten işaret titreşimi) v1.x'te mi yapılmalı? Watch'tan titreşimli işaret, sesin yerine geçebilir.
+4. Apple Watch uygulaması (canlı nabız ve bilekten işaret titreşimi) v1.x'te mi yapılmalı? *v1.0'da yok, v1.1'e ertelendi (karar: PM, 2027-01-01).* Watch'tan titreşimli işaret, sesin yerine geçebilir.

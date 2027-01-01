@@ -124,7 +124,7 @@ ref 08 A5 tanı panelinin karşılığı: FPS (2B/3B ayrı), atılan kare, kare�
 - **Derleme numarası:** `CURRENT_PROJECT_VERSION` arşivde zaman damgasından üretilir (`YYYYMMDDHHmm`, UTC). Böylece her yükleme bir öncekinden büyüktür ve projede elle artırma gerekmez. Sürüm (`MARKETING_VERSION`) elle değişir.
 - **Uygulama simgesi:** `App/Assets.xcassets/AppIcon.appiconset` içinde tek boyutlu 1024×1024 PNG, saydamlıksız (App Store kuralı). Şimdiki simge **geçicidir**: yazı ve marka içermez, ürün adı kesinleşince (00 açık soru 2) değişir. Simgeyi `scripts/release/make-placeholder-icon.swift` üretir.
 - **Şifreleme beyanı:** `ITSAppUsesNonExemptEncryption = NO`. Uygulama kendi şifrelemesini kullanmaz ve ağa çıkmaz (10). Kayıt modu dosyaları iOS'un dosya koruma sınıfıyla korunur; bu, işletim sisteminin şifrelemesidir ve beyan dışındadır.
-- **Bundle kimliği:** `com.gymspot.solo` yer tutucudur (00 açık soru 2). App Store Connect kaydı açılmadan önce kesinleşmelidir, çünkü kayıt açıldıktan sonra değiştirilemez.
+- **Bundle kimliği:** `com.gymspot.solo`. App Store Connect kaydı bu kimlikle açıldı (2026-12-04); ürün adı değişse de kimlik sabit kalır (karar: PM, 2027-01-01; 00 açık soru 2).
 - **Kullanıcının yapacakları:**
   - App Store Connect'te uygulama kaydını açmak;
   - dahili test grubunu kurmak;
