@@ -105,11 +105,11 @@ check    = position ":" expr | "sequence" ":" expr "before" expr ;
 | `plank`, `single_leg_balance` | **yeni** (`hold`) | side / front | kondisyon, mobilite | v1.0 | |
 | `knee_drive` | **yeni** | front | kondisyon | v1.0 | tanım: "Ek hareketler" |
 | `jump_rope` | **yeni** (`riseFromBaseline`) | front | kondisyon | v1.0 | açık soru |
-| `guard_hold` | **yeni** (`hold`) | front | kondisyon | v1.0 | tanım bekliyor; tutuş koşulu gard tanımıyla aynı (`guard_l > -0.3 and guard_r > -0.3`, 05) |
+| `guard_hold` | **yeni** (`hold`) | front | kondisyon | v1.0 | tanım: "Tutuş hareketleri" (T8.4); tutuş koşulu gard tanımıyla aynı (`guard_l > -0.3 and guard_r > -0.3`, 05) |
 | `glute_bridge` | **yeni** | side | kondisyon | v1.0 | aşağıda "Temel vücut ağırlığı hareketleri" |
 | `superman` | **yeni** (`hold`) | side | kondisyon | v1.0 | aşağıda "Temel vücut ağırlığı hareketleri" |
 | `burpee` | **yeni** | side | kondisyon | v1.0 | tanım: "Ek hareketler" (önce rehberli) |
-| `standing_rotation` | **yeni** (yeni metrik gerekir) | front | kondisyon | v1.0, koşullu | tanım bekliyor; 06 açık soru 2, metrik kabul edilmezse rehberli kalır |
+| `standing_rotation` | **yeni** (yeni metrik gerekir) | front | kondisyon | v1.1 | tanım bekliyor; v1.1'e ertelendi (karar: PM, 2027-01-01), 06 açık soru 2 |
 | `straight_punch`, `mae_geri`, `shoulder_press` | yalnız `exercises/source/` | — | — | kapsam dışı | Muay Thai programına girmez (mae geri karate) ya da sonraki spor paketi |
 
 "Tanım bekliyor" satırları yalnız yer ayırır (06 ve 07 bu adlara atıf yapar). Tam tanımları (metrikler, bölgeler, hatalar, `howTo`) bu dosyaya yazılmadan şablon dosyası oluşturulmaz ve program kalıplarına girmez (14 T8.10, T8.21).
@@ -240,7 +240,7 @@ Metrikler **taslaktır**. Tanım (bölgeler, hatalar, `howTo`, `cue`) bu dosyaya
 - Bir set içinde aynı devre turundaki hareketler aynı görünümü taşır (06 "Dövüş destek setleri", AC-6.8). Bu yüzden raunt formatlı kondisyon önden, bacak ve itme dayanıklılığı yandan hareketlerle kurulur.
 
 ### Temel vücut ağırlığı hareketleri (v1.0, 2026-12-06)
-**Karar (kullanıcı, 2026-12-06):** ekipmansız temel vücut ağırlığı hareketlerinin hepsi üründe bulunur. Yalnız koşu ve barfiks (bar ya da halka gerektiren hareketler) dışarıda kalır. Yukarıdaki "Dövüş destek şablonları" tablosundaki hareketler de bu listenin parçasıdır ve tanımları orada kalır.
+**Karar (kullanıcı, 2026-12-06):** ekipmansız temel vücut ağırlığı hareketlerinin hepsi üründe bulunur. Yalnız koşu ve barfiks (bar ya da halka gerektiren hareketler) dışarıda kalır. *(Barfiks ve asılı kalma T8.38 ile ayrıca değerlendirilir; v1.1'e ertelendi, karar: PM, 2027-01-01.)* Yukarıdaki "Dövüş destek şablonları" tablosundaki hareketler de bu listenin parçasıdır ve tanımları orada kalır.
 
 Bir hareket üç yoldan biriyle verilir:
 - **Sayımlı:** şablon dosyası vardır; kamera tekrarı ya da tutuşu sayar ve form uyarısı verir.

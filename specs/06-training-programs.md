@@ -89,7 +89,7 @@ Muay Thai'nin yoğun kullandığı kas grupları ve kameranın izleyebildiği ha
 |---|---|---|---|---|
 | Kalça ve kalça bükücüler | Diz, tekme, teep | `squat`, `reverse_lunge`; `knee_strike` serisi | Kalça açıcı esneme | MVP; diz v1.0 |
 | Arka bacak (kalça arkası, arka uyluk, baldır) | Tekme gücü, sıçrayış, lean back'te ağırlık | `reverse_lunge`; `glute_bridge` (yan) | Arka uyluk esnemesi | MVP; köprü v1.0 |
-| Gövde dönmesi | Yumruk ve tekmenin kalçadan gelmesi | `standing_rotation` (önden: omuz açıklığı değişimi, yeni metrik gerekir) | Dönüşlü lunge (rehberli) | v1.0 |
+| Gövde dönmesi | Yumruk ve tekmenin kalçadan gelmesi | `standing_rotation` (önden: omuz açıklığı değişimi, yeni metrik gerekir) | Dönüşlü lunge (rehberli) | rehberli v1.0; `standing_rotation` v1.1 |
 | Gövde dengesi (core) | Clinch, darbe alma | `plank` (hold) | Ölü böcek (rehberli) | v1.0 |
 | Omuz dayanıklılığı | Gardı raunt boyunca tutmak | `pushup`; `guard_hold` (hold, gard tutma) | Omuz çevirme | MVP; gard v1.0 |
 | Boyun ve üst sırt | Clinch, darbe alma | `superman` (yan, hold) | Boyun izometrik (yalnız rehberli, yavaş, uyarılı) | v1.0 |
@@ -97,7 +97,7 @@ Muay Thai'nin yoğun kullandığı kas grupları ve kameranın izleyebildiği ha
 | Dayanıklılık / kondisyon | Raunt temposu | `jumping_jack`; `burpee`, `jump_rope` | — | MVP; diğerleri v1.0 |
 | Mobilite | Yüksek tekme, lean back, bob & weave | — | Kalça, ayak bileği, göğüs omurgası, omuz rutinleri | MVP (rehberli) |
 
-- Tablodaki v1.0 izlenen hareketlerin bir kısmının (`guard_hold`, `glute_bridge`, `superman`, `burpee`, `standing_rotation`) tanımı 04'te henüz "tanım bekliyor" durumundadır; tanımlar yazılmadan program kalıplarına girmez (14 T8.10).
+- `guard_hold`, `glute_bridge`, `superman` ve `burpee` tanımları 04'te ve şablonları `exercises/` altındadır (T8.4, T8.26). "Ölçüm denemede" olanlar (`glute_bridge`, `superman`, `burpee`) AC-4.11 sağlanmadan setlere şablon olarak girmez. `standing_rotation` v1.1'e ertelendi (karar: PM, 2027-01-01); v1.0 program kalıplarına girmez.
 - **Boyun:** boyun egzersizleri kamerayla izlenmez ve yalnız izometrik (direnç hareketsiz) olarak, "ağrı varsa yapma" uyarısıyla rehberli verilir. Köprü (wrestler's bridge) gibi boyuna yük bindiren hareketler yoktur.
 - Isınma ve soğuma içeriği taslaktır ve pilot geri bildirimiyle güncellenir; MVP taslağı: yerinde hafif sıçrama, kol çevirme, kalça çevirme, gölge hareketi (1 dk), dinamik esneme.
 
@@ -318,7 +318,7 @@ Saf, deterministik fonksiyon: `WorkoutWizard.generate(input, config, templates, 
 
 ## Açık sorular
 1. ~~Hazır antrenmanların set/tekrar sayıları ve ısınma/soğuma içeriği hoca onayından geçmeli.~~ **Karar (2026-12-06):** onay kapısı yoktur (00 açık soru 1); içerik pilot geri bildirimiyle güncellenir.
-2. Gövde dönmesi için izlenebilir bir hareket: önden omuz açıklığı değişimiyle "ayakta dönüş" sayılabilir mi, yeni metrik (`shoulderSpanRatio`) gerekir; değer görülmezse rehberli kalsın mı?
+2. Gövde dönmesi için izlenebilir bir hareket: önden omuz açıklığı değişimiyle "ayakta dönüş" sayılabilir mi, yeni metrik (`shoulderSpanRatio`) gerekir; değer görülmezse rehberli kalsın mı? *v1.1'e ertelendi (karar: PM, 2027-01-01).*
 3. Seviye tanımı (yıl bazlı) yeterli mi, yoksa ilk açılışta kısa bir refleks testiyle (10 işaret) seviye mi önerilmeli?
 4. Antrenman hatırlatma bildirimi (yerel bildirim) v1.0'da olmalı mı?
 5. ~~Yasaklı ifade listesi ve sonuç vaatleri~~ — **karar (2026-12-04): liste genişletilmez.** Performans ve vücut sonucu ifadeleri ("dayanıklılığı artırır", "yağ yakar" gibi) yasak listesine eklenmez. 07'deki teşhis ve tedavi listesi ile `ForbiddenPhraseTests` olduğu gibi kalır. Kural 6 (sağlık iddiası yok, "tıbbi tavsiye değildir") değişmez.

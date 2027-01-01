@@ -23,6 +23,11 @@
 ## MVP — hariç (v1.0'a)
 Raunt modu · haftalık program motoru · postür değerlendirmesi · StoreKit ve kilitler · `check` ve `low_kick` · teep sıralama hatası (`sequence:`) · `lead_`/`rear_` · `hold` tipi (plank, tek ayak denge, gard tutma) · `knee_strike` · `burpee`, `jump_rope` · App Store yayını.
 
+## v1.0 kapsam kilidi (karar: PM, 2027-01-01)
+v1.0 tam kapsamla çıkar. İş sırası `docs/pm/v1-delivery-plan.md`'dedir (`PR-00` → `PR-16`).
+- **Dahil:** çekirdek eksikler, raunt modu (05), dövüş destek setleri (06 Bölüm 4), haftalık program (06 Bölüm 3), postür ve programa etkisi (07), StoreKit 2 ve kilitler (11), pilot ve kalibrasyon (bu dosya), App Store yayını.
+- **v1.1'e ertelenen:** `keytel.json` nabız kalorisi (v1.0 yalnız MET, 08), `standing_rotation` (04), barfiks ve asılı kalma (14 T8.38), görsel rakip (14 T9.1), Apple Watch uygulaması, iCloud eşitlemesi.
+
 ## v1.0 — dövüş destek antrenman setleri (2026-12-04)
 Ürün v1.0'da dövüşü destekleyen dayanıklılık, kondisyon ve mobilite antrenmanını ana çizgiye alır (00 "Problem"). **MVP pilotu değişmez:** pilot yalnız eskiv ve refleksin doğru ölçüldüğünü kanıtlar. MVP'ye yeni hareket ya da set eklenmez.
 

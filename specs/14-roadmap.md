@@ -4,6 +4,8 @@ Her görev bir **ana spec**'e dayanır (görev satırında ilk yazılan) ve sat�
 
 Bu proje salon reposundan bağımsızdır; salon reposuna hiçbir görevde yazılmaz. Tek temas T1.2'deki bir kerelik golden üretimidir.
 
+**v1.0 kapsam kilidi (karar: PM, 2027-01-01):** v1.0 tam kapsamla çıkar (13 "v1.0 kapsam kilidi"). Kalan görevler `docs/pm/v1-delivery-plan.md`'deki PR sırasıyla (`PR-00` → `PR-16`) yapılır; bu liste görevlerin içeriğini ve kabul kriterlerini tutar. Ertelenenler "v1.1'e ertelenenler" başlığındadır.
+
 ## Faz 0 — Hazırlık ve spike
 - [x] T0.1 Repo iskeleti: Xcode projesi (Debug/Beta/Release), `Packages/` altında `SoloEngine` (Linux'ta `swift test`), `SoloCalibrate`, `SoloPose`, `SoloCapture`, `SoloHealth`, `SoloRecording` boş paketleri; String Catalog TR/EN; CI (Linux `swift test` + `solo-calibrate validate`, macOS `xcodebuild test`) — 02 (AC-2.1, AC-2.3, AC-2.5)
 - [ ] T0.2 **Spike:** Vision 2B/3B FPS ve gecikme, 3B eksenleri, `centerHead`↔`nose`, güven dağılımı, önden lean back derinliği, ses çıkış gecikmesi (hoparlör/Bluetooth), termal ve pil. Ölçüm uygulaması `Spike/` (Debug hedefi, üretime girmez). Sonuçları 02 tablosuna yaz; H1/H2 kararını 03'e, `lean_back_front`/`high_kick` kararını 04 ve 05'e işle — 02 (AC-2.4), 03
@@ -86,7 +88,7 @@ Bu proje salon reposundan bağımsızdır; salon reposuna hiçbir görevde yazı
   - *Yapıldı: enerji hesabı `SoloEngine/Energy` (segment zaman çizelgesi, duraklatma sayılmaz, net kcal, nabız kapsamı ve yöntem seçimi, kilo önceliği, 5'e yuvarlama); AC-8.1 ve AC-8.3 testli. `exercises/energy/met.json` Compendium 2024 kodlarıyla: kalistenik 02020 7,5 (spec'teki 8,0 2011 değeriydi), ısınma 02024 2,8, soğuma 02101 2,3. `solo-calibrate validate` enerji dosyalarını denetler.*
   - *Kalan:*
     - *dinlenme MET'i (1,5) için 2024 karşılığı bulunamadı;*
-    - *Keytel katsayıları makalenin tam metniyle doğrulanmalı. `keytel.json` `verified: false` olduğu sürece nabız yöntemi kapalı, MET kullanılır;*
+    - *Keytel katsayıları makalenin tam metniyle doğrulanmalı. `keytel.json` `verified: false` olduğu sürece nabız yöntemi kapalı, MET kullanılır. **v1.1'e ertelendi** (karar: PM, 2027-01-01);*
     - *~~AC-8.7~~ (2026-11-25): kalori yalnız Y1'de, `EnergyEstimate` ile gösterilir; `ScreenTextTests` TR ve EN'de "tahmin"/"estimate" ibaresini ekrandan okur.*
 - [ ] T6.2 `SoloHealth`: izinler, `HKWorkoutSession`/`HKLiveWorkoutBuilder`, blok etkinlikleri, enerji örnekleri, iptal/silme — 08 (AC-8.2, AC-8.4–AC-8.6)
 - Durum (2026-11-25, T6.2 kısmı):
@@ -125,10 +127,10 @@ Bu proje salon reposundan bağımsızdır; salon reposuna hiçbir görevde yazı
 Her biri önce ilgili spec'teki "v1.0" bölümünün kesinleştirilmesini gerektirir.
 - [ ] T8.1 `sequence:` hata konumu (Swift + anlık görüntü) ve teep'in yeni sürümü — 04 (AC-4.6)
 - [ ] T8.2 `lead_`/`rear_` sanal noktaları — 04 (AC-4.7)
-- [ ] T8.3 `check` şablonu, `low_kick` işareti — 04, 05
+- [ ] T8.3 `low_kick` → `check` işaret eşlemesi: `exercises/reflex/muay_thai.json`'a saldırı ve tepki, TR/EN işaret metinleri — 05, 04. *(Uzlaştırma, 2027-01-01: `check` şablonu, gösterimi ve testleri T8.26'da yapıldı; kalan yalnız katalog işi.)*
 - [x] T8.4 `hold` tipi (şema, `HoldTracker`, tutuş seti, T2 tutuş sayacı) ve "Tutuş hareketleri" (04): `plank`, `side_plank`, `wall_sit`, `single_leg_balance`, `guard_hold`, `superman` — 04, 06, 11, 12 (AC-4.17, AC-4.18, AC-6.15, AC-12.10). T8.24 bununla kapanır.
   - *Durum (2026-12-20):* Şema (`hold`, `during_hold`; kaynak ifade golden'ının konum iletisi korunur), `HoldTracker` ve motorda `HOLD_STARTED`/`HOLD_ENDED`, tutuş hatalarının yeniden tespiti, seans makinesinde tutuş seti (`holdTargetsMs`), T2 tutuş sayacı. Altı şablon (`draft`), sentetik vücutlar `SoloEngineTesting/Holds.swift`, gösterimler. Testler: `HoldTests` (AC-4.17, AC-4.18), `HoldSessionTests` (AC-6.15), `HoldFlowTests` (AC-12.10, sahte kamerayla uçtan uca). Gerçek kayıtla kalibrasyon (09) sonraki adımdır.
-- [ ] T8.10 v1.0 kondisyon şablonları: 04'teki "tanım bekliyor" satırlarının tanımları (`burpee`, `standing_rotation`; `glute_bridge` ve `superman` T8.21'de), şablon dosyaları ve testleri; T8.6'dan önce — 04, 06
+- [x] T8.10 v1.0 kondisyon şablonları: 04'teki "tanım bekliyor" satırlarının tanımları, şablon dosyaları ve testleri — 04, 06. *(Uzlaştırma, 2027-01-01: `burpee` ve `glute_bridge` T8.26'da, `superman` ve `guard_hold` T8.4'te yapıldı. `standing_rotation` v1.1'e ertelendi. Ayrı iş kalmadı.)*
 - [ ] T8.5 Raunt modu — 05 (AC-5.10), 12 R4
 - [ ] T8.6 Haftalık program motoru ve H4 — 06 (AC-6.6, AC-6.7)
 - [x] T8.7 Postür değerlendirmesi P0–P3 (O8 ve hatırlatma T8.6 ile) — 07 "Uygulama" (AC-7.1–AC-7.5, AC-7.7), 11 şema V3, 12 (AC-12.11)
@@ -140,27 +142,27 @@ Her biri önce ilgili spec'teki "v1.0" bölümünün kesinleştirilmesini gerekt
 - [x] T8.35 80-90'lar renkleri; gösterimlerde yeniden çöp adam; duruş gözleminde gerçek vücut hatlı çizim — 12 (AC-12.12), 04 (AC-4.20), 07 (AC-7.9). *Kalan: cihazda doğrulama.*
 - [x] T8.36 30 günlük fotoğraf videosu; seans kalorisinin kayda yazılması — 15 (AC-15.1–AC-15.7), 10, 12 (G4, Y1). *Kalan: cihazda gerçek fotoğraflarla hizalama ve yüz gizleme.*
 - [x] T8.37 Dambıl ve lastik hareketleri, ekipman seçimi — 04 (AC-4.21), 06 (AC-6.18), 08, 11 (V5), 12 (karar: kullanıcı, 2026-12-26).
-- [ ] T8.38 Barfiks ve asılı kalma — 04 (gerçek kayıtla ölçülebilirlik; karar: kullanıcı, 2026-12-26).
+- [ ] T8.38 **(v1.1)** Barfiks ve asılı kalma — 04 (gerçek kayıtla ölçülebilirlik; karar: kullanıcı, 2026-12-26; v1.1'e ertelendi, karar: PM, 2027-01-01).
 - [x] T8.39 "Evde Muay Thai" hazır antrenmanı (~40 dk): sesli kombinasyon çağrıları, rehberli hareket adımları ve kalorileri — 06 (AC-6.19), 04 (AC-4.22), 08 (AC-8.10), 12 (AC-12.16) (karar: kullanıcı, 2026-12-27). *T8.22'nin `crunch`, `leg_raise`, `bicycle_crunch` adımlarını da içerir; geri kalanı T8.22'de.*
 - [x] T8.40 "Evde Boks" hazır antrenmanı (~44 dk): sayımlı eskivler, 4 × 3 dk kombinasyon rauntu — 06 (AC-6.20), 08 (AC-8.11) (karar: kullanıcı, 2026-12-28).
 - Durum (2026-12-21, T8.7): `SoloEngine/Posture/Posture.swift` (dokuz ölçü, kalite kapısı, 3+3 sn pencere ve medyan, tekrarlanabilirlik, bantlar, bayraklar) ve `SoloEngineTesting/PostureBody` sentetik vücudu; uygulamada `App/Posture` (P0 İlerleme kartı, P1 onaylar ve eğim göstergesi, P2 kamera ve sesli yönerge, P3 sonuç, çizim ve ayrıntılar), Ayarlar'da sonuçları silme. Bantlar taslaktır. **Açık:** telefon eğimi işaretinin (ön kamera görüntüsünde dönüş yönü) cihazda doğrulanması; O8 ve 4 haftalık hatırlatma T8.6 ile.
-- [ ] T8.8 StoreKit 2, kilitler, satın alma ekranı — 11 (AC-11.3–AC-11.5)
+- [ ] T8.8 StoreKit 2, kilitler, satın alma ekranı — 11 (AC-11.3–AC-11.5). Ürünler, fiyat, deneme ve Aile Paylaşımı kesin (karar: PM, 2027-01-01; 11 Bölüm 3).
 - [ ] T8.9 Ürün adı, mağaza metni (07 yasaklı ifade kontrolü), gizlilik politikası, ekran görüntüleri; App Store incelemesi — 00, 10
 
 ### Dövüş destek antrenman setleri (2026-12-04)
 Hepsi v1.0'dır; MVP'yi ve pilotu (T7.5, T7.6) etkilemez. Her görev önce ilgili spec bölümünün kesinleşmesini gerektirir. Onay kapısı yoktur (00 açık soru 1).
-- [ ] T8.11 Dövüş destek şablonları: `knee_drive` tanımı (04), `burpee` ve `jump_rope` için kayıt modunda ölçülebilirlik denemesi, onaylananların şablon dosyaları, sentetik testleri ve gösterimleri — 04 "Dövüş destek şablonları" (AC-4.11, AC-4.12). **Bağımlılık:** T8.4 (`hold` tipi ve `plank`/`single_leg_balance`/`guard_hold`), T8.10 (`burpee` tanımı), 04 açık soru 4 (`riseFromBaseline` kararı, `jump_rope` için), T5.2 deneme işaretleme (kayıt etiketleri).
+- [ ] T8.11 Sayımlı `jump_rope` şablonu (koşullu): 04 açık soru 4 (`riseFromBaseline`) kararı, sonra şablon, sentetik test, gösterim ve kayıtla ölçülebilirlik — 04 "Dövüş destek şablonları" (AC-4.11, AC-4.12). **Bağımlılık:** 04 açık soru 4, T5.2 deneme işaretleme. T8.13'ü bekletmez: `round_conditioning` 06'daki yedekle (`jumping_jack`) kurulur. *(Uzlaştırma, 2027-01-01: `knee_drive` ve `burpee` tanım, şablon, test ve gösterimleriyle T8.26'da; `plank`, `single_leg_balance`, `guard_hold` T8.4'te; rehberli `guided.jump_rope` T8.39'da yapıldı. `burpee`'nin kayıtla ölçülebilirliği T8.23'te.)*
 - [x] T8.12 Devrede `roundTimer` (zil, son 10 sn) ve "aynı tur, aynı görünüm" doğrulaması; süreli kondisyon bloğunun hız birimi göstermemesi — 06 Bölüm 4 (AC-6.8'in doğrulama kısmı, AC-6.9, AC-6.12). **Bağımlılık:** yok (mevcut seans motoru ve 05 ses önceliği). *Durum (2026-12-04):*
   - *`Workout.timedRounds`; yükleyici `roundTimer`'lı devrede `durationSec` ister.*
   - *Seans motoru `SOUND round.bell` (tur başında `set.go`, sonunda `prompt.set_done` yerine) ve `round.last_ten` üretir. Zilden ve "Son on saniye"den sonraki 600 ms'de form uyarısı düşer; zille aynı anda gelen konuşma 600 ms ertelenir (testli).*
   - *`solo-calibrate validate` turdaki ortak görünümü denetler. Kural yalnız `roundTimer`'lı devrelere uygulanır, MVP devreleri karışık görünümlüdür (06 "Kapsam").*
   - *Zil `ToneOut.bell` ile sentezlenir. `round.last_ten` TR/EN.*
   - *AC-6.12: katalogda hız birimi yok (`StringCatalogTests.noTextShowsARate`); süreli set süre dolunca biter (mevcut motor).*
-- [ ] T8.13 Dövüş destek setlerinin JSON dosyaları (`round_conditioning`, `core_guard`, `legs_push`, `mobility`), mobilite adım metinleri (TR/EN) ve adım gösterimleri — 06 Bölüm 4 (AC-6.8), 04 "Adım gösterimleri". **Bağımlılık:** T8.11, T8.12, T8.4.
+- [ ] T8.13 Dövüş destek setlerinin JSON dosyaları (`round_conditioning`, `core_guard`, `legs_push`, `mobility`), mobilite adım metinleri (TR/EN) ve adım gösterimleri — 06 Bölüm 4 (AC-6.8), 04 "Adım gösterimleri". `burpee` ve `jump_rope` yerine 06'daki yedekler kullanılır. **Bağımlılık:** T8.12, T8.4, T8.26 (`knee_drive`); hepsi tamam.
 - [ ] T8.14 Dinlenme ekranı içeriği (sonraki raunt özeti, önceki raunda göre sayısal değişim; reklam ve teklif yok) — 06 "Dinlenme ekranı" (AC-6.10), 12. **Bağımlılık:** T8.12.
 - [ ] T8.15 Haftalık program kalıplarına setlerin eklenmesi (K günü seçimi, hedef ağırlığı, raunt sayısıyla sığdırma) — 06 Bölüm 4 "Haftalık programdaki yeri" (AC-6.11). **Bağımlılık:** T8.6, T8.13.
 - [ ] T8.16 Set ve hareket kilitleri — 11 Bölüm 2 (AC-11.7). **Bağımlılık:** T8.8, T8.13.
-- [ ] T8.17 Ürün adı (aday "RoundSpot") için App Store ve marka taraması, `AppBrand`/`app.name` ve bundle kimliği değişikliği; mağaza metninde dövüş destek setlerinin anlatımı — 00 açık soru 2 ve 5. **Bağımlılık:** T8.9 ile birlikte yürür.
+- [ ] T8.17 Ürün adı (aday "RoundSpot") için App Store ve marka taraması, `AppBrand`/`app.name` değişikliği (`PR-16`; bundle kimliği `com.gymspot.solo` sabit kalır, karar: PM, 2027-01-01); mağaza metninde dövüş destek setlerinin anlatımı — 00 açık soru 2 ve 5. **Bağımlılık:** T8.9 ile birlikte yürür.
 
 ### İşaret kanalı (2026-12-05)
 - [x] T8.18 İşaret kanalı ayarı (ses ve ekran / yalnız ses / yalnız ekran), ekran işareti, ekran kanalında `t_cue` (`cueShown`), kanalın kayda ve istatistiğe ayrılması (şema V2, `exportVersion: 2`) — 05 "İşaret kanalı" (AC-5.11–AC-5.15), 11, 12 R2/A/G1. **Bağımlılık:** yok. Cihazda `displayLatencyMs` ölçümü AC-5.9 ile birlikte.
@@ -173,14 +175,15 @@ Hepsi v1.0'dır; MVP'yi ve pilotu (T7.5, T7.6) etkilemez. Her görev önce ilgil
 - [x] T8.19 "Çok geniş kaçış" (`too_wide`) hatası, slip şablonları sürüm 3 — 04 (AC-4.13). Eşik kayıtlarla kalibre edilir.
 - [x] T8.20 "Yorgunken refleks" antrenmanı, dinç ve yorgun karşılaştırması (Y1) — 06 (AC-6.13), 12 Y1.
   - *Durum (2026-12-05):* T8.19 ve T8.20 tamam: `too_wide` slip şablonlarında (sürüm 3, anlık görüntüler yalnız sürüm alanında değişti), `yorgun_refleks.json`, `ReflexFatigueComparison` ve Y1 satırları (TR/EN). Kalan: `too_wide` eşiğinin kayıtlarla kalibrasyonu.
-- [ ] T9.1 **Ana yön:** görsel rakip — 05 "Görsel rakip". Önce açık sorular (hazırlık hareketleri ve kesme noktaları; cihazda okunabilirlik), sonra rakip anahtar kare formatı (04'e ek), çizim ve seviye tablosu. **Bağımlılık:** T8.18 (ekran kanalı, `cueShown`), 04 "Adım gösterimleri" (figür çizimi).
+- [ ] T9.1 **(v1.1) Ana yön:** görsel rakip — 05 "Görsel rakip". Önce açık sorular (hazırlık hareketleri ve kesme noktaları; cihazda okunabilirlik), sonra rakip anahtar kare formatı (04'e ek), çizim ve seviye tablosu. **Bağımlılık:** T8.18 (ekran kanalı, `cueShown`), 04 "Adım gösterimleri" (figür çizimi).
 
 ### Temel vücut ağırlığı hareketleri (2026-12-06)
 Onay kapısı yok (00 açık soru 1). Sıra: önce `hold` gerektirmeyen sayımlılar, sonra rehberliler, sonra `hold`'lular.
 - [x] T8.21 Sayımlı temel hareketler, `hold` gerektirmeyenler: `jump_squat`, `forward_lunge`, `side_lunge`, `knee_pushup`, `pike_pushup`, `chair_dips`, `skater`, `butt_kick`. Şablon dosyaları (`draft`), gösterimleri, sentetik testleri, `howTo`/`cue` (TR/EN), H1 "Kondisyon" listesi — 04 "Temel vücut ağırlığı hareketleri" (AC-4.11, AC-4.12, AC-4.14). **Bağımlılık:** yok.
   - *Durum (2026-12-08):* sekiz şablon (`draft`, sürüm 1) ve gösterimleri; sentetik vücutlar (`Bodyweight.swift`: yana lunge, dizde ve pike şınav, dips, tek ayak); her şablon için sayım ve hata testleri (iki tohum, gürültülü), AC-4.9 hedef çizgisi testi (`jump_squat`, `forward_lunge`, `knee_pushup`), AC-4.10 gösterim testi. Uygulama şablonları paketten kendiliğinden listeler (H1 "Kondisyon"). Kalan: kayıtlarla kalibrasyon (`calibrated`).
-- [ ] T8.22 Rehberli hareket adımları: `glute_bridge`, `calf_raise`, `crunch`, `situp`, `leg_raise`, `bicycle_crunch`, `superman`, `mountain_climber` için `guided.<id>` metinleri (TR/EN), adım gösterimleri, `guided.not_counted`, tek hareket listesinden rehberli antrenman — 04 (AC-4.14), 06 "Rehberli hareket adımı" (AC-6.14). **Bağımlılık:** yok.
-- [ ] T8.23 "Önce rehberli" hareketlerin `draft` şablonları ve kayıt modunda ölçülebilirlik denemesi; ölçütü sağlayanların sayımlı sürüme geçişi — 04 (AC-4.11). **Bağımlılık:** T8.22, T5.2 deneme işaretleme. `superman` ayrıca T8.4.
+- [ ] T8.22 Kalan rehberli hareket adımları: `calf_raise`, `glute_bridge`, `situp`, `superman`, `mountain_climber` için `guided.<id>` metinleri (TR/EN), adım gösterimleri ve MET satırları; tek hareket listesinden rehberli antrenman — 04 (AC-4.14), 06 "Rehberli hareket adımı" (AC-6.14), 08 (AC-8.10). **Bağımlılık:** yok.
+  - *Uzlaştırma (2027-01-01):* `guided.crunch`, `guided.leg_raise`, `guided.bicycle_crunch` ve `guided.not_counted` T8.39'da yapıldı. `glute_bridge`, `situp`, `mountain_climber` (T8.26) ve `superman` (T8.4) için sayımlı taslak şablon ve gösterim vardır; eksik olan yalnız rehberli adımdır, gösterimi şablonunkinden türetilebilir (`guided.crunch` gibi). Sıfırdan gösterim yalnız `calf_raise` için gerekir.
+- [ ] T8.23 "Önce rehberli" şablonların (`ExerciseCatalog.trial`, `burpee` dahil) kayıt modunda ölçülebilirlik denemesi; ölçütü sağlayanların sayımlı sürüme geçişi — 04 (AC-4.11). **Bağımlılık:** T5.2 deneme işaretleme, pilot kayıtları. *(Uzlaştırma, 2027-01-01: `draft` şablonlar T8.4 ve T8.26'da yapıldı.)*
 - [x] T8.24 `hold`'lu temel hareketler: `wall_sit`, `side_plank` — 04. **Bağımlılık:** T8.4. *(T8.4 ile kapandı, 2026-12-20.)*
 - [x] T8.28 Kullanıcı antrenmanları: `Workout` yazıcısı, oluşturucu kuralları (SoloEngine), şema V3 `CustomWorkout`, H5 seçim kipi, H6, H8 — 06 Bölüm 5, 11, 12 (AC-6.16, AC-12.11)
 - [x] T8.29 VKİ sihirbazı: `WorkoutWizard` ve `exercises/programs/wizard.json`, H7 — 06 Bölüm 5 (AC-6.17). **Bağımlılık:** T8.28.
@@ -204,10 +207,16 @@ Yeni hareketin taslağı telefonda, kayıttan üretilir (09 "Hareket Stüdyosu")
 - [x] T9.5 Uygulama: X9'da gösterim bölümü, X10 poz düzenleyici, gösterimin `Studio/`'da saklanması ve paylaşıma girmesi, "Dene"de gösterim; TR/EN metinler — 09 (AC-9.14), 12. **Bağımlılık:** T9.4, T9.3.
   - *Durum (2026-12-20):* `StudioStore` gösterimi `Studio/<kimlik>.demo.json` olarak saklar, siler ve paylaşıma ekler. `App/Recording/StudioDemoViews.swift`: X9 gösterim bölümü (önizleme, çıkar, sayım durumu) ve X10 (sürüklenebilir eklemler, zaman çubuğu, oynat, yayılım, hız, geri al, yeniden çıkar, kaydet; ön kameradaki gibi aynalı). "Dene" taslağın gösterimini `TrainingModel.extraDemos` ile S1 ve T1'de oynatır. `StudioStoreTests`: gerçek kayıt yolundan gösterim çıkarma, kaydetme, düzenleme, paylaşım (`.json`, `.demo.json`, `.json.gz`), silme. Kalan: cihazda gerçek kayıtla deneme.
 
-## Sonrası (sıra belirlenmedi)
+## v1.1'e ertelenenler (karar: PM, 2027-01-01)
+- Nabız tabanlı kalori: `keytel.json` katsayılarının doğrulanması (T6.1 kalanı); v1.0 yalnız MET — 08
+- `standing_rotation` şablonu ve metriği (T8.10'dan) — 04, 06 açık soru 2
+- T8.38 barfiks ve asılı kalma — 04
+- T9.1 görsel rakip — 05
 - Apple Watch uygulaması: canlı nabız (antrenman yansıtma) ve bilekte titreşimli işaret — 08
-- Kickboks ve boks spor paketleri (şablonlar, kataloglar, programlar) — 00, 11
 - iCloud eşitlemesi (CloudKit) — 10
+
+## Sonrası (sıra belirlenmedi)
+- Kickboks ve boks spor paketleri (şablonlar, kataloglar, programlar) — 00, 11
 - Hocanın sesiyle işaret paketi — 05
 - Görsel işaret modu — 05
 - Uzaktan şablon güncellemesi (imzalı paket; 00 kural 2 değişikliği gerektirir) — 10

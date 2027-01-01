@@ -100,16 +100,18 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 - Kilit uygulama: kilitli içerik listede görünür, kilit ikonuyla; dokununca satın alma ekranı. Bir antrenmanın ortasında kilit çıkmaz (antrenman başlamadan kontrol edilir).
 
 ## Bölüm 3 — Ürünler ve StoreKit 2 (v1.0)
-| Ürün kimliği (taslak) | Tür | Not |
+**Karar (PM, 2027-01-01):** ürünler, ABD fiyatları, deneme süresi ve Aile Paylaşımı aşağıdaki gibi kesinleşti.
+
+| Ürün kimliği | Tür | Not |
 |---|---|---|
-| `solo.premium.yearly` | Otomatik yenilenen abonelik (grup `solo.premium`) | Tanıtım teklifi: 7 gün ücretsiz deneme (yalnız ilk kez) |
-| `solo.premium.lifetime` | Tüketilmeyen (non-consumable) | Tek seferlik |
+| `solo.premium.yearly` | Otomatik yenilenen abonelik (grup `solo.premium`) | 29,99 USD/yıl. Tanıtım teklifi: 7 gün ücretsiz deneme (yalnız ilk kez) |
+| `solo.premium.lifetime` | Tüketilmeyen (non-consumable) | 69,99 USD, tek seferlik; gelecek spor paketleri hariç |
 - Haftalık ve aylık abonelik **yok** (ürün kararı).
 - **Yetki:** `Transaction.currentEntitlements` içinde doğrulanmış (`VerificationResult.verified`) yıllık abonelik ya da ömür boyu varsa premium. Doğrulama tamamen cihazda (StoreKit 2 JWS). Uygulama açılışında ve `Transaction.updates` dinlenerek güncellenir.
 - **Çevrimdışı:** son doğrulanmış yetki `EntitlementCache`'te tutulur; abonelik bitiş tarihine kadar çevrimdışı premium çalışır. Ömür boyu süresizdir.
 - **Geri yükleme:** Ayarlar'da "Satın alımları geri yükle" (`AppStore.sync()`).
 - **İade ve iptal:** `revocationDate` dolu işlem yetki vermez.
-- **Aile Paylaşımı:** ömür boyu ve abonelik için açık (öneri; açık soru).
+- **Aile Paylaşımı:** ömür boyu ve abonelik için açık (karar: PM, 2027-01-01).
 - **Spor paketleri (karar, 2026-12-04):** yıllık abonelik yeni spor paketlerini kapsar. Ömür boyu satın alma kapsamaz: satın alındığı sporu ve onun bütün içeriğini (gelecekteki dövüş destek setleri dahil) kapsar. Yeni spor paketleri ömür boyu sahiplerine ayrı, tek seferlik ürün olarak satılır. Satın alma ekranı ömür boyunun neyi kapsamadığını açıkça yazar (App Store 3.1.2).
 
 ## Satın alma ekranı kuralları
@@ -117,7 +119,7 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 - Kapatma düğmesi her zaman görünür; ilk açılışta zorla gösterilmez. Gösterildiği yerler: kilitli içeriğe dokununca, Ayarlar'da, seviye 2'yi 3 kez bitirdikten sonra bir kez ("Seviye 3'ü denemek ister misin?").
 - Karanlık örüntü yok: sahte geri sayım, gizli kapatma, ön seçili pahalı seçenek yok.
 
-## Fiyat (taslak, açık soru)
+## Fiyat (ABD kesin, 2027-01-01; Türkiye açık soru 1)
 | Pazar | Yıllık | Ömür boyu |
 |---|---|---|
 | ABD (referans) | 29,99 USD | 69,99 USD |
@@ -134,8 +136,8 @@ MVP (TestFlight) **ücretsizdir ve her şey açıktır**; satın alma kodu Beta'
 - AC-11.7: (v1.0) Dövüş destek setlerinin ve hareketlerinin kilitleri Bölüm 2 tablosuyla aynıdır. Ücretsiz kullanıcı "Kondisyon" ve "Mobilite ve ısınma"yı başlatabilir; premium setler listede kilit ikonuyla görünür ve antrenman başlamadan kontrol edilir. Kilitli bir setin ısınması, kurulumu, alan onayı ve güvenlik duraklatması premium gerektirmez (StoreKit sahte yapılandırmasıyla uygulama testi).
 
 ## Açık sorular
-1. Fiyatlar ve Türkiye fiyatlandırması; ilk kullanıcılar salondan geldiğinde onlara indirim kodu (App Store teklif kodu) verilsin mi?
+1. ~~ABD fiyatları~~ — **karar (PM, 2027-01-01):** 29,99 USD yıllık, 69,99 USD ömür boyu. Açık kalan: Türkiye fiyatlandırması; ilk kullanıcılar salondan geldiğinde onlara indirim kodu (App Store teklif kodu) verilsin mi?
 2. ~~Ömür boyu satın alma gelecekteki spor paketlerini kapsasın mı?~~ — **karar (2026-12-04): kapsamaz** (Bölüm 3 "Spor paketleri"). Paket ürünlerinin kimlikleri ve fiyatı paketlerle birlikte belirlenir.
-3. Aile Paylaşımı açık olsun mu?
+3. ~~Aile Paylaşımı açık olsun mu?~~ — **karar (PM, 2027-01-01): açık** (abonelik ve ömür boyu).
 4. Hocanın gelir payı (00 açık soru 1) varsa, App Store gelir raporundan elle mi hesaplanacak?
 5. App Store Küçük İşletme Programı'na başvuru (komisyon %15).
