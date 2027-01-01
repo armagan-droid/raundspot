@@ -2,9 +2,9 @@ import Foundation
 
 // Ready-made workouts (specs/06 "Hazır antrenman dosyası"): exercises/workouts/<id>.json.
 
-public enum SetMode: String, Sendable, Equatable { case strict, lenient }
+public enum SetMode: String, Sendable, Equatable, Codable { case strict, lenient }
 
-public struct GuidedStep: Sendable, Equatable {
+public struct GuidedStep: Sendable, Equatable, Codable {
     public var textKey: String
     public var durationSec: Int
     public var audioKey: String?
@@ -21,13 +21,13 @@ public struct GuidedStep: Sendable, Equatable {
     public var isMove: Bool { textKey.hasPrefix("guided.") && textKey != Self.restKey }
 }
 
-public enum ReflexLevel: Sendable, Equatable {
+public enum ReflexLevel: Sendable, Equatable, Codable {
     case fixed(Int)
     /// Picked by the user at the start (H3).
     case chosen
 }
 
-public enum Block: Sendable, Equatable {
+public enum Block: Sendable, Equatable, Codable {
     case warmup(steps: [GuidedStep])
     case technique(exerciseId: String, sets: Int, reps: Int, restSec: Int, mode: SetMode)
     case reflex(catalogId: String, level: ReflexLevel, cues: Int?, restSec: Int, sets: Int)
@@ -80,7 +80,8 @@ public enum Block: Sendable, Equatable {
     }
 }
 
-public struct Workout: Sendable, Equatable {
+/// `Codable` is the saved session's form (specs/06 E4); files are read by `parse` and written by `json()`.
+public struct Workout: Sendable, Equatable, Codable {
     public var id: String
     public var name: LocalizedText
     public var sport: String
@@ -96,7 +97,7 @@ public struct Workout: Sendable, Equatable {
     public var timedRounds: [ClosedRange<Int>]
 
     /// `count` eskivs from `from`, inserted as technique blocks at `position` of `blocks`.
-    public struct Choice: Sendable, Equatable {
+    public struct Choice: Sendable, Equatable, Codable {
         public var position: Int
         public var from: [String]
         public var count: Int

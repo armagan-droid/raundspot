@@ -497,6 +497,76 @@ private func sessionStatuses(_ d: Driver) -> [SessionStatus] {
         late.send(.restored(now: t0 + 31 * 60_000))
         #expect(late.state == .aborted && sessionStatuses(late).last == .aborted)
     }
+
+    /// Host time starts over at a reboot: the saved times move to today's clock, and nothing ran while the app was closed.
+    @Test func aTimedSetGoesOnFromItsOwnTimeOnAnotherClock() throws {
+        let w = workout([.conditioning(exerciseId: "jumping_jack", sets: 1, reps: nil, durationSec: 30, restSec: 0, mode: .lenient)])
+        var d = Driver(w)
+        d.now = 5_000_000
+        d.begin()
+        d.send(.tick(now: d.now))
+        d.countdown()
+        d.wait(10_000)
+        #expect(d.state == .active)
+        var b = Driver(w)
+        b.m = try SessionMachine.deserialize(d.m.serialize(), workout: w, exerciseVersions: [:], savedAt: -500_000, makeId: { "x" })
+        b.now = 100_000  // ten minutes later
+        b.send(.restored(now: b.now))
+        #expect(b.state == .paused)
+        b.wait(60_000)
+        b.user(.resume)
+        b.wait(3000)
+        #expect(b.state == .active)
+        b.wait(19_800)
+        #expect(b.state == .active)
+        b.wait(300)
+        #expect(b.state == .sessionDone)
+    }
+
+    @Test func aHoldEndsWhenTheStateWasSaved() throws {
+        let w = workout([.conditioning(exerciseId: "plank", sets: 1, reps: nil, durationSec: 30, restSec: 0, mode: .lenient)])
+        var d = Driver(w, holds: ["plank": 30_000])
+        d.begin()
+        d.countdown()
+        d.engine(.holdStarted)
+        d.wait(8000)
+        var b = Driver(w)
+        b.m = try SessionMachine.deserialize(d.m.serialize(), workout: w, exerciseVersions: [:], holdTargetsMs: ["plank": 30_000], makeId: { "x" })
+        b.send(.restored(now: d.now + 600_000))
+        #expect(b.state == .paused && b.m.heldMs == 8000)
+        #expect(b.records.contains { if case .rep(_, _, _, _, let ms, _) = $0 { ms == 8000 } else { false } })
+    }
+
+    @Test func aTimedSetsClockStandsStillInAPause() {
+        var d = Driver(workout([.conditioning(exerciseId: "jumping_jack", sets: 1, reps: nil, durationSec: 30, restSec: 0, mode: .lenient)]))
+        d.begin()
+        d.countdown()
+        d.wait(10_000)
+        d.user(.pause)
+        d.wait(60_000)
+        d.user(.resume)
+        d.wait(1000)
+        d.user(.pause)  // in the countdown back
+        d.wait(5000)
+        d.user(.resume)
+        d.wait(3000)
+        d.wait(19_800)
+        #expect(d.state == .active)
+        d.wait(300)
+        #expect(d.state == .sessionDone && setRecords(d).map(\.below) == [false])
+    }
+
+    @Test func theSavedFormsReadBackTheSame() throws {
+        for id in ["eskiv_temeli", "refleks", "kondisyon", "hizli_karma", "evde_boks"] {
+            let w = try Workout.parse(Repo.read(Repo.exercises.appendingPathComponent("workouts/\(id).json")))
+            #expect(try JSONDecoder().decode(Workout.self, from: JSONEncoder().encode(w)) == w, "\(id)")
+        }
+        var d = Driver(workout([tech(sets: 1, reps: 1)]))
+        d.begin()
+        d.countdown()
+        d.rep(.faulty, faults: ["neck_only"])
+        #expect(try JSONDecoder().decode([SessionRecord].self, from: JSONEncoder().encode(d.records)) == d.records)
+    }
 }
 
 @Suite("Session — ready-made workouts (AC-6.2, AC-6.5)") struct WorkoutFileTests {

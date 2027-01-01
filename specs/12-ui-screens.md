@@ -132,6 +132,7 @@ Dil, tema, gard yönü, vücut çizimi (kadın/erkek, 07), seviye/hedef, kilo/bo
 | E2 | Kişi görünmüyor / birden fazla kişi / bölge görünmüyor | ref 08 A5 takip kaybı metinleri ve çizimi |
 | E3 | Cihaz yetersiz | Spike'taki alt sınırın altında: "Bu cihazda kamera takibi yeterince hızlı değil" |
 | E4 | Termal | Kademeli çalışmada kullanıcıya bir şey gösterilmez; ciddi ısınmada (`critical`) "Telefon çok ısındı, kısa bir mola" ve seans `PAUSED` |
+| E6 | Yarım kalan antrenman (06 E4) | Açılışta uyarı: "Yarım kalan antrenman", antrenmanın adı; "Antrenmana devam et" (seans duraklatılmış açılır, "Devam" ile sürer) / "Bitir" |
 | E5 | Depolama dolu | Kayıt yazılamazsa: "Antrenman kaydedilemedi, telefonunda yer aç" (antrenman kesilmez) |
 
 ## Yönlendirme ve yerleşim

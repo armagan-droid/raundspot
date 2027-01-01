@@ -9,6 +9,7 @@ Kamera ve sağlık verisi kullanan bir uygulama olarak gizlilik hem güven hem m
 | Eklem koordinatları (canlı) | Bellek | Set boyunca | Hayır |
 | Profil (gard yönü, seviye, hedef, dil, isteğe bağlı kilo, boy, vücut çizimi seçimi) | SwiftData | Kullanıcı silene kadar | Hayır (iCloud yedeği hariç, aşağıda) |
 | Antrenman kayıtları (set, deneme, tepki süresi, hata türü) | SwiftData | Kullanıcı silene kadar | Hayır |
+| Yarım kalan antrenmanın durumu (06 E4; kare ve eklem koordinatı içermez) | Uygulama kapsayıcısı (`active-session.json`), şifreli, yedek dışı | Seans bitene ya da kapatılana kadar | Hayır |
 | Postür ölçüleri (v1.0) | SwiftData | Kullanıcı silene kadar | Hayır |
 | Kullanıcının seçtiği ilerleme fotoğrafları (15) | Uygulama kapsayıcısı, şifreli, yedek dışı | Kullanıcı silene kadar | Yalnız kullanıcının oluşturup paylaştığı video |
 | HealthKit'e yazılan antrenman, aktif enerji ve (bağlı nabız sensörü varsa) nabız | HealthKit | Kullanıcının Sağlık ayarları | Apple'ın Sağlık eşitlemesi (kullanıcı kontrolünde) |
@@ -45,7 +46,7 @@ Kamera ve sağlık verisi kullanan bir uygulama olarak gizlilik hem güven hem m
 
 ## Kullanıcı hakları
 - **Dışa aktarma:** Ayarlar → Verilerim → "Dışa aktar (JSON)": profil, antrenmanlar, refleks denemeleri, postür ölçüleri. Paylaşım sayfasıyla.
-- **Silme:** "Tüm verilerimi sil": SwiftData deposu, tercihler, önbellekler, ilerleme fotoğrafları (15) silinir; HealthKit kayıtları için ayrıca sorulur ("Sağlık'a yazılan antrenmanları da sil?"). Satın alma Apple hesabına bağlıdır, silinmez; "Satın alımları geri yükle" ile geri gelir.
+- **Silme:** "Tüm verilerimi sil": SwiftData deposu, tercihler, önbellekler, yarım kalan antrenmanın durumu, ilerleme fotoğrafları (15) silinir; HealthKit kayıtları için ayrıca sorulur ("Sağlık'a yazılan antrenmanları da sil?"). Satın alma Apple hesabına bağlıdır, silinmez; "Satın alımları geri yükle" ile geri gelir.
 - Tek antrenman silme (08 "Sağlık'taki kaydı da sil?").
 
 ## Yedekleme
@@ -54,7 +55,7 @@ Kamera ve sağlık verisi kullanan bir uygulama olarak gizlilik hem güven hem m
 - iCloud ile cihazlar arası eşitleme (CloudKit) v1.0 sonrası (14).
 
 ## Güvenlik
-- Depolama: SwiftData deposu `NSFileProtectionCompleteUntilFirstUserAuthentication` (seans arka plana alındığında da yazılabilsin); kayıt modu `NSFileProtectionComplete`.
+- Depolama: SwiftData deposu `NSFileProtectionCompleteUntilFirstUserAuthentication` (seans arka plana alındığında da yazılabilsin); yarım kalan antrenman dosyası (06 E4) aynı sınıfta; kayıt modu `NSFileProtectionComplete`.
 - Kural paketleri ve katalog JSON'ları uygulamayla birlikte gelir; MVP ve v1.0'da ağdan şablon indirilmez (App Store 2.5.2 açısından da sorun yok: veridir, kod değil). Uzaktan şablon güncellemesi ileride eklenirse imzalı paket gerekir (açık soru).
 - Hareket Stüdyosu'nun taslakları (09, yalnız Beta) telefonda üretilir, ağdan gelmez ve yalnız stüdyo ekranından çalışır; paylaşımları yalnız şablon JSON'u ve landmark dosyasıdır (video yok).
 - İfade dili `eval` içermez; Swift ayrıştırıcısı ref AC-4.2'yi sağlar (AC-3.3).

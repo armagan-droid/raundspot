@@ -36,7 +36,12 @@ Eklenenler:
 - **E1 Refleks bloğu:** `ACTIVE`'de 05 deneme döngüsü yürür; set, işaret sayısı kadar `REFLEX_ATTEMPT_DONE` gelince biter (`END_SET` ile erken bitirilebilir). Set özeti 05.
 - **E2 Ses kesintisi:** başka uygulama ses oturumunu alırsa (ör. sesli mesaj) refleks seti `PAUSED` olur; teknik setinde yalnız uyarılar susar.
 - **E3 Antrenman sonu:** son bloktan sonra `COOLDOWN` (guided adımlar, atlanabilir), sonra `SESSION_DONE`; HealthKit kaydı (08) ve özet.
-- **E4 Kaldığı yerden devam:** durum `serialize/deserialize` edilir (ref AC-3.5). Uygulama kapanırsa 30 dk içinde açıldığında "Antrenmana devam et" önerilir; sonra seans `ABORTED` olarak kapanır.
+- **E4 Kaldığı yerden devam:** durum `serialize/deserialize` edilir (ref AC-3.5). Uygulama kapanırsa 30 dk içinde açıldığında "Antrenmana devam et" önerilir; sonra seans `ABORTED` olarak kapanır. Uygulama kısmı (PR-01, 2027-01-01):
+  - **Kayıt noktası:** alan onayından sonra her durum geçişinde, her denemeden sonra ve uygulama arka plana geçince tek dosyaya yazılır (`active-session.json`, 10 "Güvenlik"). İçinde makine durumu, çözülmüş antrenman, şablon sürümleri, refleks seviyesi ve henüz depoya bağlanmamış kayıtlar vardır. Seans bitince ya da iptal edilince dosya silinir. S2 onayından önce kapanan seans için devam önerilmez.
+  - **Süre duvar saatiyle ölçülür:** motorun host saati telefon uyurken durur ve yeniden başlatmada sıfırlanır. Açılışta durumun zamanları `savedAt` ile bugünkü host saatine taşınır.
+  - **Devam:** seans `PAUSED` açılır; kullanıcı telefonu yerleştirip elle "Devam" der. Sayılan tekrarlar ve refleks denemeleri korunur, set kaldığı sayıdan sürer. Süreli setin saati duraklamada ve ardından gelen geri sayımda işlemez (her duraklama için geçerlidir).
+  - **Kapanış:** "Bitir" ya da 30 dk'nın dolması seansı `ABORTED` yapar; bitiş zamanı kayıt noktasının zamanıdır.
+  - Şablon sürümü değiştiyse (uygulama güncellendi) ya da dosya okunamıyorsa devam önerilmez.
 
 ### Girdiler ve komutlar (bu projenin eklemeleri)
 ref 03 girdilerine (motor olayları, `USER_ACTION`, `TICK`) eklenenler. Devir ve elle kayıt girdileri yoktur.
@@ -313,6 +318,7 @@ Saf, deterministik fonksiyon: `WorkoutWizard.generate(input, config, templates, 
 - AC-6.17: (Bölüm 5) Sihirbaz: VKİ hesabı ve bant sınırları (24,9 / 25,0 / 29,9 / 30,0); VKİ ≥ 25'te `high`, ≥ 30'da ayrıca `floor_transfer` hareket yok ve hacim kuralı uygulanır; deneme hareketi yok; hareket sayısı ve süreye sığdırma; aynı tohum aynı sonuç (birim test). Sihirbaz metinlerinde VKİ kategori adı yoktur (yasaklı ifade testi genişletilir: "obez", "obesity", "fazla kilolu", "overweight", "zayıf", "underweight").
 - AC-6.18: (T8.37) Sihirbaz seçilmeyen ekipmanı isteyen hareketi hiç seçmez; ekipmansız girdi aynı tohumla eski sonucu verir; dambıl ya da lastikle üst vücut antrenmanında çekiş hareketi vardır (birim test).
 - AC-6.19: (T8.39) "Evde Muay Thai" 38–45 dakikadır, ısınmayla başlar ve soğumayla biter. Kamerayla sayılan hareketleri yalnız `check`, `teep`, `knee_strike`, `squat` ve `pushup`'tır. Dört kombinasyon rauntunun çağrıları 15'er saniyedir ve 2 dakika sürer, aynı çağrı art arda gelmez, son raunt gard değişimiyle başlar (birim test).
+- AC-6.21: (E4, PR-01) Uygulama kapanıp 30 dk içinde açılınca "Antrenmana devam et" ve "Bitir" sunulur; devam eden seans sayacı, set ve tekrar kayıtlarını ve refleks denemelerini korur, aynı seans satırına yazar. 30 dk geçmişse seans kendiliğinden `aborted` olur. Her kapanıştan sonra kayıt noktası dosyası yoktur (uygulama testi, sahte kamera).
 - AC-6.20: (T8.40) "Evde Boks" 38–45 dakikadır, `sport` değeri `boxing`'dir, ısınmayla başlar ve soğumayla biter. Sayılan hareketleri yalnız `slip`, `duck`, `bob_weave_left`, `bob_weave_right`, `squat` ve `pushup`'tır; hiçbir adımda tekme, diz ya da teep yoktur. Dört raunt 3'er dakikadır, çağrılar 15 saniyedir, arada 60 sn dinlenme vardır, aynı çağrı art arda gelmez, son raunt gard değişimiyle başlar. Bilinmeyen `sport` reddedilir (birim test).
 - AC-6.12: (v1.0) Süreli kondisyon bloğunda set süre dolunca biter ve sayaç tekrar sayısını gösterir; ekranda hız birimi (dakikada tekrar) görünmez (SoloEngine testi + `ScreenTextTests`).
 
