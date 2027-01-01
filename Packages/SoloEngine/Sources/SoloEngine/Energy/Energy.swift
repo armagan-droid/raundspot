@@ -45,7 +45,7 @@ public struct METTable: Sendable, Equatable {
     }
 }
 
-public struct EnergySegment: Sendable, Equatable {
+public struct EnergySegment: Sendable, Equatable, Codable {
     public var kind: String
     /// The template of a set or the key of a guided move step; nil for rest, warm-up, reflex…
     public var move: String?
@@ -60,7 +60,7 @@ public struct EnergyTimeline: Sendable, Equatable {
     private var currentSince: Double = 0
     private var pausedKind: String?
 
-    public init() {}
+    public init(segments: [EnergySegment] = []) { self.segments = segments }
 
     public mutating func enter(_ kind: String, move: String? = nil, at t: Double) {
         close(at: t)

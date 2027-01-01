@@ -30,6 +30,9 @@ struct RootView: SwiftUI.View {
     /// HealthKit's latest weight, read when the list appears (specs/08 "Kilo"); never stored.
     @State private var healthWeight: (kg: Double, date: Date)?
     private let reflexCatalog = ExerciseCatalog.reflexCatalog()
+    /// E6 (specs/12): a workout the app was closed in, waiting for "Antrenmana devam et" or "Bitir".
+    @State private var unfinished: SessionCheckpoint?
+    private let checkpoints = SessionCheckpointStore.shared
 
     struct Running: Identifiable {
         let id = UUID()
@@ -47,6 +50,14 @@ struct RootView: SwiftUI.View {
             Tab("tab.progress", systemImage: "chart.line.uptrend.xyaxis") { ProgressHome() }
             Tab("tab.settings", systemImage: "gearshape") { SettingsView() }
         }
+        .onAppear { offerUnfinished() }
+        .alert("session.unfinished.title", isPresented: Binding(get: { unfinished != nil }, set: { if !$0 { unfinished = nil } }), presenting: unfinished) { c in
+            Button("session.resume_offer") { goOn(c) }
+            // no destructive role: it would add a "Cancel", and the session would stay open
+            Button("session.unfinished.finish") { restored(c)?.finishRestored() }
+        } message: { c in
+            Text(Lang.text(c.workout.name))
+        }
         .task {
             if LiveHealthStore.isAvailable { healthWeight = await LiveHealthStore().latestBodyMass() }
         }
@@ -56,7 +67,7 @@ struct RootView: SwiftUI.View {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             fakeSequence = (try? Data(contentsOf: url)).flatMap { try? LandmarkSequence.parse(data: $0).get() }
         }
-        .fullScreenCover(item: $running) { TrainingView($0.model) }
+        .fullScreenCover(item: $running, onDismiss: offerUnfinished) { TrainingView($0.model) }
         .sheet(item: $builder) { d in WorkoutBuilderView(draft: d, packs: packs, onSave: {}) }
         .sheet(isPresented: $showingWizard, onDismiss: {
             if let d = wizardDraft {
@@ -160,7 +171,7 @@ struct RootView: SwiftUI.View {
 
     private func startSingle(_ loaded: LoadedRulePack) {
         running = Running(model: TrainingModel(single: loaded, recorder: recorder(for: nil), source: frameSource(), settings: trainingSettings,
-                                               health: healthStore()))
+                                               health: healthStore(), checkpoints: checkpoints))
     }
 
     private func start(_ s: HomeSuggestion, _ byId: [String: LoadedRulePack]) {
@@ -190,7 +201,35 @@ struct RootView: SwiftUI.View {
     private func start(_ w: Workout, packs: [String: LoadedRulePack], level: Int) {
         running = Running(model: TrainingModel(workout: w, packs: packs, recorder: recorder(for: w), source: frameSource(),
                                                reflexCatalog: reflexCatalog, stance: stance, reflexLevel: level,
-                                               settings: trainingSettings, health: healthStore()))
+                                               settings: trainingSettings, health: healthStore(), checkpoints: checkpoints))
+    }
+
+    /// E4 (specs/06): a workout the app was closed in is offered for 30 minutes, then its record is closed.
+    private func offerUnfinished() {
+        guard running == nil, unfinished == nil, let c = checkpoints.load() else { return }
+        if c.packs(from: byId) != nil, c.elapsedMs(now: Date()) <= SessionTiming.resumeOfferMs {
+            unfinished = c
+        } else {
+            restored(c)?.finishRestored()
+        }
+    }
+
+    private func goOn(_ c: SessionCheckpoint) {
+        // the 30 minutes may have run out with the question on screen
+        guard let model = restored(c), !model.state.isTerminal else { return }
+        running = Running(model: model)
+    }
+
+    /// The saved session's model; nil, and the file gone, when the store no longer has the session.
+    private func restored(_ c: SessionCheckpoint) -> TrainingModel? {
+        let id = c.records.lazy.compactMap { if case .session(let id, _, _, _) = $0 { id } else { nil } }.first
+        guard let id, let recorder = SessionRecorder(context: context, info: recordContext(c.workoutId.hasPrefix("single_") ? nil : c.workout),
+                                                     resuming: id) else {
+            checkpoints.clear()
+            return nil
+        }
+        return TrainingModel(restoring: c, packs: byId, recorder: recorder, source: frameSource(), reflexCatalog: reflexCatalog,
+                             settings: trainingSettings, health: healthStore(), checkpoints: checkpoints)
     }
 
     /// The picked level becomes the next suggestion (specs/11 `Profile.reflexLevel`).
@@ -225,9 +264,11 @@ struct RootView: SwiftUI.View {
     }
 
     /// Writes the workout's records to the store (specs/11).
-    private func recorder(for workout: Workout?) -> SessionRecorder {
+    private func recorder(for workout: Workout?) -> SessionRecorder { SessionRecorder(context: context, info: recordContext(workout)) }
+
+    private func recordContext(_ workout: Workout?) -> RecordContext {
         let blocks = workout?.blocks ?? []
-        let info = RecordContext(
+        return RecordContext(
             workoutVersion: nil, sport: workout?.sport ?? "muay_thai", stance: profiles.first?.stance ?? "orthodox",
             appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
             blockKind: { i in blocks.indices.contains(i) ? blocks[i].kind : "technique" },
@@ -235,7 +276,6 @@ struct RootView: SwiftUI.View {
                 guard blocks.indices.contains(i), case .reflex(let id, let level, _, _, _) = blocks[i] else { return nil }
                 return (id, nil, level.storedLevel)
             })
-        return SessionRecorder(context: context, info: info)
     }
 }
 

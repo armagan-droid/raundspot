@@ -88,7 +88,9 @@ enum DataPortability {
     }
 
     /// "Tüm verilerimi sil" (AC-10.3): every stored object; the app is back at its first launch (no profile).
-    @MainActor static func deleteAll(_ context: ModelContext, photos: PhotoDiary = .shared) throws {
+    @MainActor static func deleteAll(_ context: ModelContext, photos: PhotoDiary = .shared,
+                                     checkpoints: SessionCheckpointStore = .shared) throws {
+        checkpoints.clear()
         try photos.deleteAll()
         StoryVideo.clean()
         // one by one, children first: a batch delete trips over the relationships' inverses

@@ -62,6 +62,20 @@ import UIKit
     private var loads: [String: Double] = [:]
     let settings: TrainingSettings
 
+    // going on after the app was closed (specs/06 E4)
+    private let checkpoints: SessionCheckpointStore?
+    private let chosenLevel: Int
+    private let stance: Stance
+    private var sessionStartMs: Double
+    private var setStartedAt: Date?
+    private var healthLog = SessionCheckpoint.HealthLog()
+    /// Trials of the set that was running when the app was closed, until its `ReflexSet` takes them.
+    private var earlierTrials: [ReflexTrialRecord] = []
+    /// Set while a saved session has not gone on: one closed then ended when it was saved.
+    private var endedAt: Date?
+    /// A saved session, before the camera starts again.
+    private(set) var isRestored = false
+
     // energy and Apple Health (specs/08)
     private let metTable = ExerciseCatalog.metTable()
     private var energy = EnergyTimeline()
@@ -116,11 +130,17 @@ import UIKit
     ///   - source: the camera by default; a sequence file for the fake camera (AC-2.2).
     ///   - clock: the host clock by default; frames, ticks and records all use it.
     ///   - reflexLevel: the level picked in H3 for blocks with `level: "chosen"`.
+    ///   - checkpoints: where the session in progress is kept (E4); nil keeps nothing.
+    ///   - restoring: a saved session to go on with.
     init(workout: Workout, packs: [String: LoadedRulePack], recorder: SessionRecorder? = nil,
          source: FrameSource = CameraFrameSource(), clock: SoloClock = LiveClock.shared,
          reflexCatalog: ReflexCatalog? = ExerciseCatalog.reflexCatalog(), stance: Stance = .orthodox, reflexLevel: Int = 1,
-         settings: TrainingSettings = TrainingSettings(), health: HealthStore? = nil) {
+         settings: TrainingSettings = TrainingSettings(), health: HealthStore? = nil,
+         checkpoints: SessionCheckpointStore? = nil, restoring saved: SessionCheckpoint? = nil) {
         self.settings = settings
+        self.checkpoints = checkpoints
+        self.stance = stance
+        chosenLevel = reflexLevel
         self.health = health.map { HealthWorkout(store: $0, sport: workout.sport) }
         let usable = reflexCatalog?.isUsable(release: ExerciseCatalog.isReleaseBuild) ?? false
         self.workout = Self.resolveReflexBlocks(workout, catalog: reflexCatalog, chosen: reflexLevel)
@@ -143,6 +163,7 @@ import UIKit
         cueFrames = clock is LiveClock ? DisplayLinkCueFrames() : ClockCueFrames()
         let start = clock.nowMs
         now = start
+        sessionStartMs = start
         recorder?.sessionStartMs = start
         var versions: [String: Int] = [:]
         for (id, p) in packs { versions[id] = p.pack.version }
@@ -150,19 +171,39 @@ import UIKit
         let holdTargets = packs.compactMapValues { $0.pack.hold?.targetMs }
         session = SessionMachine(workout: Self.resolveReflexBlocks(workout, catalog: reflexCatalog, chosen: reflexLevel),
                                  exerciseVersions: versions, holdTargetsMs: holdTargets, makeId: { UUID().uuidString })
-        apply(session.handle(.user(.start)))
+        if let saved, let machine = try? SessionMachine.deserialize(
+            saved.machine, workout: saved.workout, exerciseVersions: saved.exerciseVersions, holdTargetsMs: saved.holdTargetsMs,
+            savedAt: start - saved.elapsedMs(now: Date()), makeId: { UUID().uuidString }) {
+            session = machine
+            restore(saved)
+        } else {
+            apply(session.handle(.user(.start)))
+        }
+    }
+
+    /// A session saved before the app was closed (specs/06 E4): paused where it was, or already closed when the
+    /// offer's 30 minutes are over. `startRestored()` or `finishRestored()` comes next.
+    convenience init(restoring saved: SessionCheckpoint, packs: [String: LoadedRulePack], recorder: SessionRecorder? = nil,
+                     source: FrameSource = CameraFrameSource(), clock: SoloClock = LiveClock.shared,
+                     reflexCatalog: ReflexCatalog? = ExerciseCatalog.reflexCatalog(), settings: TrainingSettings = TrainingSettings(),
+                     health: HealthStore? = nil, checkpoints: SessionCheckpointStore? = nil) {
+        self.init(workout: saved.workout, packs: packs, recorder: recorder, source: source, clock: clock, reflexCatalog: reflexCatalog,
+                  stance: Stance(rawValue: saved.stance) ?? .orthodox, reflexLevel: saved.reflexLevel, settings: settings, health: health,
+                  checkpoints: checkpoints, restoring: saved)
     }
 
     /// One template from the list: one set of 10 (specs/12 H2); a hold template holds for its `targetMs` (specs/06 "Tutuş seti").
     convenience init(single loaded: LoadedRulePack, recorder: SessionRecorder? = nil,
                      source: FrameSource = CameraFrameSource(), clock: SoloClock = LiveClock.shared,
-                     settings: TrainingSettings = TrainingSettings(), health: HealthStore? = nil) {
+                     settings: TrainingSettings = TrainingSettings(), health: HealthStore? = nil,
+                     checkpoints: SessionCheckpointStore? = nil) {
         let id = loaded.pack.id
         let block: Block = ExerciseCatalog.techniqueIds.contains(id)
             ? .technique(exerciseId: id, sets: 1, reps: 10, restSec: 0, mode: .lenient)
             : .conditioning(exerciseId: id, sets: 1, reps: loaded.isHold ? nil : 10, durationSec: nil, restSec: 0, mode: .lenient)
         self.init(workout: Workout(id: "single_\(id)", name: loaded.pack.name, estimatedMinutes: 3, blocks: [block]),
-                  packs: [id: loaded], recorder: recorder, source: source, clock: clock, settings: settings, health: health)
+                  packs: [id: loaded], recorder: recorder, source: source, clock: clock, settings: settings, health: health,
+                  checkpoints: checkpoints)
     }
 
     /// Reflex blocks with a fixed level and cue count before the session starts: the machine and the set
@@ -282,11 +323,35 @@ import UIKit
 
     /// S2: a deliberate tap, before the camera (specs/12, rule 7).
     func confirmSpace() async {
+        guard await startLive() else { return }
+        send(.user(.confirmSpace))
+        if workout.usesCamera { speech.say(setupHint) }
+    }
+
+    /// A restored session's camera and clock (E4). It stays paused: the user places the phone, then taps "Devam".
+    func startRestored() async {
+        guard isRestored, !session.state.isTerminal, await startLive() else { return }
+        isRestored = false
+        endedAt = nil
+        replayHealth()
+        health?.pause(at: date(clock.nowMs))
+        saveCheckpoint()
+    }
+
+    /// "Bitir" on the offer: closed without the camera, as of when it was saved.
+    func finishRestored() {
+        guard isRestored, !session.state.isTerminal else { return }
+        if currentActiveMs >= 180_000 { replayHealth() }  // a shorter one is not written (specs/08)
+        send(.user(.abort))
+    }
+
+    /// The camera, the audio and the ticker; false when the camera cannot start.
+    private func startLive() async -> Bool {
         if workout.usesCamera {
             if source.needsCameraAccess {
                 guard await CameraSession.requestAccess() else {
                     screen = .cameraDenied
-                    return
+                    return false
                 }
             }
             do {
@@ -299,7 +364,7 @@ import UIKit
                 }
             } catch {
                 screen = .cameraFailed
-                return
+                return false
             }
             observeInterruptions()
         }
@@ -308,13 +373,15 @@ import UIKit
         startTicker()
         // the machine's clock starts here: without it a camera-free workout skips its first step
         send(.tick(now: clock.nowMs))
-        send(.user(.confirmSpace))
-        if workout.usesCamera { speech.say(setupHint) }
+        return true
     }
 
     func act(_ a: UserAction) { send(.user(a)) }
 
-    func appWentToBackground() { send(.interrupted(.background)) }
+    func appWentToBackground() {
+        send(.interrupted(.background))
+        saveCheckpoint()  // also when it was paused already: the 30 minutes count from here
+    }
 
     func close() {
         recording?.finish()
@@ -342,6 +409,69 @@ import UIKit
         }
         apply(session.handle(input))
         afterTransition(from: before)
+        let s = session.s
+        if s.state.isTerminal {
+            if !before.state.isTerminal { checkpoints?.clear() }
+        } else if s.state != before.state || s.spaceConfirmed != before.spaceConfirmed || s.blockIndex != before.blockIndex || s.setIndex != before.setIndex
+                    || s.stepIndex != before.stepIndex || s.attempts != before.attempts || s.heldMs != before.heldMs {
+            saveCheckpoint()
+        }
+    }
+
+    // MARK: - Going on after the app was closed (specs/06 E4)
+
+    private func saveCheckpoint() {
+        guard let checkpoints, !isRestored, session.s.spaceConfirmed, !session.state.isTerminal else { return }
+        let t = clock.nowMs
+        var line = energy
+        line.finish(at: t)  // a copy: the segments up to now
+        let c = SessionCheckpoint(
+            savedAt: Date(), workoutId: workout.id, workout: session.workout, reflexLevel: chosenLevel, stance: stance.rawValue,
+            exerciseVersions: session.exerciseVersions, holdTargetsMs: session.holdTargetsMs, machine: session.serialize(), records: records,
+            hostMs: session.s.now, sessionStartMs: sessionStartMs, setStartedAt: setStartedAt, activeMs: currentActiveMs,
+            degradations: degradations, trials: Array((reflex?.trials ?? earlierTrials).prefix(session.s.attempts)),
+            reflexSets: reflexSetBlocks.map { .init(blockIndex: $0.blockIndex, trials: $0.trials) }, energy: line.segments,
+            energyBlock: energyBlock.map { .init(index: $0.index, firstSegment: $0.firstSegment, at: $0.at) }, health: healthLog)
+        do { try checkpoints.save(c) } catch { assertionFailure("checkpoint: \(error)") }
+    }
+
+    private func restore(_ c: SessionCheckpoint) {
+        isRestored = true
+        endedAt = c.savedAt
+        // the saved host times on today's clock, as in the machine
+        let shift = session.s.now - c.hostMs
+        func moved(_ r: ReflexTrialRecord) -> ReflexTrialRecord { var r = r; r.cueAt += shift; return r }
+        records = c.records
+        for case .set(_, _, _, let v, let f, _, _, _, _) in records { lastSet = (v, f) }
+        sessionStartMs = c.sessionStartMs + shift
+        setStartedAt = c.setStartedAt
+        activeMs = c.activeMs
+        degradations = c.degradations
+        earlierTrials = c.trials.map(moved)
+        reflexSetBlocks = c.reflexSets.map { ($0.blockIndex, $0.trials.map(moved)) }
+        reflexSets = reflexSetBlocks.map(\.trials)
+        reflexSummary = reflexSets.last.map { ReflexSetSummary($0) }
+        energy = EnergyTimeline(segments: c.energy)
+        energyBlock = c.energyBlock.map { ($0.index, $0.firstSegment, $0.at + shift) }
+        healthLog = c.health
+        recorder?.sessionStartMs = sessionStartMs
+        recorder?.resume(records: records, trials: earlierTrials, setId: session.s.setId, setStartedAt: setStartedAt)
+        let before = session.s
+        let commands = session.handle(.restored(now: now))
+        if session.state.isTerminal, activeMs >= 180_000 { replayHealth() }
+        apply(commands)
+        band = nil  // the paused panel says it already
+        if session.state.isTerminal {
+            afterTransition(from: before)
+            checkpoints?.clear()
+        }
+    }
+
+    /// Apple Health's unfinished workout went with the app: the new one starts with the blocks done so far.
+    private func replayHealth() {
+        guard let began = healthLog.began else { return }
+        health?.begin(at: began)
+        for b in healthLog.blocks { health?.block(b.kind, start: b.start, end: b.end, kcal: b.kcal) }
     }
 
     private func startTicker() {
@@ -372,6 +502,7 @@ import UIKit
         let inSet = { (st: SessionState) in st == .active || st == .confirm }
         if inSet(s.state), !inSet(before.state) {
             activeSince = clock.nowMs
+            if s.setId != before.setId { setStartedAt = Date() }
             if let setId = s.setId { recorder?.setStarted(setId, at: Date()) }
             if usesDumbbell, let id = block?.exerciseId { recorder?.noteLoad(id, kg: loadKg, at: Date()) }
         } else if !inSet(s.state), inSet(before.state), let since = activeSince {
@@ -411,7 +542,7 @@ import UIKit
             case .persist(let r):
                 records.append(r)
                 do {
-                    try recorder?.write(r, now: Date(), view: setupView.rawValue, activeMs: Int(currentActiveMs))
+                    try recorder?.write(r, now: endedAt ?? Date(), view: setupView.rawValue, activeMs: Int(currentActiveMs))
                 } catch {
                     assertionFailure("store write failed: \(error)")
                 }
@@ -600,8 +731,9 @@ import UIKit
             options.speechMs = { key in Double(String(localized: String.LocalizationValue(key)).count) * 70 + 400 }
             reflexLevel = lv
             reflexSummary = nil
-            reflex = ReflexSet(catalog: cat, level: lv, packs: packs, cues: cues, seed: UInt64.random(in: 0...UInt64.max), now: now,
-                               options: options)
+            reflex = ReflexSet(catalog: cat, level: lv, packs: packs, cues: cues, earlier: earlierTrials,
+                               seed: UInt64.random(in: 0...UInt64.max), now: now, options: options)
+            earlierTrials = []
         }
         if s.state == .paused, before.state == .active, let r = reflex { handleReflex(r.pause()) }
         if wasReflex { endReflexSet(before, s) }
@@ -737,13 +869,15 @@ import UIKit
         }
     }
 
-    private func date(_ ms: Double) -> Date { Date().addingTimeInterval((ms - clock.nowMs) / 1000) }
+    private func date(_ ms: Double) -> Date { (endedAt.map { min($0, wallDate(ms)) }) ?? wallDate(ms) }
+    private func wallDate(_ ms: Double) -> Date { Date().addingTimeInterval((ms - clock.nowMs) / 1000) }
 
     private func energyTransition(from before: SessionSnapshot) {
         let s = session.s
         let t = clock.nowMs
         // the workout starts with the first block (setup time is not part of it)
         if before.state == .setup || before.state == .idle, s.state != .setup, s.state != .idle, !s.state.isTerminal {
+            if healthLog.began == nil { healthLog.began = date(t) }
             health?.begin(at: date(t))
         }
         if s.state == .paused, before.state != .paused {
@@ -784,6 +918,7 @@ import UIKit
         let block = workout.blocks[safe: b.index]
         // moves done along with the app are exercise, not recovery; called combinations are the sport itself (specs/08)
         let kind = block?.isGuidedSport == true ? "technique" : block?.isGuidedMoves == true ? "conditioning" : block?.kind ?? "technique"
+        healthLog.blocks.append(.init(kind: kind, start: date(b.at), end: date(t), kcal: kcal))
         health?.block(kind, start: date(b.at), end: date(t), kcal: kcal)
     }
 

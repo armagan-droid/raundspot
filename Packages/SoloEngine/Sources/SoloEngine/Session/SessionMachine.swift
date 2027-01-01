@@ -31,7 +31,7 @@ public enum SessionInput: Sendable, Equatable {
 public enum SessionStatus: String, Sendable, Equatable, Codable { case active, done, aborted }
 public enum BlockStatus: String, Sendable, Equatable, Codable { case done, partial, skipped }
 
-public enum SessionRecord: Sendable, Equatable {
+public enum SessionRecord: Sendable, Equatable, Codable {
     case session(id: String, workoutId: String, status: SessionStatus, warmupSkipped: Bool)
     case block(id: String, sessionId: String, index: Int, exerciseId: String?, exerciseVersion: Int?, status: BlockStatus)
     case set(id: String, blockId: String, index: Int, validReps: Int, faultyReps: Int, attempts: Int, target: Int?,
@@ -104,6 +104,21 @@ public struct SessionSnapshot: Sendable, Equatable, Codable {
     public var heldMs: Double?
     /// When the hold in progress started (machine clock).
     public var holdingSince: Double?
+    /// A paused set's clock stands still from here until the set goes on (E4); optional so older snapshots still load.
+    public var setFrozenAt: Double?
+
+    /// Moves every absolute time by `ms`: host time stops while the phone sleeps and starts over at a reboot (E4).
+    mutating func shiftTimes(by ms: Double) {
+        now += ms
+        phaseStartedAt += ms
+        setStartedAt += ms
+        lastActivityAt? += ms
+        trackingLostAt? += ms
+        cueQuietUntil? += ms
+        deferredUntil? += ms
+        holdingSince? += ms
+        setFrozenAt? += ms
+    }
 
     public struct PendingSkip: Sendable, Equatable, Codable {
         public var blockIndex: Int
@@ -144,10 +159,12 @@ public struct SessionMachine {
         return (try? e.encode(s)) ?? Data()
     }
 
+    /// - Parameter savedAt: when the state was saved, on today's clock; its times are moved there. Nil keeps them.
     public static func deserialize(_ data: Data, workout: Workout, exerciseVersions: [String: Int], holdTargetsMs: [String: Int] = [:],
-                                   makeId: @escaping () -> String) throws -> SessionMachine {
-        SessionMachine(workout: workout, exerciseVersions: exerciseVersions, holdTargetsMs: holdTargetsMs,
-                       snapshot: try JSONDecoder().decode(SessionSnapshot.self, from: data), makeId: makeId)
+                                   savedAt: Double? = nil, makeId: @escaping () -> String) throws -> SessionMachine {
+        var snapshot = try JSONDecoder().decode(SessionSnapshot.self, from: data)
+        if let savedAt { snapshot.shiftTimes(by: savedAt - snapshot.now) }
+        return SessionMachine(workout: workout, exerciseVersions: exerciseVersions, holdTargetsMs: holdTargetsMs, snapshot: snapshot, makeId: makeId)
     }
 
     // MARK: input
@@ -481,15 +498,16 @@ public struct SessionMachine {
     private mutating func restored(_ now: Double, _ out: inout [SessionCommand]) {
         guard s.state != .idle else { return }
         let last = s.now
-        s.now = max(s.now, now)
-        if now - last > SessionTiming.resumeOfferMs {
-            abort(&out)
-            return
-        }
+        // paused when it was saved: a hold, a rest or a set's clock does not run on while the app is closed
         if s.state != .paused {
             pause(.restored, &out)
         } else {
             s.pauseReason = .restored
+        }
+        s.now = max(s.now, now)
+        if now - last > SessionTiming.resumeOfferMs {
+            abort(&out)
+            return
         }
         s.phaseStartedAt = last
         out.append(.show("session.resume_offer"))
@@ -568,6 +586,7 @@ public struct SessionMachine {
         s.state = .active
         if s.countdownResumes {
             s.lastActivityAt = s.now
+            if let frozen = s.setFrozenAt { s.setStartedAt += s.now - frozen }
         } else {
             s.setId = makeId()
             s.setStartedAt = s.now
@@ -580,6 +599,7 @@ public struct SessionMachine {
             s.heldMs = isHoldSet ? 0 : nil
             s.holdingSince = nil
         }
+        s.setFrozenAt = nil
         s.countdownResumes = false
         s.countdownSafety = false
         s.safetyFaultId = nil
@@ -649,7 +669,10 @@ public struct SessionMachine {
         guard s.state != .paused, s.state != .idle, !s.state.isTerminal else { return }
         if s.state == .rest { s.restRemainingMs = max(0, s.restRemainingMs - (s.now - s.phaseStartedAt)) }
         // a pause ends the hold in progress (specs/06 "Tutuş seti"); after the countdown the engine starts a new one
-        if s.state == .active || s.state == .confirm, isHoldSet { flushHold(&out) }
+        if s.state == .active || s.state == .confirm {
+            if isHoldSet { flushHold(&out) }
+            s.setFrozenAt = s.now
+        }
         s.resumeTo = s.state
         s.pauseReason = reason
         s.state = .paused

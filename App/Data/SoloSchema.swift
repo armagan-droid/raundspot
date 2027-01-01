@@ -676,6 +676,43 @@ struct RecordContext {
         self.info = info
     }
 
+    /// A saved session's recorder (specs/06 E4): its row, or nil when the store does not have it.
+    convenience init?(context: ModelContext, info: RecordContext, resuming sessionId: String) {
+        guard let id = UUID(uuidString: sessionId),
+              let row = try? context.fetch(FetchDescriptor<StoredSession>(predicate: #Predicate { $0.id == id })).first else { return nil }
+        self.init(context: context, info: info)
+        session = row
+    }
+
+    /// What waits for its set or block to be written, as it was when the app was closed.
+    func resume(records: [SessionRecord], trials: [ReflexTrialRecord], setId: String?, setStartedAt: Date?) {
+        var sets: Set<String> = [], blocks: Set<String> = []
+        for r in records {
+            switch r {
+            case .set(let id, _, _, _, _, _, _, _, _): sets.insert(id)
+            case .block(let id, _, _, _, _, _): blocks.insert(id)
+            default: break
+            }
+        }
+        written = sets.union(blocks)
+        for r in records {
+            switch r {
+            case .rep(let id, let set, _, _, _, _):
+                written.insert(id)
+                if !sets.contains(set) { pendingReps[set, default: []].append(r) }
+            case .set(let id, let block, _, _, _, _, _, _, _) where !blocks.contains(block):
+                guard let uuid = UUID(uuidString: id),
+                      let row = try? context.fetch(FetchDescriptor<StoredSet>(predicate: #Predicate { $0.id == uuid })).first else { continue }
+                pendingSets[block, default: []].append(row)
+            default: break
+            }
+        }
+        if let setId {
+            if !trials.isEmpty { pendingTrials[setId] = trials }
+            if let setStartedAt { setStarts[setId] = setStartedAt }
+        }
+    }
+
     /// Degraded operation during the session (specs/02, specs/11 `degradations`: no3d, fps24).
     func noteDegradation(_ d: String) {
         session?.addDegradation(d)

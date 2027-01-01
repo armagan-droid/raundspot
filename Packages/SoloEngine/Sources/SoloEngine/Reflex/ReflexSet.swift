@@ -25,7 +25,7 @@ public struct ReflexRandom: Sendable, Equatable {
     public mutating func int(_ r: ClosedRange<Int>) -> Int { r.lowerBound + Int(next() % UInt64(r.upperBound - r.lowerBound + 1)) }
 }
 
-public enum ReflexResult: String, Sendable, Equatable, CaseIterable {
+public enum ReflexResult: String, Sendable, Equatable, CaseIterable, Codable {
     case correct
     case correctFaulty = "correct_faulty"
     case wrong, partial, missed, early
@@ -90,7 +90,7 @@ public func classifyReflexTrial(strike: ResolvedCatalog.Strike?, cueAt: Double, 
 
 /// A trial as recorded (specs/11 `ReflexTrial`).
 /// How a cue is given (specs/05 "İşaret kanalı"): the cue itself can never be turned off, only its channel chosen.
-public enum CueChannel: String, Sendable, Equatable, CaseIterable {
+public enum CueChannel: String, Sendable, Equatable, CaseIterable, Codable {
     case voiceScreen = "voice_screen", voice, screen
 
     /// The cue sound plays.
@@ -101,7 +101,7 @@ public enum CueChannel: String, Sendable, Equatable, CaseIterable {
     public var measuresSound: Bool { self != .screen }
 }
 
-public struct ReflexTrialRecord: Sendable, Equatable {
+public struct ReflexTrialRecord: Sendable, Equatable, Codable {
     public var index: Int
     public var comboId: Int?
     public var comboIndex: Int?
@@ -237,11 +237,15 @@ public final class ReflexSet {
     /// - Parameters:
     ///   - packs: the response templates by id (front view, near side left; specs/05 "Tepki motorları").
     ///   - cues: the block's cue count; the level's when nil.
+    ///   - earlier: the set's trials from before the app was closed (specs/06 E4); they count towards `cues`.
     public init(catalog: ResolvedCatalog, level: ReflexCatalog.Level, packs: [String: LoadedRulePack], cues: Int? = nil,
-                seed: UInt64, now: Double, options: Options = Options()) {
+                earlier: [ReflexTrialRecord] = [], seed: UInt64, now: Double, options: Options = Options()) {
         self.catalog = catalog
         self.level = level
         cueCount = cues ?? level.cues
+        trials = earlier
+        cuesUsed = earlier.count
+        comboCount = (earlier.compactMap(\.comboId).max() ?? -1) + 1
         self.options = options
         rng = ReflexRandom(seed: seed)
         self.now = now

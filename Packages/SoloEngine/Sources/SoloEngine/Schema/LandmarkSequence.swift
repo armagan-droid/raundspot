@@ -50,7 +50,7 @@ public struct Frame: Sendable, Equatable {
     public subscript(world name: LandmarkName) -> Landmark { world[name.index] }
 }
 
-public enum RepOutcome: String, CaseIterable, Sendable, Equatable {
+public enum RepOutcome: String, CaseIterable, Sendable, Equatable, Codable {
     case valid, faulty, incomplete
 }
 

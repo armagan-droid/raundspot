@@ -88,9 +88,9 @@ private struct Boxer {
     var cues: [(key: String, at: Double)] = []
     let fps = 30.0
 
-    init(level: ReflexCatalog.Level, cat: ResolvedCatalog, cues: Int? = nil, seed: UInt64 = 7, t0: Double = 100_000,
+    init(level: ReflexCatalog.Level, cat: ResolvedCatalog, cues: Int? = nil, earlier: [ReflexTrialRecord] = [], seed: UInt64 = 7, t0: Double = 100_000,
          options: ReflexSet.Options = .init(), packs: [String: LoadedRulePack] = responsePacks) {
-        reflex = ReflexSet(catalog: cat, level: level, packs: packs, cues: cues, seed: seed, now: t0, options: options)
+        reflex = ReflexSet(catalog: cat, level: level, packs: packs, cues: cues, earlier: earlier, seed: seed, now: t0, options: options)
         t = t0
     }
 
@@ -153,6 +153,18 @@ private func answer(_ key: String, at: Double) -> Boxer.Move? {
         #expect(b.commands.last == .setDone)
         // cues are scheduled ahead and spaced by the wait (2–4 s at level 1) plus the answer
         for (a, n) in zip(b.cues, b.cues.dropFirst()) { #expect(n.at - a.at >= 2000) }
+    }
+
+    /// E4: trials from before the app was closed count towards the set's cues, its numbering and its summary.
+    @Test func aSetGoesOnAfterItsEarlierTrials() throws {
+        var first = Boxer(level: raw.level(1)!, cat: cat, cues: 3)
+        first.run(60_000) { key, at, moves in if let m = answer(key, at: at + 300) { moves.append(m) } }
+        let earlier = Array(first.trials.prefix(2))
+        var b = Boxer(level: raw.level(1)!, cat: cat, cues: 5, earlier: earlier, t0: 900_000)
+        b.run(60_000) { key, at, moves in if let m = answer(key, at: at + 300) { moves.append(m) } }
+        #expect(b.reflex.phase == .done && b.cues.count == 3)
+        #expect(Array(b.trials.prefix(2)) == earlier && b.trials.map(\.index) == [0, 1, 2, 3, 4])
+        #expect(b.commands.contains { if case .speakSetSummary(5, 5, _, _) = $0 { true } else { false } })
     }
 
     @Test func theSameSeedGivesTheSameSetAndAnotherSeedAnother() {

@@ -5802,6 +5802,42 @@
         }
       }
     },
+    "session.unfinished.finish": {
+      "comment": "E6: close the unfinished workout",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitir"
+          }
+        }
+      }
+    },
+    "session.unfinished.title": {
+      "comment": "E6: offered when the app opens within 30 minutes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfinished workout"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yarım kalan antrenman"
+          }
+        }
+      }
+    },
     "set.go": {
       "extractionState": "manual",
       "localizations": {

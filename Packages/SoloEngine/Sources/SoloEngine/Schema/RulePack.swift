@@ -1,7 +1,7 @@
 // Rule pack model: ref 04 schema (source `packages/shared/src/rule-pack.ts`,
 // commit c2fe3fd) plus the MVP additions of specs/04 "Şema eklemeleri".
 
-public struct LocalizedText: Sendable, Equatable {
+public struct LocalizedText: Sendable, Equatable, Codable {
     public var tr: String
     public var en: String
 

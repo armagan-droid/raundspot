@@ -29,6 +29,7 @@ struct TrainingView: SwiftUI.View {
         }
         .preferredColorScheme(.dark)
         .onDisappear { model.close() }
+        .task { if model.isRestored { await model.startRestored() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { model.appWentToBackground() }
         }
