@@ -663,6 +663,8 @@ struct RecordContext {
 /// gets its final status at the end.
 @MainActor final class SessionRecorder {
     private let context: ModelContext
+    /// Kept alive with the recorder: Apple Health answers after the workout is over (`noteHealthWorkout`).
+    private let container: ModelContainer
     private let info: RecordContext
     private var session: StoredSession?
     private var pendingReps: [String: [SessionRecord]] = [:]
@@ -670,9 +672,12 @@ struct RecordContext {
     private var pendingSets: [String: [StoredSet]] = [:]
     private var setStarts: [String: Date] = [:]
     private var written: Set<String> = []
+    /// Saves the records; tests make it fail as on a full phone (specs/12 E5). What was not saved stays in the context for the next save.
+    var save: (ModelContext) throws -> Void = { try $0.save() }
 
     init(context: ModelContext, info: RecordContext) {
         self.context = context
+        container = context.container
         self.info = info
     }
 
@@ -825,7 +830,7 @@ struct RecordContext {
             block.session = session
             for set in pendingSets.removeValue(forKey: id) ?? [] { set.block = block }
         }
-        try context.save()
+        try save(context)
     }
 }
 

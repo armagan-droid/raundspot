@@ -23,6 +23,7 @@ struct TrainingView: SwiftUI.View {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
             case .cameraFailed: message("training.camera.failed", button: nil) {}
+            case .deviceTooSlow: message("device.too_slow", button: nil) {}
             case .finished: finished
             case .live: model.spaceConfirmed ? AnyView(live) : AnyView(safety)
             }
@@ -129,7 +130,7 @@ struct TrainingView: SwiftUI.View {
                             .ignoresSafeArea()
                     }
                     if [.ready, .countdown, .active, .confirm].contains(model.state) {
-                        GuideOverlay(guide: model.guide, line: model.targetLine, aspect: model.aspect, mirrored: model.isFrontCamera)
+                        GuideOverlay(guide: model.guide, line: model.targetLine, ready: model.readyCircle, aspect: model.aspect, mirrored: model.isFrontCamera)
                             .ignoresSafeArea()
                     }
                 }
@@ -139,13 +140,13 @@ struct TrainingView: SwiftUI.View {
                 VStack {
                     panel
                     Spacer()
-                    if let band = model.band {
-                        Label(band, systemImage: model.bandIsWarning ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                            .font(.title2.bold())
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 20).padding(.vertical, 12)
-                            .foregroundStyle(Theme.onWarning)
-                            .background(model.bandIsWarning ? Theme.warning : Theme.success, in: .rect(cornerRadius: Theme.cornerRadius))
+                    // E5 has its own band: a form warning must not replace it
+                    if let until = model.saveWarningUntil, model.now < until {
+                        band(Text("store.not_saved"), symbol: "exclamationmark.triangle.fill", color: Theme.warning)
+                    }
+                    if let text = model.band {
+                        band(Text(text), symbol: model.bandIsWarning ? "exclamationmark.triangle.fill" : "checkmark.circle.fill",
+                             color: model.bandIsWarning ? Theme.warning : Theme.success)
                     }
                     controls
                 }
@@ -164,6 +165,15 @@ struct TrainingView: SwiftUI.View {
                 if model.isRecording { recordingBand }
             }
         }
+    }
+
+    private func band(_ text: Text, symbol: String, color: Color) -> some SwiftUI.View {
+        Label { text } icon: { Image(systemName: symbol) }
+            .font(.title2.bold())
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 20).padding(.vertical, 12)
+            .foregroundStyle(Theme.onWarning)
+            .background(color, in: .rect(cornerRadius: Theme.cornerRadius))
     }
 
     private func card<C: SwiftUI.View>(@ViewBuilder _ content: () -> C) -> some SwiftUI.View {
@@ -508,6 +518,11 @@ struct TrainingView: SwiftUI.View {
             Text("training.finished.sets \(sets.count)").font(.callout)
             if let c = model.fatigueComparison { FatigueComparisonView(c: c) }
             EnergyEstimate(kcal: model.sessionKcal)
+            if model.savedToHealth { Label("training.finished.health", systemImage: "heart.fill").font(.callout) }
+            if model.notSaved {
+                Label("store.not_saved", systemImage: "exclamationmark.triangle.fill").font(.callout.bold()).foregroundStyle(Theme.warningText)
+                    .multilineTextAlignment(.center)
+            }
             if !PhotoDiary.shared.photos.isEmpty { AddPhotosButton(diary: .shared).frame(maxWidth: 420) }
             Button("training.close") { dismiss() }.buttonStyle(AccentButtonStyle(wide: true)).frame(maxWidth: 420)
         }

@@ -107,16 +107,21 @@ import Testing
         #expect(resolved == colors.count)
     }
 
-    /// AC-12.12: WCAG contrast of the texts on accent, page and card, in dark and light.
-    @Test func textColorsAreReadable() {
-        func lum(_ c: Color, _ s: UIUserInterfaceStyle) -> Double {
+    /// WCAG contrast of two colors in one appearance.
+    static func contrast(_ a: Color, _ b: Color, _ s: UIUserInterfaceStyle) -> Double {
+        func lum(_ c: Color) -> Double {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
             UIColor(c).resolvedColor(with: UITraitCollection(userInterfaceStyle: s)).getRed(&r, green: &g, blue: &b, alpha: &a)
             let l = [r, g, b].map { $0 <= 0.03928 ? Double($0) / 12.92 : pow((Double($0) + 0.055) / 1.055, 2.4) }
             return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
         }
+        return (max(lum(a), lum(b)) + 0.05) / (min(lum(a), lum(b)) + 0.05)
+    }
+
+    /// AC-12.12: WCAG contrast of the texts on accent, page and card, in dark and light.
+    @Test func textColorsAreReadable() {
         for s in [UIUserInterfaceStyle.dark, .light] {
-            func ratio(_ a: Color, _ b: Color) -> Double { (max(lum(a, s), lum(b, s)) + 0.05) / (min(lum(a, s), lum(b, s)) + 0.05) }
+            func ratio(_ a: Color, _ b: Color) -> Double { Self.contrast(a, b, s) }
             #expect(ratio(Theme.onAccent, Theme.accent) >= 4.5 && ratio(Theme.onWarning, Theme.warning) >= 4.5)
             for ground in [Theme.pageBackground, Theme.cardSurface] {
                 for text in [Theme.accentText, Theme.muted, Theme.warningText, Theme.successText] { #expect(ratio(text, ground) >= 4.5, "\(s.rawValue)") }

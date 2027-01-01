@@ -30,6 +30,17 @@ private func dist(_ a: GuidePoint, _ b: GuidePoint, _ k: Double) -> Double { hyp
 private func slipRep(_ s: Double) -> SyntheticRep<EvaderParams> { SyntheticRep(EvaderParams(slip: s), durationMs: 800) }
 
 @Suite("Head target guide (ref 08 A5)") struct HeadGuideTests {
+    /// R1's neutral circle (specs/12): around the nose, half a shoulder width, in any image shape.
+    @Test func theReadyCircleIsAroundTheHead() throws {
+        var f = toVision19(evaderFrame(EvaderParams(), FrameOptions(view: .front, t: 0)), world: false)
+        let c = try #require(ReadyCircle(f, minVisibility: 0.5))
+        let nose = f[image: .nose], l = f[image: .leftShoulder], r = f[image: .rightShoulder]
+        #expect(c.center == GuidePoint(x: nose.x, y: nose.y))
+        #expect(abs(c.radius - hypot((l.x - r.x) * f.imageAspect, l.y - r.y) / 2) < 1e-9)
+        f.image[LandmarkName.nose.index].visibility = 0.2
+        #expect(ReadyCircle(f, minVisibility: 0.5) == nil)
+    }
+
     @Test func onlyEskivTemplatesHaveOne() throws {
         for id in ["squat", "pushup", "reverse_lunge", "jumping_jack"] {
             #expect(HeadGuideTracker(try pack(id).pack, nearSide: .left) == nil)
