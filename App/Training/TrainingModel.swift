@@ -141,9 +141,10 @@ import UIKit
         self.checkpoints = checkpoints
         self.stance = stance
         chosenLevel = reflexLevel
-        self.health = health.map { HealthWorkout(store: $0, sport: workout.sport) }
         let usable = reflexCatalog?.isUsable(release: ExerciseCatalog.isReleaseBuild) ?? false
         self.workout = Self.resolveReflexBlocks(workout, catalog: reflexCatalog, chosen: reflexLevel)
+        let plan = self.workout.blocks.map { (blockKind: Self.healthKind($0), seconds: UserWorkout.estimatedSeconds($0)) }
+        self.health = health.map { HealthWorkout(store: $0, sport: workout.sport, plan: plan) }
         var packs = packs
         // slow tempo: twice the eskiv's minimum duration in technique blocks (specs/05 "Yavaş tempo")
         if settings.slowTempo {
@@ -906,7 +907,10 @@ import UIKit
             energy.finish(at: t)
             if let table = metTable { sessionKcal = (try? Energy.netKcal(energy.segments, weightKg: settings.weightKg, table: table)) ?? nil }
             recorder?.noteEnergy(kcal: sessionKcal, method: "met")
-            health?.finish(at: date(t), aborted: s.state == .aborted, activeMs: Int(currentActiveMs))
+            health?.finish(at: date(t), aborted: s.state == .aborted, activeMs: Int(currentActiveMs)) { [recorder] id in
+                guard let id else { return }
+                Task { @MainActor in recorder?.noteHealthWorkout(id) }
+            }
         }
     }
 
@@ -915,12 +919,14 @@ import UIKit
         line.finish(at: t)  // a copy: the segments up to now
         let segs = Array(line.segments.dropFirst(b.firstSegment))
         let kcal = metTable.flatMap { (try? Energy.netKcal(segs, weightKg: settings.weightKg, table: $0)) ?? nil }
-        let block = workout.blocks[safe: b.index]
-        // moves done along with the app are exercise, not recovery; called combinations are the sport itself (specs/08)
-        let kind = block?.isGuidedSport == true ? "technique" : block?.isGuidedMoves == true ? "conditioning" : block?.kind ?? "technique"
+        let kind = workout.blocks[safe: b.index].map(Self.healthKind) ?? "technique"
         healthLog.blocks.append(.init(kind: kind, start: date(b.at), end: date(t), kcal: kcal))
         health?.block(kind, start: date(b.at), end: date(t), kcal: kcal)
     }
+
+    /// A block's kind for Apple Health (specs/08): moves done along with the app are exercise, not recovery; called
+    /// combinations are the sport itself.
+    static func healthKind(_ b: Block) -> String { b.isGuidedSport ? "technique" : b.isGuidedMoves ? "conditioning" : b.kind }
 
     // MARK: - Degraded operation (specs/02, AC-2.6; specs/12 E4)
 

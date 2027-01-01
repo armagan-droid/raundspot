@@ -10,6 +10,7 @@ struct SettingsView: SwiftUI.View {
     @Query private var profiles: [Profile]
     @State private var confirmDelete = false
     @State private var confirmPosture = false
+    @State private var healthDeleteFailed = false
     @State private var exportURL: URL?
     @State private var sheet: Sheet?
 
@@ -46,8 +47,20 @@ struct SettingsView: SwiftUI.View {
                 .themedPage()
             .navigationTitle(Text("tab.settings"))
             .confirmationDialog("settings.delete_all.confirm", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("settings.delete_all", role: .destructive) { try? DataPortability.deleteAll(context) }
+                if DataPortability.healthWorkouts(context).isEmpty {
+                    Button("settings.delete_all", role: .destructive) { try? DataPortability.deleteAll(context) }
+                } else {
+                    Button("health.delete.both", role: .destructive) {
+                        Task {
+                            do { try await DataPortability.deleteAll(context, health: LiveHealthStore()) } catch { healthDeleteFailed = true }
+                        }
+                    }
+                    Button("health.delete.app_only", role: .destructive) { try? DataPortability.deleteAll(context) }
+                }
+            } message: {
+                if !DataPortability.healthWorkouts(context).isEmpty { Text("settings.delete_all.health") }
             }
+            .alert("health.delete.failed", isPresented: $healthDeleteFailed) {} message: { Text("health.delete.failed.body") }
             .confirmationDialog("settings.delete_posture.confirm", isPresented: $confirmPosture, titleVisibility: .visible) {
                 Button("settings.delete_posture", role: .destructive) { try? PostureStore.deleteAll(context) }
             }

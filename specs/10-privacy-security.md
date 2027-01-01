@@ -13,7 +13,7 @@ Kamera ve sağlık verisi kullanan bir uygulama olarak gizlilik hem güven hem m
 | Postür ölçüleri (v1.0) | SwiftData | Kullanıcı silene kadar | Hayır |
 | Kullanıcının seçtiği ilerleme fotoğrafları (15) | Uygulama kapsayıcısı, şifreli, yedek dışı | Kullanıcı silene kadar | Yalnız kullanıcının oluşturup paylaştığı video |
 | HealthKit'e yazılan antrenman, aktif enerji ve (bağlı nabız sensörü varsa) nabız | HealthKit | Kullanıcının Sağlık ayarları | Apple'ın Sağlık eşitlemesi (kullanıcı kontrolünde) |
-| HealthKit'ten okunan kilo, nabız, yaş, cinsiyet | Bellek | Hesap süresince; saklanmaz | Hayır |
+| HealthKit'ten okunan kilo, nabız (yaş ve cinsiyet v1.1'de, 08 "İzinler") | Bellek | Hesap süresince; kullanıcı O5'te "Bu kiloyu kullan" demedikçe saklanmaz | Hayır |
 | Satın alma durumu (v1.0) | StoreKit (Apple) | — | Apple |
 | Kayıt modu videosu ve poz verisi (yalnız TestFlight) | Uygulama kapsayıcısı, şifreli | ≤ 12 ay | Video hayır; takma adlı landmark yalnız elle dışa aktarımla (09) |
 | Çökme raporları | Apple (TestFlight/App Store Connect, kullanıcı izniyle) | Apple | Apple |

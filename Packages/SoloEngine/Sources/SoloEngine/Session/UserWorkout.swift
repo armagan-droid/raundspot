@@ -115,16 +115,17 @@ public enum UserWorkout {
 
     /// Steps, then per set the work (reps × 3 s or the hold) and the rest between sets; rounded up.
     public static func estimatedMinutes(_ blocks: [Block]) -> Int {
-        var sec = 0
-        for b in blocks {
-            switch b {
-            case .warmup(let s), .guided(let s): sec += s.reduce(0) { $0 + $1.durationSec }
-            case .technique(_, let sets, let reps, let rest, _): sec += sets * reps * 3 + (sets - 1) * rest
-            case .conditioning(_, let sets, let reps, let dur, let rest, _): sec += sets * ((reps ?? 0) * 3 + (dur ?? 0)) + (sets - 1) * rest
-            case .reflex(_, _, let cues, let rest, let sets): sec += sets * (cues ?? 20) * 3 + (sets - 1) * rest
-            }
+        max(1, (blocks.reduce(0) { $0 + estimatedSeconds($1) } + 59) / 60)
+    }
+
+    /// One block of `estimatedMinutes`.
+    public static func estimatedSeconds(_ b: Block) -> Int {
+        switch b {
+        case .warmup(let s), .guided(let s): s.reduce(0) { $0 + $1.durationSec }
+        case .technique(_, let sets, let reps, let rest, _): sets * reps * 3 + (sets - 1) * rest
+        case .conditioning(_, let sets, let reps, let dur, let rest, _): sets * ((reps ?? 0) * 3 + (dur ?? 0)) + (sets - 1) * rest
+        case .reflex(_, _, let cues, let rest, let sets): sets * (cues ?? 20) * 3 + (sets - 1) * rest
         }
-        return max(1, (sec + 59) / 60)
     }
 
     /// The moves of a user workout, for editing; nil when it is not one (other block types between warm-up and cool-down).

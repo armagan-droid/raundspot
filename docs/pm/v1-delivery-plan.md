@@ -43,7 +43,7 @@
 |---|---|---|---|---|---|
 | **PR-00** | 0 | Spec & Roadmap uzlaştırma + PM kararları | `[Linux]` | — | `[x]` |
 | **PR-01** | 1 | E4 Oturum kaldığı yerden devam (30 dk) | `[Mac]` | PR-00 | `[x]` |
-| **PR-02** | 1 | T6.2 HealthKit kapanışı (UUID, silme, ana tür, O5) | `[Mac]` | PR-00 | `[ ]` |
+| **PR-02** | 1 | T6.2 HealthKit kapanışı (UUID, silme, ana tür, O5) | `[Mac]` | PR-00 | `[x]` |
 | **PR-03** | 1 | S1 CoreMotion eğim, R1 daire, E3/E5 hata akışları | `[Mac]` | PR-00 | `[ ]` |
 | **PR-04** | 1 | T3.3 Planlı ses hattı (`measure-onset` + `.caf` + test) | `[Mac]` | PR-00 | `[ ]` |
 | **PR-05** | 1 | Beta X6 refleks yeniden oynatma + `Spike/` (T0.2) | `[Mac]` | PR-00 | `[ ]` |

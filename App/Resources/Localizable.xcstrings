@@ -2040,13 +2040,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Workouts and estimated active energy can be saved to Apple Health; weight and heart rate can be read for the estimate. Nothing leaves your phone through this app."
+            "value": "Workouts and estimated active energy can be saved to Apple Health; weight can be read for the estimate, and heart rate from a connected sensor for the workout record. Nothing leaves your phone through this app."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Antrenmanlar ve tahmini aktif enerji Apple Sağlık'a kaydedilebilir; tahmin için kilo ve nabız okunabilir. Bu uygulama üzerinden hiçbir veri telefonundan çıkmaz."
+            "value": "Antrenmanlar ve tahmini aktif enerji Apple Sağlık'a kaydedilebilir; tahmin için kilo, antrenman kaydı için bağlı sensörden nabız okunabilir. Bu uygulama üzerinden hiçbir veri telefonundan çıkmaz."
           }
         }
       }
@@ -2319,6 +2319,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yalnız kalori tahmini için."
+          }
+        }
+      }
+    },
+    "onboarding.weight.health": {
+      "comment": "O5: reads the latest weight",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get from Health"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık'tan al"
+          }
+        }
+      }
+    },
+    "onboarding.weight.found %@": {
+      "comment": "O5: shown, not stored",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest weight in Health: %@ kg"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık'taki son kilon: %@ kg"
+          }
+        }
+      }
+    },
+    "onboarding.weight.use": {
+      "comment": "O5: fills the field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this weight"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kiloyu kullan"
+          }
+        }
+      }
+    },
+    "onboarding.weight.use.note": {
+      "comment": "O5",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you use it, it is saved in your profile."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanırsan profiline kaydedilir."
+          }
+        }
+      }
+    },
+    "onboarding.weight.none": {
+      "comment": "O5: none, or no permission (cannot be told apart)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No weight from the last 90 days could be read from Health. You can type it."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık'ta son 90 günden kilo okunamadı. Elle yazabilirsin."
           }
         }
       }
@@ -6059,6 +6149,24 @@
         }
       }
     },
+    "settings.delete_all.health": {
+      "comment": "A: delete all, when Health has workouts",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also delete the workouts saved to Health?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık'a yazılan antrenmanları da sil?"
+          }
+        }
+      }
+    },
     "settings.delete_posture": {
       "comment": "Settings",
       "extractionState": "manual",
@@ -6244,6 +6352,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sağlık'ı aç"
+          }
+        }
+      }
+    },
+    "health.delete.one": {
+      "comment": "G2 delete",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also delete the record in Health?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık'taki kaydı da sil?"
+          }
+        }
+      }
+    },
+    "health.delete.both": {
+      "comment": "G2, A delete",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete from Health too"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık'tan da sil"
+          }
+        }
+      }
+    },
+    "health.delete.app_only": {
+      "comment": "G2, A delete",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete from this app only"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız uygulamadan sil"
+          }
+        }
+      }
+    },
+    "health.delete.failed": {
+      "comment": "G2, A delete",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not delete from Health"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık'tan silinemedi"
+          }
+        }
+      }
+    },
+    "health.delete.failed.body": {
+      "comment": "G2, A delete",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The record in this app is kept too. Check the Health permissions, or delete from this app only."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uygulamadaki kayıt da duruyor. Sağlık izinlerini kontrol et ya da yalnız uygulamadan sil."
           }
         }
       }

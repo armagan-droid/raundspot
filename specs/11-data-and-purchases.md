@@ -7,7 +7,7 @@ SwiftData, tek yerel depo. Sunucu ve hesap yok (10). Kimlikler UUID, zamanlar UT
 Profile            (tekil)
   id, createdAt, language[tr|en|system], stance[orthodox|southpaw],
   level[beginner|intermediate|advanced], goal[defense|conditioning|balanced],
-  weightKg? (yalnız elle girilen; HealthKit kilosu saklanmaz, 08), heightCm?,
+  weightKg? (yalnız elle girilen ya da O5'te elle onaylanan; HealthKit kilosu kendiliğinden saklanmaz, 08), heightCm?,
   adultConfirmedAt, disclaimerShownVersion, healthScreeningShownAt?,
   camera[front|back], faultCueVoice bool, resultTones bool, techniqueTempo[slow|normal],
   cueChannel[voice_screen|voice|screen] (v1.0, öntanımlı voice_screen; işaret kapatılamaz, yalnız kanalı seçilir, 05 "İşaret kanalı"),

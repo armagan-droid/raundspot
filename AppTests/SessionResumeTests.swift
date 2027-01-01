@@ -222,7 +222,7 @@ import Testing
         await run.model.startRestored()
         run.model.act(.resume)
         run.until { run.model.state.isTerminal }
-        #expect(health.calls.first == "begin" && health.calls.last == "finish martialArts")
+        #expect(health.calls.first == "begin martialArts" && health.calls.last == "finish")
         let kcal = try #require(run.model.sessionKcal)
         #expect(kcal > 0 && abs(health.energy.reduce(0, +) - kcal) < 0.01)
     }

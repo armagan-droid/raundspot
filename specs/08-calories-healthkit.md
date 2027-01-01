@@ -53,7 +53,7 @@ net (aktif) kcal = (MET − 1) × kilo (kg) × süre (saat)
 | 1,5 | — | `guided.rest` (setler arası dinlenmeyle aynı) |
 
 ## Kilo
-1. HealthKit'te `bodyMass` okuma izni varsa son kayıt (90 günden yeni) kullanılır. Değer her hesapta HealthKit'ten okunur ve uygulamada saklanmaz (10 veri envanteri); profile kopyalanmaz.
+1. HealthKit'te `bodyMass` okuma izni varsa son kayıt (90 günden yeni) kullanılır. Değer her hesapta HealthKit'ten okunur ve uygulamada saklanmaz (10 veri envanteri); profile kendiliğinden kopyalanmaz. İlk açılışta (12 O5) "Sağlık'tan al" son kiloyu gösterir; profile ancak kullanıcı "Bu kiloyu kullan" derse, elle girilmiş gibi yazılır.
 2. Yoksa profilde kullanıcının girdiği kilo (isteğe bağlı, ilk açılışta sorulur, "şimdi değil" denebilir).
 3. İkisi de yoksa kalori **gösterilmez** ve HealthKit'e enerji örneği yazılmaz; antrenman yine yazılır. Ekranda "Kilonu girersen kalori tahmini görürsün."
 - Birim: kg/lb, bölge ayarına göre; içeride her zaman kg.
@@ -81,18 +81,22 @@ Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 | kondisyon | `.functionalStrengthTraining` (jumping jack devresi `.mixedCardio`) |
 | öteki rehberli hareket blokları (`guided.<id>` adımı olan) | kondisyonla aynı |
 | ısınma, soğuma, mobilite | `.preparationAndRecovery` / `.flexibility` |
-| seansın ana türü | en uzun bloğun türü |
+| seansın ana türü | planda en çok süre tutan tür |
+- **Ana tür başta seçilir (PR-02):** HealthKit oturumun türünü başlarken sabitler. Blokların tahmini süreleri (06 Bölüm 5 `estimatedMinutes` hesabıyla) türe göre toplanır, en uzunu seçilir; eşitlikte planda önce gelen. Toplama gerekir: devreler tek setlik kısa bloklara açılır (06), tek tek bakılsa kondisyon antrenmanının en uzun bloğu ısınma çıkardı.
 - Kapalı alan: `HKMetadataKeyIndoorWorkout = true`.
 - **Enerji:** her blok için bir `activeEnergyBurned` örneği (net kcal), antrenmana bağlı. `HKLiveWorkoutBuilder`'ın kendi enerji toplaması **kapatılır** (veri kaynağında yalnız nabız etkin) ki çift sayım olmasın; davranış spike'ta doğrulanır (açık soru).
 - **Yazılmayanlar:** tekrar sayıları, form hataları, tepki süreleri, postür. Bunlar uygulamaya özgüdür ve HealthKit'te karşılığı yoktur; yalnız yerel veride kalır (11).
 - **Yaşam döngüsü:** seansın ilk bloğu başladığında (`SETUP` bitip `WARMUP`'a, ısınma yoksa ilk bloğa geçilince) oturum başlar (`.running`); kurulum süresi antrenmana girmez. Her blok başında yeni bir `HKWorkoutActivity` açılır, blok bitince kapanır (dinlenme ait olduğu bloğun içindedir). `PAUSED` ile `.paused`, `SESSION_DONE` ile `finishWorkout`. `ABORTED` seans, aktif süresi ≥ 3 dk ise yazılır ("Yarım kaldı" bilgisi yerel kayıtta), değilse oturum atılır (`discardWorkout`).
-- Uygulamadan bir seans silinince kullanıcıya "Sağlık'taki kaydı da sil?" sorulur; evetse uygulamanın yazdığı `HKWorkout` ve örnekleri silinir.
+- Kaydedilen `HKWorkout`'un UUID'si seans kaydına yazılır (11 `healthKitWorkoutUUID`); seans yazılmadıysa boş kalır.
+- Uygulamadan bir seans silinince, UUID'si varsa kullanıcıya "Sağlık'taki kaydı da sil?" sorulur; evetse uygulamanın yazdığı `HKWorkout` ve örnekleri silinir. "Tüm verilerimi sil" aynı seçeneği bütün antrenmanlar için sunar (10).
+- Önce Sağlık'tan silinir. Bu başarısız olursa (ör. yazma izni kaldırılmış) uygulamadaki kayıt da durur ve kullanıcıya söylenir; "Yalnız uygulamadan sil" her zaman çalışır. Sağlık'ta artık bulunmayan kayıt hata sayılmaz.
 
 ## İzinler
 - İlk HealthKit kullanımında (ilk antrenman sonu ya da ilk açılış adımı 12 O6) istenir; reddedilirse uygulama tam çalışır, yalnız Sağlık'a yazmaz.
 - **Yazma:** `workoutType`, `activeEnergyBurned`, `heartRate` (canlı sensör verisi oturum üzerinden yazılır).
-- **Okuma:** `bodyMass`, `heartRate`, `dateOfBirth`, `biologicalSex` — her biri ayrı açıklamayla; okuma izni olmadan ilgili özellik sessizce devre dışı kalır.
-- `NSHealthShareUsageDescription` ve `NSHealthUpdateUsageDescription` TR/EN, ne için kullanıldığını tek cümleyle söyler.
+- **Okuma:** `bodyMass`, `heartRate`; okuma izni olmadan ilgili özellik sessizce devre dışı kalır. O5'teki "Sağlık'tan al" yalnız `bodyMass` ister.
+  - **Karar (PM, 2027-01-01, App Store HealthKit incelemesi):** `dateOfBirth` ve `biologicalSex` v1.0'da istenmez; onları yalnız nabız kalorisi kullanır, o da v1.1'dedir. İzinler v1.1'de nabız kalorisiyle birlikte geri gelir.
+- `NSHealthShareUsageDescription` ve `NSHealthUpdateUsageDescription` TR/EN, yalnız istenen verileri ve ne için kullanıldıklarını kısaca söyler.
 - HealthKit verisi reklam, analitik ya da üçüncü tarafla paylaşım için kullanılmaz; uygulama dışına çıkmaz (10).
 
 ## Gösterim
@@ -106,6 +110,8 @@ Nabız verisi **yeterliyse** MET yerine nabız tabanlı tahmin kullanılır.
 - AC-8.3: Nabız yeterlilik kuralı: %69 kapsamada MET, %70'te nabız yöntemi seçilir; yaş/cinsiyet yoksa MET (test).
 - AC-8.4: Karma seans, blok başına doğru `HKWorkoutActivityType` ile tek `HKWorkout` olarak yazılır; enerji çift sayılmaz (cihaz testi: Sağlık uygulamasındaki toplam = uygulamanın gösterdiği).
 - AC-8.5: 3 dk'dan kısa iptal edilen seans HealthKit'e yazılmaz.
+- AC-8.12: (PR-02) Kaydedilen antrenmanın UUID'si seansa yazılır. Seans silinirken "evet" denirse Sağlık deposuna o UUID'nin, "Tüm verilerimi sil"de bütün UUID'lerin silme isteği gider; Sağlık'tan silme başarısızsa yerel kayıt durur (sahte depoyla test).
+- AC-8.13: (PR-02) Ana tür seans başlarken planın blok sürelerinden seçilir (birim testi); okuma izinleri yalnız kilo ve nabızdır (test).
 - AC-8.6: HealthKit izni reddedilince hiçbir akış kesilmez (UI testi).
 - AC-8.7: Her kalori gösteriminde "tahmin" ibaresi vardır (snapshot testi).
 - AC-8.8: Her şablonun `moves` tablosunda bir satırı vardır ve tabloda şablonsuz satır yoktur (`validate` ve test). Hareketli bir set kendi MET değeriyle, satırı olmayan hareket segmentin değeriyle hesaplanır; dinlenmesiz art arda gelen iki farklı hareket ayrı segmenttir (birim testi).
