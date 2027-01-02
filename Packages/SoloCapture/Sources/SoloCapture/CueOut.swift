@@ -51,23 +51,29 @@ import AVFoundation
     private let player = AVAudioPlayerNode()
     private let manifest: CueManifest
     private let dir: URL?
+    private let bluetooth: (() -> Bool)?
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     private var connectedFormat: AVAudioFormat?
 
-    /// - Parameter dir: `audio/<lang>` in the bundle, if it exists.
-    public init(dir: URL?) {
+    /// - Parameters:
+    ///   - dir: `audio/<lang>` in the bundle, if it exists.
+    ///   - bluetooth: whether the output is Bluetooth; nil reads the audio route (tests pass their own).
+    public init(dir: URL?, bluetooth: (() -> Bool)? = nil) {
         self.dir = dir
+        self.bluetooth = bluetooth
         manifest = dir.flatMap { try? Data(contentsOf: $0.appendingPathComponent("cues.json")) }.flatMap { try? CueManifest.parse($0) }
             ?? CueManifest(cues: [:])
         engine.attach(player)
     }
 
-    public func hasSound(_ key: String) -> Bool { manifest.cues[key] != nil && dir != nil }
+    /// Whether the cue's file can be read; loads it.
+    public func hasSound(_ key: String) -> Bool { buffer(key) != nil }
 
     private var session: AVAudioSession { .sharedInstance() }
 
     public var isBluetooth: Bool {
-        session.currentRoute.outputs.contains { [.bluetoothA2DP, .bluetoothHFP, .bluetoothLE].contains($0.portType) }
+        if let bluetooth { return bluetooth() }
+        return session.currentRoute.outputs.contains { [.bluetoothA2DP, .bluetoothHFP, .bluetoothLE].contains($0.portType) }
     }
 
     /// The delay to the audible cue and whether it is approximate (read at cue time, specs/05).

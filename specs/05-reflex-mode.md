@@ -112,7 +112,10 @@ Bir denemenin penceresi kapanınca:
 
 **Ses dosyaları ve meta veri (T3.3, 2026-11-24):**
 - Dosyalar `App/Resources/audio/<dil>/` altındadır. Meta veri aynı dizindeki `cues.json`'dur: `{ "formatVersion": 1, "cues": { "strike.jab": { "file": "jab.caf", "cueOnsetMs": 12 } } }`. Anahtar String Catalog anahtarıdır.
-- Dosyası olan işaret `AVAudioPlayerNode` ile planlanır ve `t_cue` yukarıdaki formülle hesaplanır. Dosyası olmayan işaret TTS ile söylenir ve deneme `rtApproximate` işaretlenir.
+- `cueOnsetMs`'i `scripts/audio/measure-onset.swift` ölçer ve `cues.json`'u yazar (`<ad>.caf` → `strike.<ad>`): RMS'i dosyanın en yüksek penceresinin %3'ünü (−30 dB) ilk geçen 5 ms'lik pencerenin son milisaniyesi (1 ms adım). Dosya değişince betik yeniden çalıştırılır.
+- Dosyalar 48 kHz, mono, 1 sn'den kısadır. Kombinasyonda sonraki işaret, önceki kelime bitmeden gelirse onu keser ve zamanında başlar; bu yüzden kelimeler kısa tutulur (en kısa `comboGapMs` 450).
+- **Geçici sesler (PR-04, 2027-01-02):** şimdiki dosyalar CC0 lisanslı modellerle üretilmiştir, kaynağı `scripts/audio/README.md`'dedir. Gerçek kayıtlar Kapı 2'de aynı adlarla yerine konur (açık soru 4). Lisansı ticari kullanıma ve yeniden dağıtıma izin vermeyen ses (macOS sistem sesleri dahil) eklenmez.
+- Dosyası olan işaret `AVAudioPlayerNode` ile planlanır ve `t_cue` yukarıdaki formülle hesaplanır. Dosyası olmayan ya da okunamayan işaret TTS ile söylenir ve deneme `rtApproximate` işaretlenir.
 - Çıkış Bluetooth ise, spike (02) güvenilir olduğunu göstermedikçe tüm denemeler `rtApproximate` işaretlenir.
 
 **Tepki anı (`t_move`):** ref 04'teki deneme kesinleşme anı (`REP_STARTED`: metrik `start.exit`'ten `attemptMinExcursion` kadar uzaklaşır). İki düzeltme:
@@ -240,6 +243,7 @@ Refleks modunun raunt formatında oynanması.
 - AC-5.13: (v1.0) Ekran işaretinin görünme süresi 600 ms, kombinasyonda `comboGap − 150` ms'dir; iki işaret arasında en az 150 ms boş ekran kalır (birim testi).
 - AC-5.14: (v1.0) Seviye önerisi ses ve ekran ölçümlü setleri karşılaştırmaz; G1'de ekran kanalının RT'si ayrı seridedir (birim testi).
 - AC-5.15: (v1.0) Arka kamera seçiliyken `screen` seçilemez; arka kameraya geçişte kanal `voice_screen`'e döner (uygulama testi).
+- AC-5.16: (T3.3) Katalogdaki her saldırı ve aldatma anahtarının TR ve EN ses dosyası uygulama paketindedir ve `cueOnsetMs` sesin başladığı andır. Hoparlörde bu işaretlerin denemeleri `rtApproximate` değildir, Bluetooth'ta öyledir (uygulama testi).
 - AC-5.10: (v1.0) Raunt zamanlayıcısı, dinlenme ve son 10 sn uyarısı sahte saatle test edilir; gard yüzdesi sentetik dizide beklenen orana ±%2 içinde eşittir.
 
 ## Açık sorular

@@ -45,7 +45,7 @@
 | **PR-01** | 1 | E4 Oturum kaldığı yerden devam (30 dk) | `[Mac]` | PR-00 | `[x]` |
 | **PR-02** | 1 | T6.2 HealthKit kapanışı (UUID, silme, ana tür, O5) | `[Mac]` | PR-00 | `[x]` |
 | **PR-03** | 1 | S1 CoreMotion eğim, R1 daire, E3/E5 hata akışları | `[Mac]` | PR-00 | `[x]` |
-| **PR-04** | 1 | T3.3 Planlı ses hattı (`measure-onset` + `.caf` + test) | `[Mac]` | PR-00 | `[ ]` |
+| **PR-04** | 1 | T3.3 Planlı ses hattı (`measure-onset` + `.caf` + test) | `[Mac]` | PR-00 | `[x]` |
 | **PR-05** | 1 | Beta X6 refleks yeniden oynatma + `Spike/` (T0.2) | `[Mac]` | PR-00 | `[ ]` |
 | **KAPI 1** | — | **İNSAN/CİHAZ:** T0.2 Spike, T4.5 Ağır Çekim RT, TestFlight Pilotu | `[iPhone]` | PR-01..05 | `[ ]` |
 | **PR-06** | 2 | T8.1 `sequence:`, T8.2 `lead_`/`rear_`, T8.3 `low_kick` | `[Linux]` | PR-00 | `[ ]` |

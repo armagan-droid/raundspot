@@ -1,0 +1,25 @@
+{
+  "cues" : {
+    "strike.cross" : {
+      "cueOnsetMs" : 13,
+      "file" : "cross.caf"
+    },
+    "strike.jab" : {
+      "cueOnsetMs" : 12,
+      "file" : "jab.caf"
+    },
+    "strike.left_hook" : {
+      "cueOnsetMs" : 14,
+      "file" : "left_hook.caf"
+    },
+    "strike.right_hook" : {
+      "cueOnsetMs" : 12,
+      "file" : "right_hook.caf"
+    },
+    "strike.stop" : {
+      "cueOnsetMs" : 11,
+      "file" : "stop.caf"
+    }
+  },
+  "formatVersion" : 1
+}

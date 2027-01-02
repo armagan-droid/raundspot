@@ -133,7 +133,7 @@ import UIKit
     /// The reaction times of the current set are approximate (TTS fallback or Bluetooth; specs/05).
     private(set) var reflexRTApproximate = true
     /// Cue sounds of the language (T3.3); a cue without a file falls back to TTS.
-    private let cueOut = CueOut(dir: Bundle.main.url(forResource: Lang.code, withExtension: nil, subdirectory: "audio"))
+    private let cueOut = CueOut(dir: CueAudio.dir(Lang.code))
     private var reflexSets: [[ReflexTrialRecord]] = []
     /// Each finished reflex set's block, for Y1's fresh and fatigued comparison (specs/06).
     private var reflexSetBlocks: [(blockIndex: Int, trials: [ReflexTrialRecord])] = []

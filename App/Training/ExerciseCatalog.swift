@@ -127,6 +127,11 @@ enum ExerciseCatalog {
 }
 
 /// The user's language for template texts: Turkish when the system language is Turkish.
+/// The cue sounds and their `cues.json` in the bundle (specs/05 "Ses dosyaları ve meta veri").
+enum CueAudio {
+    static func dir(_ lang: String) -> URL? { Bundle.main.url(forResource: lang, withExtension: nil, subdirectory: "audio") }
+}
+
 enum Lang {
     static var isTurkish: Bool { Locale.current.language.languageCode?.identifier == "tr" }
     static var code: String { isTurkish ? "tr" : "en" }
