@@ -7,6 +7,7 @@ import SwiftUI
 struct GuideOverlay: SwiftUI.View {
     let guide: HeadGuide?
     var line: TargetLineGuide? = nil
+    var ready: ReadyCircle? = nil
     let aspect: Double
     let mirrored: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,6 +20,7 @@ struct GuideOverlay: SwiftUI.View {
                     CGPoint(x: rect.minX + p.x * rect.width, y: rect.minY + p.y * rect.height)
                 } unit: { rect.height }
                 let blink = GuideDrawing.blink(context.date, reduceMotion: reduceMotion)
+                if let ready { GuideDrawing.ready(ready, &ctx, map) }
                 if let guide { GuideDrawing.head(guide, &ctx, map, blink: blink) }
                 if let line { GuideDrawing.line(line, &ctx, map, blink: blink) }
             }
@@ -53,6 +55,13 @@ enum GuideDrawing {
         if reduceMotion { return 1 }
         let phase = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 0.8) / 0.8
         return phase < 0.5 ? 1 : 0.35
+    }
+
+    /// R1: dashed white, without the target's cross, color, balloons or arrow.
+    static func ready(_ c: ReadyCircle, _ ctx: inout GraphicsContext, _ m: Map) {
+        let r = max(c.radius * m.unit(), 24 * m.scale), center = m.pt(c.center)
+        ctx.stroke(Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r)), with: .color(.white),
+                   style: StrokeStyle(lineWidth: 5 * m.scale, lineCap: .round, dash: [14 * m.scale, 12 * m.scale]))
     }
 
     static func head(_ g: HeadGuide, _ ctx: inout GraphicsContext, _ m: Map, blink: Double) {

@@ -18,6 +18,31 @@ import Testing
         #expect(abs(m.fps - 15) < 0.01)
     }
 
+    /// specs/12 E3: one verdict after 2 + 5 s; a slow start and a long gap do not count.
+    @Test func aSlowPhoneIsFound() {
+        func verdict(_ fps: Double, start: Double = 0, _ c: inout FrameRateCheck) -> Double? {
+            var t = start
+            while t < start + 20_000 {
+                c.record(t)
+                if c.isTooSlow != nil { return t - start }
+                t += 1000 / fps
+            }
+            return nil
+        }
+        for (fps, slow) in [(30.0, false), (24.5, false), (23.5, true), (12.0, true)] {
+            var c = FrameRateCheck()
+            let at = verdict(fps, &c)
+            #expect(c.isTooSlow == slow && at.map { $0 >= 7000 && $0 < 7200 } == true, "\(fps)")
+        }
+        var c = FrameRateCheck()
+        for i in 0..<8 { c.record(Double(i) * 200) }  // 5 a second while it warms up
+        for i in 0..<200 { c.record(1500 + Double(i) * 1000 / 30) }
+        #expect(c.isTooSlow == false)
+        var g = FrameRateCheck()
+        for i in 0..<60 { g.record(Double(i) * 1000 / 30) }
+        #expect(verdict(30, start: 60_000, &g) != nil && g.isTooSlow == false)
+    }
+
     @Test func clocks() {
         let m = ManualClock(startMs: 500)
         #expect(m.nowMs == 500)

@@ -40,6 +40,37 @@ public struct FrameRateMeter: Sendable, Equatable {
     }
 }
 
+/// Whether this phone follows the camera fast enough (specs/12 E3): one verdict, from the mean rate of processed frames
+/// over 5 s, after 2 s to warm up. A gap of over a second (pause, interruption) starts it over.
+public struct FrameRateCheck: Sendable, Equatable {
+    /// specs/02 "Performans bütçesi", lower limit.
+    public static let minFPS = 24.0
+    static let warmUpMs = 2000.0, windowMs = 5000.0, gapMs = 1000.0
+
+    private var startedAt: Double?
+    private var last = 0.0
+    private var frames = 0
+    /// Nil until measured.
+    public private(set) var isTooSlow: Bool?
+
+    public init() {}
+
+    public mutating func record(_ tMs: Double) {
+        guard isTooSlow == nil else { return }
+        guard let since = startedAt, tMs - last <= Self.gapMs else {
+            startedAt = tMs
+            last = tMs
+            frames = 0
+            return
+        }
+        last = tMs
+        let t = tMs - since - Self.warmUpMs
+        guard t > 0 else { return }
+        frames += 1
+        if t >= Self.windowMs { isTooSlow = Double(frames) / (t / 1000) < Self.minFPS }
+    }
+}
+
 /// The time source the app runs on (specs/02 "Saat tabanı", AC-2.2): the host
 /// clock live, a manual clock in tests and the Debug fake camera.
 public protocol SoloClock: AnyObject, Sendable {

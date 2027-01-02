@@ -67,7 +67,7 @@ Kurulum hazır 1,5 sn kesintisiz sürerse sonraki adıma kendiliğinden geçilir
 ### S1 hesapları (`SoloEngine` `assessSetup`, T2.6)
 Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipucu sırası, sorunlu kenarlar) ve kişi seçimi (ref 07 "Seçim kuralları"; Vision gözlemleri güvene göre sıralanır, ilk 2 aday değerlendirilir) aynen çevrilir. Ekler:
 - **Mesafe:** yalnız `camera.posture: standing` ve görüntünün dikey görüş açısı (`FOV_v`, kişinin dik göründüğü yönde; `SoloCapture` verir) biliniyorsa. `h` = görünür baş noktalarının (`nose`, gözler, kulaklar) en üstü ile görünür ayak bileklerinin en altı arasındaki dikey fark (görüntü yüksekliği oranı). Bu aralığın gerçek boyu `0,90 × boy` kabul edilir (göz–ayak bileği; boy profilde yoksa 1,70 m). `d = 0,90·boy / (2·tan(FOV_v/2)·h)`. Örnek başına: `d < 2,0 m` → `setup.hint.step_back`, `d > 3,0 m` → `setup.hint.move_closer`; baş ya da bilek görünmüyorsa mesafe hesaplanmaz. Mesafe hesaplanabildiğinde ref 08'in "kutu ≥ %45" kuralı **uygulanmaz**: dikey ön kamerada (~70° görüş) 3 m'deki kişi görüntünün yalnız ~%36'sını kaplar ve iki kural çelişir. Mesafe hesaplanamıyorsa (`horizontal` duruş, görüş açısı yok) %45 kuralı geçerlidir.
-- **Telefon eğimi:** uygulama cihazın dikeyden sapmasını (derece, CoreMotion) verir; > 10° ise `setup.hint.phone_upright`. Son değere bakılır, örnek oranına girmez; kurulumu hazır saydırmaz.
+- **Telefon eğimi:** uygulama cihazın dikeyden sapmasını (derece, CoreMotion) verir; > 10° ise `setup.hint.phone_upright`. Son değere bakılır, örnek oranına girmez; kurulumu hazır saydırmaz. Açı, yerçekimi ile telefonun ona en yakın kenar yönü arasındadır: dik ve yan duran telefon 0°, yana ya da geriye yatan telefon yatıklığı kadar, masada düz duran 90°. Sensör yoksa kontrol yapılmaz.
 - **Telefonu çevir:** `camera.posture: horizontal` ve `imageAspect < 1` (dikey görüntü) ise `setup.hint.rotate_phone` (ref 08 "Telefonu çevir"); kurulumu hazır saydırmaz.
 - **Birden çok şablon (refleks modu, seviyenin `accept` şablonları):** gereken landmark'lar `minVisibleLandmarks` birleşimi, kabul edilen görünümler kesişimi, `minVisibility` en büyüğü; `activeFaults` şablon başına. Kesişim boşsa kurulum hazır olmaz (görünüm ipucu `adjust_angle`).
 - **İpucu sırası:** `rotate_phone`, `phone_upright`, `multiple_people`, `show_full_body`, `step_back`, `move_closer`, ardından görünüm ipuçları (`turn_side`, `face_camera`, `adjust_angle`). Hazır değilse en az bir ipucu vardır; hazırsa ipucu yoktur.
@@ -82,7 +82,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 ## R) Refleks seti
 | # | Ekran | İçerik |
 |---|---|---|
-| R1 | Hazırlık | "Gard al, ortaya gel"; tüm aday tepkilerin hazır olduğu gösterilir (başın etrafında nötr daire). Seviye, işaret sayısı. Bluetooth çıkışta "tepki süresi yaklaşık" notu (`screen` kanalında gösterilmez) |
+| R1 | Hazırlık | "Gard al, ortaya gel"; tüm aday tepkilerin hazır olduğu gösterilir (başın etrafında nötr daire: beyaz, kesikli; yön, ok, balon ya da hedef göstermez, yarıçapı omuz genişliğinin yarısı; hazırlıkta, geri sayımda ve "ortaya gel" beklenirken çizilir, tepkiler hazır sayılınca kalkar). Seviye, işaret sayısı. Bluetooth çıkışta "tepki süresi yaklaşık" notu (`screen` kanalında gösterilmez) |
 | R2 | Aktif | Kamera + iskelet. İşaret anında ekranın ortasında **saldırının adı** büyük yazıyla 600 ms (ses asıl kanal; yazı yalnız destek, RT ölçümü sese göredir). İşaret kanalına göre (05 "İşaret kanalı"): `voice` kanalında ad gösterilmez; `screen` kanalında ad, tüm ekranı kaplayan sarı zeminde siyah yazılır (ekran işareti). Kombinasyonda görünme süresi `comboGap − 150` ms'ye kısalır. Tepki sonrası sonuç ikonu (✓ / ✗ / ⏱ kaçırıldı / ⚡ erken) + RT ms, 1 sn. Sağ üstte işaret sayacı (12/20). Form hatası olan doğru tepkide küçük uyarı bandı. Hedef balonları **yoktur** (yönü kullanıcı seçer; balon cevabı söylemiş olur) |
 | R3 | Set özeti | `screen` kanalında "Ekran işareti" etiketi; isabet %, medyan ve p90 RT, saldırı bazında satırlar (isabet, medyan RT), tercih edilen tepki oranı, aldatma başarısı, en sık form hatası; seviye önerisi (05) |
 | R4 | Raunt (v1.0) | R2 + üstte raunt saati ve raunt numarası; dinlenmede raunt özeti (isabet, RT, gard %, aktivite) |
@@ -90,7 +90,7 @@ Kaynak `assessSetup` (ref 08 A3: son ~1 sn'lik örneklerin ≥ %80'i geçer, ipu
 ## Y) Antrenman sonu
 | # | Ekran | İçerik |
 |---|---|---|
-| Y1 | Özet | Süre, bloklar, tekrar/isabet, medyan RT (varsa), dinç ve yorgun refleks karşılaştırması (varsa, 06 "Dinç ve yorgun karşılaştırması"), "≈ kcal (tahmin)" ve yöntemi, "Sağlık'a kaydedildi" (izin varsa), 30 günlük video başlamışsa "Fotoğraf ekle" (15), "Bitir" |
+| Y1 | Özet | Süre, bloklar, tekrar/isabet, medyan RT (varsa), dinç ve yorgun refleks karşılaştırması (varsa, 06 "Dinç ve yorgun karşılaştırması"), "≈ kcal (tahmin)" ve yöntemi, "Sağlık'a kaydedildi" (izin varsa ve antrenman Sağlık'a yazıldıysa), 30 günlük video başlamışsa "Fotoğraf ekle" (15), "Bitir" |
 
 ## G) İlerleme sekmesi
 | # | Ekran | İçerik |
@@ -130,10 +130,10 @@ Dil, tema, gard yönü, vücut çizimi (kadın/erkek, 07), seviye/hedef, kilo/bo
 |---|---|---|
 | E1 | Kamera izni yok | Neden gerektiği + "Ayarlar'ı aç"; kamerasız antrenman yok (yalnız rehberli mobilite önerilir) |
 | E2 | Kişi görünmüyor / birden fazla kişi / bölge görünmüyor | ref 08 A5 takip kaybı metinleri ve çizimi |
-| E3 | Cihaz yetersiz | Spike'taki alt sınırın altında: "Bu cihazda kamera takibi yeterince hızlı değil" |
+| E3 | Cihaz yetersiz | Spike'taki alt sınırın altında: "Bu cihazda kamera takibi yeterince hızlı değil". Alt sınır 02'deki 24 FPS'tir (spike cihaz listesini kesinleştirene kadar ölçülür): kamera açıldıktan 2 sn sonra başlayan 5 sn'de işlenen ortalama kare hızı bunun altındaysa. Karelerde 1 sn'den uzun ara ölçümü baştan başlatır; termal yavaşlatmadan (E4) sonra ölçülmez. Set sürerken gösterilmez, set bitince gösterilir; seans `ABORTED` kapanır |
 | E4 | Termal | Kademeli çalışmada kullanıcıya bir şey gösterilmez; ciddi ısınmada (`critical`) "Telefon çok ısındı, kısa bir mola" ve seans `PAUSED` |
 | E6 | Yarım kalan antrenman (06 E4) | Açılışta uyarı: "Yarım kalan antrenman", antrenmanın adı; "Antrenmana devam et" (seans duraklatılmış açılır, "Devam" ile sürer) / "Bitir" |
-| E5 | Depolama dolu | Kayıt yazılamazsa: "Antrenman kaydedilemedi, telefonunda yer aç" (antrenman kesilmez) |
+| E5 | Depolama dolu | Kayıt yazılamazsa: "Antrenman kaydedilemedi, telefonunda yer aç" (antrenman kesilmez). Uyarı bandı seansta bir kez, 6 sn görünür; form uyarısı onu silmez. Sonraki kayıt başarılı olursa eksikler de yazılır; son kayıt yazılamadıysa aynı yazı Y1'de durur |
 
 ## Yönlendirme ve yerleşim
 | Ekran | Telefon yatay (önerilen) | Telefon dikey |
@@ -162,6 +162,9 @@ Dil, tema, gard yönü, vücut çizimi (kadın/erkek, 07), seviye/hedef, kilo/bo
 - AC-12.14: (T8.33) G1'deki önceki aralık yalnız aynı seviye ve aynı işaret kanalından, bu hafta hariç hesaplanır; iki haftadan az veri varsa gösterilmez (uygulama testi).
 - AC-12.15: (T8.34) Temanın bütün renkleri arka plandaki bir iş parçacığından da çözülebilir: SwiftUI animasyon sürerken rengi ana iş parçacığının dışında sorar (uygulama testi).
 - AC-12.16: (T8.39) Rehberli hareket adımında ekranda adım metni ve "Bu hareket sayılmıyor" görünür; dinlenme ve soğuma adımında bu yazı yoktur (uygulama testi, TR ve EN).
+- AC-12.17: (PR-03) Telefon 10°'den fazla yatıkken S1 hazır olmaz ve "Telefonu dik koy" görünür; düzelince kurulum tamamlanır. R1'de nötr daire vardır, işaret beklenirken ve R2'de yoktur (uygulama testi, sahte kamera).
+- AC-12.18: (PR-03) Kare hızı alt sınırın altındaysa E3 gösterilir ve set ortasında kesilmez. Kayıt yazılamayınca antrenman sürer ve E5 görünür; yer açılınca eksik kayıtlar yazılır (uygulama testi).
+- AC-12.19: (PR-03) "Sağlık'a kaydedildi" yalnız antrenman Sağlık'a yazıldıysa Y1'de görünür (uygulama testi, TR ve EN).
 - AC-12.9: H5'te her şablon tam bir kez listelenir ve tam bir gruba aittir; grup ve görünüm süzgeçleri ile arama (TR ve EN adlarında, büyük/küçük harf ve Türkçe harf duyarsız) doğru alt kümeyi verir; `trial` şablonları "ölçüm denemede" etiketi taşır (uygulama testi).
 - AC-12.8: H5'in grup düğmelerinin kapsadığı şablonların toplamı bütün şablonların sayısıdır; her şablon tam bir gruptadır, boş grup gösterilmez; sıra Eskiv, Vuruş ve blok, Bacak, İtme, Çekiş, Çekirdek, Kardiyo'dur. Kondisyon grupları 04 tablosuna uyar (uygulama testi). Kart metinleri yasaklı ifade testinden geçer.
 

@@ -9139,6 +9139,24 @@
         }
       }
     },
+    "store.not_saved": {
+      "comment": "E5",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The workout could not be saved. Free up space on your phone."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antrenman kaydedilemedi, telefonunda yer aç."
+          }
+        }
+      }
+    },
     "tracking.lost": {
       "extractionState": "manual",
       "localizations": {
@@ -9203,6 +9221,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ayarlar'ı aç"
+          }
+        }
+      }
+    },
+    "device.too_slow": {
+      "comment": "E3",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera tracking is not fast enough on this device."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazda kamera takibi yeterince hızlı değil."
           }
         }
       }
@@ -9477,6 +9513,24 @@
           "stringUnit": {
             "state": "translated",
             "value": "Antrenman bitti"
+          }
+        }
+      }
+    },
+    "training.finished.health": {
+      "comment": "Y1: the workout is in Apple Health",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to Apple Health"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sağlık'a kaydedildi"
           }
         }
       }

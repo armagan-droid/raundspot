@@ -10,7 +10,7 @@ import UIKit
 /// S3 → T1 → T2 → T3 → Y1). A single template from the list runs as a
 /// one-block workout. Records go to the store through `SessionRecorder` (specs/11).
 @Observable final class TrainingModel {
-    enum Screen: Equatable { case live, cameraDenied, cameraFailed, finished }
+    enum Screen: Equatable { case live, cameraDenied, cameraFailed, deviceTooSlow, finished }
 
     let workout: Workout
     let packs: [String: LoadedRulePack]
@@ -40,6 +40,20 @@ import UIKit
     private(set) var degradations: [String] = []
     private(set) var guide: HeadGuide?
     private(set) var targetLine: TargetLineGuide?
+    /// R1's neutral circle around the head; no target of any kind (specs/12 R1).
+    private(set) var readyCircle: ReadyCircle?
+
+    // specs/12 S1 "Telefon eğimi", E3
+    private let tilt: TiltSource?
+    private var tiltDeg: Double?
+    private var speedCheck: FrameRateCheck?
+
+    /// E5: the last record could not be written; Y1 says so, the workout went on.
+    private(set) var notSaved = false
+    /// E5's band, once a session.
+    private(set) var saveWarningUntil: Double?
+    /// Y1: Apple Health has the workout (specs/08).
+    private(set) var savedToHealth = false
 
     let source: FrameSource
     let clock: SoloClock
@@ -131,12 +145,17 @@ import UIKit
     ///   - clock: the host clock by default; frames, ticks and records all use it.
     ///   - reflexLevel: the level picked in H3 for blocks with `level: "chosen"`.
     ///   - checkpoints: where the session in progress is kept (E4); nil keeps nothing.
+    ///   - tilt: the phone's own with the live camera, else none.
+    ///   - speedCheck: E3's measurement; with the live camera only, a sequence file has its own rate.
     ///   - restoring: a saved session to go on with.
     init(workout: Workout, packs: [String: LoadedRulePack], recorder: SessionRecorder? = nil,
          source: FrameSource = CameraFrameSource(), clock: SoloClock = LiveClock.shared,
          reflexCatalog: ReflexCatalog? = ExerciseCatalog.reflexCatalog(), stance: Stance = .orthodox, reflexLevel: Int = 1,
          settings: TrainingSettings = TrainingSettings(), health: HealthStore? = nil,
-         checkpoints: SessionCheckpointStore? = nil, restoring saved: SessionCheckpoint? = nil) {
+         checkpoints: SessionCheckpointStore? = nil, restoring saved: SessionCheckpoint? = nil,
+         tilt: TiltSource? = nil, speedCheck: FrameRateCheck? = nil) {
+        self.tilt = tilt ?? (source.needsCameraAccess ? DeviceTilt() : nil)
+        self.speedCheck = speedCheck ?? (source.needsCameraAccess ? FrameRateCheck() : nil)
         self.settings = settings
         self.checkpoints = checkpoints
         self.stance = stance
@@ -368,6 +387,7 @@ import UIKit
                 return false
             }
             observeInterruptions()
+            tilt?.start { [weak self] in self?.tiltDeg = $0 }
         }
         speech.activate()
         UIApplication.shared.isIdleTimerDisabled = true
@@ -392,6 +412,7 @@ import UIKit
         tones.stop()
         cueOut.shutdown()
         source.stop()
+        tilt?.stop()
         speech.deactivate()
         for o in observers { NotificationCenter.default.removeObserver(o) }
         observers = []
@@ -433,7 +454,7 @@ import UIKit
             degradations: degradations, trials: Array((reflex?.trials ?? earlierTrials).prefix(session.s.attempts)),
             reflexSets: reflexSetBlocks.map { .init(blockIndex: $0.blockIndex, trials: $0.trials) }, energy: line.segments,
             energyBlock: energyBlock.map { .init(index: $0.index, firstSegment: $0.firstSegment, at: $0.at) }, health: healthLog)
-        do { try checkpoints.save(c) } catch { assertionFailure("checkpoint: \(error)") }
+        try? checkpoints.save(c)  // on a full phone the last one stays; E5 speaks for the records
     }
 
     private func restore(_ c: SessionCheckpoint) {
@@ -528,6 +549,7 @@ import UIKit
             screen = .finished
             ticker?.cancel()
             source.stop()
+            tilt?.stop()
             UIApplication.shared.isIdleTimerDisabled = false
         }
     }
@@ -544,8 +566,11 @@ import UIKit
                 records.append(r)
                 do {
                     try recorder?.write(r, now: endedAt ?? Date(), view: setupView.rawValue, activeMs: Int(currentActiveMs))
+                    notSaved = false
                 } catch {
-                    assertionFailure("store write failed: \(error)")
+                    // E5: the workout goes on; the records wait in the store's context for the next save
+                    notSaved = true
+                    if saveWarningUntil == nil { saveWarningUntil = clock.nowMs + 6000 }
                 }
                 if case .set(_, _, _, let v, let f, _, _, _, _) = r { lastSet = (v, f) }
             }
@@ -573,6 +598,7 @@ import UIKit
 
     private func receive(_ candidates: [Frame], _ t: Double) {
         meter.record(t)
+        if checkSpeed(t) { return }
         fps = meter.fps
         dropped = source.dropped
         candidateCount = candidates.count
@@ -604,10 +630,33 @@ import UIKit
             guide = nil
             targetLine = nil
         }
+        readyCircle = showsReadyCircle ? selection.frame.flatMap { ReadyCircle($0, minVisibility: minVisibility) } : nil
         latencyMs = clock.nowMs - t
     }
 
-    private var context: SetupContext { SetupContext(verticalFOVDegrees: verticalFOV()) }
+    /// R1: before the set, and in it until every response's ready pose holds.
+    private var showsReadyCircle: Bool {
+        guard case .reflex? = block else { return false }
+        return state == .ready || state == .countdown || (state == .active && reflex?.phase == .preparing)
+    }
+
+    /// E3: the phone processes too few frames to measure with; never in the middle of a set.
+    private func checkSpeed(_ t: Double) -> Bool {
+        guard degradations.isEmpty else { return false }  // slowed on purpose (specs/02)
+        speedCheck?.record(t)
+        guard speedCheck?.isTooSlow == true, screen == .live, ![.countdown, .active, .confirm].contains(session.state),
+              !session.state.isTerminal else { return false }
+        screen = .deviceTooSlow
+        speech.say(String(localized: "device.too_slow"))
+        send(.user(.abort))
+        ticker?.cancel()
+        source.stop()
+        tilt?.stop()
+        UIApplication.shared.isIdleTimerDisabled = false
+        return true
+    }
+
+    private var context: SetupContext { SetupContext(verticalFOVDegrees: verticalFOV(), deviceTiltDegrees: tiltDeg) }
 
     /// S1 checks the first camera block (specs/06 SETUP): a reflex block by the
     /// eskiv templates its level accepts (here the ones in the bundle, 05),
@@ -907,9 +956,12 @@ import UIKit
             energy.finish(at: t)
             if let table = metTable { sessionKcal = (try? Energy.netKcal(energy.segments, weightKg: settings.weightKg, table: table)) ?? nil }
             recorder?.noteEnergy(kcal: sessionKcal, method: "met")
-            health?.finish(at: date(t), aborted: s.state == .aborted, activeMs: Int(currentActiveMs)) { [recorder] id in
+            health?.finish(at: date(t), aborted: s.state == .aborted, activeMs: Int(currentActiveMs)) { [recorder, weak self] id in
                 guard let id else { return }
-                Task { @MainActor in recorder?.noteHealthWorkout(id) }
+                Task { @MainActor in
+                    recorder?.noteHealthWorkout(id)
+                    self?.savedToHealth = true
+                }
             }
         }
     }
