@@ -42,6 +42,9 @@
 		};
 		D29FC6E3AF445F2F81853E9F /* App */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFolders = (
+				Resources/audio,
+			);
 			path = App;
 			sourceTree = "<group>";
 		};

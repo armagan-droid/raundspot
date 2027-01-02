@@ -53,7 +53,7 @@ import Testing
         let summary = try #require(model.reflexSummary)
         #expect(summary.total == 2 && summary.hits == 0)
         let trials = try container.mainContext.fetch(FetchDescriptor<StoredReflexTrial>())
-        #expect(trials.count == 2 && trials.allSatisfy { $0.result == "missed" && $0.rtApproximate })  // no cue files yet: TTS
+        #expect(trials.count == 2 && trials.allSatisfy { $0.result == "missed" && !$0.rtApproximate })  // the cue files on the speaker (T3.3)
         #expect(trials.allSatisfy { $0.set != nil && $0.cueAtMs > 0 })
         let sets = try container.mainContext.fetch(FetchDescriptor<StoredSet>())
         #expect(sets.count == 1 && sets.first?.incompleteReps == 0 && sets.first?.trials.count == 2)
@@ -96,7 +96,7 @@ import Testing
     }
 
     /// AC-5.11, AC-5.12: on the screen channel no cue sound plays, the cue covers the screen, and the trials carry
-    /// the channel; their time is the frame's, so not approximate even without cue files.
+    /// the channel; their time is the frame's, never approximate.
     @Test func theScreenChannelShowsAndPlaysNoSound() async throws {
         let r = try await runSet(TrainingSettings(cueChannel: .screen))
         defer { r.model.close() }

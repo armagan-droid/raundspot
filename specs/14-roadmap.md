@@ -33,10 +33,10 @@ Bu proje salon reposundan bağımsızdır; salon reposuna hiçbir görevde yazı
   - *Test: `FakeCameraTests`, sahte saatle uçtan uca. Kareler, seans makinesi ve kayıtlar aynı saatte.*
   - *Açık kalanlar: AC-2.2'nin ses kısmı T3.3'teki planlı sesle; gerçek kamerada `synchronizationClock` eşlemesinin doğrulanması T0.2 cihaz ölçümüyle.*
 - [ ] T3.2 `SoloPose`: Vision 2B (+3B, karara göre) → `Frame` dönüşümü, ön kamera aynalama kuralı — 03 (AC-3.6) *Durum (2026-11-25): Vision 2B → `Frame` dönüşümü, aday seçimi ve döndürme kodda; AC-3.6'nın sentetik birim testi `SoloPoseTests`'te (y ekseni, sol/sağ, ön kamerada sola kaçışta `lateralLean2d` > 0). Kalan: cihazda sabit pozlu görüntü testi ve 3B (H1/H2), ikisi de T0.2 spike'ına bağlı.*
-- [ ] T3.3 Ses çıkışı: `AVAudioEngine` planlı çalma, çıkış gecikmesi, TTS yedeği, ses oturumu kuralları; ses dosyaları ve `cueOnsetMs` meta verisi — 02, 05
+- [x] T3.3 Ses çıkışı: `AVAudioEngine` planlı çalma, çıkış gecikmesi, TTS yedeği, ses oturumu kuralları; ses dosyaları ve `cueOnsetMs` meta verisi — 02, 05
 - Durum (2026-11-24, T3.3 kısmı):
   - *Yapıldı: `SoloCapture/CueOut`. İşaret sesi `AVAudioPlayerNode` ile host saatinde ileri bir zamana planlanır (`HostClock.hostTicks`). `t_cue` = çıkış gecikmesi + I/O tamponu + `cueOnsetMs` (`CueTiming`). Meta veri `cues.json` (05). Dosyası olmayan işaret TTS ile söylenir ve `rtApproximate` işaretlenir; Bluetooth'ta da öyle. Sonuç tonları `ToneOut`. Ses oturumu 02'ye uygun (`SpeechOut`).*
-  - *Henüz yok: ses dosyalarının kendisi (05 açık soru 4: hocanın sesi) ve `cueOnsetMs` ölçümü. Bu yüzden şimdilik tüm işaretler TTS'tir. Dosyalar eklenince paket içindeki yolu (`audio/<dil>/`) bir testle doğrulanmalı.*
+  - *PR-04 (2027-01-02): TR ve EN için geçici ses dosyaları (CC0), `scripts/audio/measure-onset.swift` ve paket testi `CueAudioBundleTests` (AC-5.16). Hoparlörde tepki süresi artık yaklaşık değildir. Kalan: gerçek insan kayıtları Kapı 2'de (05 açık soru 4); çıkış gecikmesinin cihazda doğrulanması T4.5'te.*
 - [x] T3.4 Seans motoru (06 Bölüm 1) + hazır antrenman JSON'ları + SwiftData modeli ve göç altyapısı (11 Bölüm 1; seans kayıtları buradan itibaren yazılır) — 06 (AC-6.1–AC-6.5), 11 (AC-11.1, AC-11.2)
 - Durum (2026-11-24, T3.4): seans motoru (`SoloEngine/Session`: `SessionMachine`, `Workout`), girdiler, komutlar ve kayıtlar (06 "Girdiler ve komutlar"), `serialize`/`restore`; hazır antrenmanlar `eskiv_temeli`, `refleks`, `kondisyon` (`exercises/workouts/`, `solo-calibrate validate` denetler). Kondisyon devresi formatı (06 "Devre") eklendi; `kondisyon` 3 turlu devredir. SwiftData modeli (`App/Data/SoloSchema.swift`: `SoloSchemaV1`, `SoloMigrationPlan`, `SessionRecorder`) uygulamada kayıtları yazar. Testler AC-6.1–AC-6.5, AC-11.1 ve AC-11.2'yi kapsar. "Hızlı karma" refleks moduna bağlıdır ve T4.4 ile gelir (06). Görev o dosya dışında tamamdır.
 - [ ] T3.5 Ekranlar: S1–S3, T1–T3, Y1; eskiv çizimleri — 12 (AC-12.1, AC-12.2 T2 kısmı; AC-12.3, AC-12.4; AC-12.7 T2 kısmı)
@@ -58,7 +58,7 @@ Bu proje salon reposundan bağımsızdır; salon reposuna hiçbir görevde yazı
 - Durum (2026-11-24, T4.4):
   - *Refleks blokları uygulamada çalışır. Seviye ve işaret sayısı antrenman başında sabitlenir. Kayıtlar `ReflexTrial`'a setiyle yazılır.*
   - *Ekranlar: R1 (gard al, seviye, işaret sayısı, "yaklaşık" notu, taslak ibaresi), R2 (saldırı adı ekran yüksekliğinin %22'si, sonuç ikonu ve tepki süresi, sayaç, hedef balonu yok), R3 (dinlenmede set özeti ve seviye önerisi), H3 (eskiv seçimi, sonra seviye kartları).*
-  - *İşaret sesi şimdilik TTS ile planlanır, bu yüzden tepki süresi "yaklaşık" işaretlenir. Planlı ses dosyaları T3.3'te gelir.*
+  - *~~İşaret sesi şimdilik TTS ile planlanır, bu yüzden tepki süresi "yaklaşık" işaretlenir.~~ Planlı ses dosyaları PR-04 ile geldi (T3.3).*
   - *AC-5.8: Release derlemesi taslak katalogla refleks bloğunu atlar.*
   - *"Hızlı karma" (06 \"Seçim\") eklendi.*
   - *Test: `ReflexFlowTests` (sahte kamerayla uçtan uca).*
